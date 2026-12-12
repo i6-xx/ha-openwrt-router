@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import type { PortStat, PortDevice } from '../types';
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
+import type { PortDevice, PortStat } from '../types';
 import { vlanColor } from '../utils/vlanColor';
 
 interface Props {
@@ -54,18 +56,18 @@ export function isWanPort(p: PortStat): boolean {
 
 /** Display label for a device: hostname > IP > MAC > "Unbekannt". */
 export function deviceLabel(d: PortDevice | undefined): string {
-  if (!d) return 'Unbekannt';
-  return d.name || d.ip || d.mac || 'Unbekannt';
+  if (!d) return tr("m_276ffa1fb4f9");
+  return d.name || d.ip || d.mac || tr("m_276ffa1fb4f9");
 }
 
 /** Badge text under the port name — undefined = no badge (legacy snapshot). */
 function badgeText(p: PortStat): string | undefined {
   if (p.connectedDevices === undefined) return undefined; // old snapshot
-  if (isWanPort(p)) return p.up ? 'Internet' : undefined;
+  if (isWanPort(p)) return p.up ? tr("m_57e8a431deec") : undefined;
   const count = p.deviceCount ?? p.connectedDevices.length;
-  if (count === 0) return p.up ? 'Unbekannt' : undefined;
+  if (count === 0) return p.up ? tr("m_276ffa1fb4f9") : undefined;
   if (p.hasDownstreamSwitch && p.primaryDevice?.isRouter) return 'Switch/AP';
-  if (count > 1) return `${count} Geräte`;
+  if (count > 1) return tr("m_989a8ff9c185", { p0: count });
   return deviceLabel(p.primaryDevice ?? p.connectedDevices[0]);
 }
 
@@ -77,6 +79,7 @@ export const CONFIDENCE_LABEL: Record<string, string> = {
 };
 
 export function PortStrip({ ports, vlanMode, onSelectPort }: Props) {
+  useLanguage();
   if (!ports || ports.length === 0) return null;
   const physical = ports
     .filter((p) => isPhysicalPort(p.name))
@@ -101,6 +104,7 @@ function PortChip({
   vlanMode?: boolean;
   onSelectPort?: (port: PortStat) => void;
 }) {
+  useLanguage();
   const [showTooltip, setShowTooltip] = useState(false);
 
   const primaryVlan = (p.vlanIds ?? []).length > 0 ? p.vlanIds![0] : undefined;
@@ -120,7 +124,7 @@ function PortChip({
 
   const linkDesc = p.up
     ? [p.speed_mbps ? `${p.speed_mbps} Mbps` : 'up', p.duplex ?? ''].filter(Boolean).join(' ')
-    : 'no link';
+    : tr("m_6c1da358d611");
 
   const badge = badgeText(p);
   const tooltipDevices = (p.connectedDevices ?? []).slice(0, 6);
@@ -158,11 +162,11 @@ function PortChip({
           <div className="port-tooltip__meta">{linkDesc}</div>
           {(p.vlanIds ?? []).length > 0 && (
             <div className="port-tooltip__meta">
-              VLAN: {p.vlanIds!.join(', ')}
+              {tr("m_99815b55eb6a")}{p.vlanIds!.join(', ')}
             </div>
           )}
           {isWanPort(p) && p.connectedDevices !== undefined && (
-            <div className="port-tooltip__meta">Uplink zum Internet</div>
+            <div className="port-tooltip__meta">{tr("m_a6049016a592")}</div>
           )}
           {tooltipDevices.length > 0 ? (
             tooltipDevices.map((d) => (
@@ -182,10 +186,10 @@ function PortChip({
             )
           )}
           {tooltipOverflow > 0 && (
-            <div className="port-tooltip__meta">… +{tooltipOverflow} weitere</div>
+            <div className="port-tooltip__meta">… +{tooltipOverflow}{tr("m_202d39a52ee3")}</div>
           )}
           {onSelectPort && p.connectedDevices !== undefined && (
-            <div className="port-tooltip__hint">Klick für Details</div>
+            <div className="port-tooltip__hint">{tr("m_9774191f828f")}</div>
           )}
         </div>
       )}

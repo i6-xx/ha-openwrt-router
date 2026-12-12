@@ -1,4 +1,6 @@
 import React, { useCallback } from 'react';
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 import { NodeStatus } from '../types';
 
 const MINIMAP_W = 160;
@@ -31,6 +33,7 @@ function dotFill(kind: string, status: string): string {
 }
 
 export function Minimap({ nodes, canvasW, canvasH, pan, zoom, containerW, containerH, onPanTo }: Props) {
+  useLanguage();
   const scaleX = canvasW > 0 ? MINIMAP_W / canvasW : 1;
   const scaleY = canvasH > 0 ? MINIMAP_H / canvasH : 1;
 
@@ -55,7 +58,7 @@ export function Minimap({ nodes, canvasW, canvasH, pan, zoom, containerW, contai
 
   return (
     <div className="minimap" onPointerDown={e => e.stopPropagation()}>
-      <div className="minimap__title">Übersicht</div>
+      <div className="minimap__title">{tr("m_4d2bb368f919")}</div>
       <svg
         className="minimap__svg"
         viewBox={`0 0 ${MINIMAP_W} ${MINIMAP_H}`}

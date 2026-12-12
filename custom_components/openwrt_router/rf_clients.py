@@ -77,21 +77,21 @@ class ClientThresholds:
 
     # Weak-signal level by context. The neutral value is Client Stability's
     # WEAK_SIGNAL_DBM (-75), the level ``weak_share`` is measured against.
-    # The other two are Startwerte, nicht kalibriert.
+    # The other two are starting values, not calibrated.
     weak_rssi_sensitive_dbm: float = -70.0  # mobile or high demand
     weak_rssi_neutral_dbm: float = float(WEAK_SIGNAL_DBM)  # context unknown
     weak_rssi_tolerant_dbm: float = -80.0  # stationary and low demand (IoT)
     # Share of the window below the weak level for "persistent".
-    # Startwert, nicht kalibriert.
+    # Starting value, not calibrated.
     persistent_weak_share: float = 0.5
-    # RSSI standard deviation (dB) for "unstable". Startwert, nicht kalibriert.
+    # RSSI standard deviation (dB) for "unstable". Starting value, not calibrated.
     unstable_stddev_db: float = 8.0
     # Change of the mean TX rate against the previous window, in percent.
-    # Startwert, nicht kalibriert.
+    # Starting value, not calibrated.
     rate_decline_pct: float = -30.0
-    # Retries per sent packet (MPDU). Startwert, nicht kalibriert.
+    # Retries per sent packet (MPDU). Starting value, not calibrated.
     retry_high: float = 0.25
-    # Final failures per sent packet. Startwert, nicht kalibriert.
+    # Final failures by sent packet. Starting value, not calibrated.
     failure_high: float = 0.05
     # Fewer packets in the window give no rate at all. Startwert.
     min_packets: int = 200
@@ -100,7 +100,7 @@ class ClientThresholds:
     # At or above this RSSI the signal counts as good. Startwert.
     good_rssi_dbm: float = -65.0
     # Mean TX rate (kbit/s, as client_engine reports it) that is low for a
-    # good signal. Startwert, nicht kalibriert.
+    # Good signal. Starting value, not calibrated.
     low_rate_kbps: float = 12_000.0
     # Samples for full confidence; fewer scale confidence down linearly.
     full_confidence_samples: int = 30

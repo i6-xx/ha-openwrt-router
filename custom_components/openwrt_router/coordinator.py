@@ -778,7 +778,7 @@ class OpenWrtCoordinator(DataUpdateCoordinator[OpenWrtCoordinatorData]):
         # channel change restarts the LOG_READ_INTERVAL_CYCLES rhythm, so the
         # adaptive line count always covers the same span.
         self._last_log_poll: int | None = None
-        # Stale-data cache: letzte bekannte Werte für VLAN-Badges bei Offline-Router
+        # Stale-data cache: last known values for VLAN badges on offline routers
         self._last_known_network_interfaces: list[dict[str, Any]] = []
         self._last_known_port_vlan_map: dict[str, list[int]] = {}
         # Result of the last package update check (button press only — polls

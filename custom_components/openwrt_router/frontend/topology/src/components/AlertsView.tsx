@@ -1,13 +1,15 @@
+import { t as tr, translateMessage } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * AlertsView — shows anomaly alerts + offline/warning devices.
  * Uses useAlerts hook for threshold-based rules, plus status-based checks.
  */
 
 import React from 'react';
-import { TopologyData, AccessPoint, Client, NodeStatus } from '../types';
-import { useAlerts, Alert } from '../useAlerts';
+import { AccessPoint, Client, NodeStatus, TopologyData } from '../types';
+import { Alert, useAlerts } from '../useAlerts';
+import { IconAP, IconGuest, IconIoT, IconLaptop, IconOther, IconRouter, IconSmartphone } from './Icons';
 import { StatusDot } from './StatusDot';
-import { IconRouter, IconAP, IconSmartphone, IconLaptop, IconIoT, IconGuest, IconOther } from './Icons';
 
 interface Props {
   data: TopologyData;
@@ -17,6 +19,7 @@ interface Props {
 }
 
 function ClientIcon({ category }: { category: Client['category'] }) {
+  useLanguage();
   const s = 14;
   switch (category) {
     case 'smartphone': return <IconSmartphone size={s} />;
@@ -28,6 +31,7 @@ function ClientIcon({ category }: { category: Client['category'] }) {
 }
 
 export function AlertsView({ data, onSelectGateway, onSelectAP, onSelectClient }: Props) {
+  useLanguage();
   const anomalyAlerts = useAlerts(data);
 
   // Status-based checks (offline / warning nodes)
@@ -60,12 +64,12 @@ export function AlertsView({ data, onSelectGateway, onSelectAP, onSelectClient }
     return (
       <div className="topo-view">
         <div className="view-header">
-          <span className="view-title">Alarme</span>
-          <span className="view-count">0 Probleme</span>
+          <span className="view-title">{tr("m_0640f8d776dd")}</span>
+          <span className="view-count">{tr("m_222cff0b5265")}</span>
         </div>
         <div className="alert-empty">
           <div className="alert-empty__icon">✓</div>
-          <div className="alert-empty__text">Alle Geräte online — keine Alarme</div>
+          <div className="alert-empty__text">{tr("m_80beb0235ec6")}</div>
         </div>
       </div>
     );
@@ -77,8 +81,8 @@ export function AlertsView({ data, onSelectGateway, onSelectAP, onSelectClient }
   return (
     <div className="topo-view">
       <div className="view-header">
-        <span className="view-title">Alarme</span>
-        <span className="view-count alert-count">{total} Problem{total !== 1 ? 'e' : ''}</span>
+        <span className="view-title">{tr("m_0640f8d776dd")}</span>
+        <span className="view-count alert-count">{total}{tr("m_471103f5166e")}{total !== 1 ? 'e' : ''}</span>
       </div>
 
       {/* ── Anomaly alerts: critical ── */}
@@ -114,7 +118,7 @@ export function AlertsView({ data, onSelectGateway, onSelectAP, onSelectClient }
 
       {/* ── Offline APs ── */}
       {offlineNodes.length > 0 && (
-        <AlertSection heading={`${offlineNodes.length} AP offline`} severity="offline">
+        <AlertSection heading={tr("m_6f98b655e717", { p0: offlineNodes.length })} severity="offline">
           {offlineNodes.map(ap => (
             <AlertNodeRow
               key={ap.id}
@@ -130,7 +134,7 @@ export function AlertsView({ data, onSelectGateway, onSelectAP, onSelectClient }
 
       {/* ── Warning APs ── */}
       {warningNodes.length > 0 && (
-        <AlertSection heading={`${warningNodes.length} AP mit Warnung`} severity="warning">
+        <AlertSection heading={tr("m_a7e49dc13127", { p0: warningNodes.length })} severity="warning">
           {warningNodes.map(ap => (
             <AlertNodeRow
               key={ap.id}
@@ -146,7 +150,7 @@ export function AlertsView({ data, onSelectGateway, onSelectAP, onSelectClient }
 
       {/* ── Offline clients ── */}
       {offlineClients.length > 0 && (
-        <AlertSection heading={`${offlineClients.length} Client offline`} severity="offline">
+        <AlertSection heading={tr("m_0ab139462ea7", { p0: offlineClients.length })} severity="offline">
           {offlineClients.map(c => (
             <AlertClientRow
               key={c.id}
@@ -160,7 +164,7 @@ export function AlertsView({ data, onSelectGateway, onSelectAP, onSelectClient }
 
       {/* ── Warning clients ── */}
       {warningClients.length > 0 && (
-        <AlertSection heading={`${warningClients.length} Client mit Warnung`} severity="warning">
+        <AlertSection heading={tr("m_513180293558", { p0: warningClients.length })} severity="warning">
           {warningClients.map(c => (
             <AlertClientRow
               key={c.id}
@@ -182,6 +186,7 @@ function AlertSection({ heading, severity, children }: {
   severity: NodeStatus | 'offline';
   children: React.ReactNode;
 }) {
+  useLanguage();
   return (
     <div className="alert-section">
       <div className={`alert-section__heading alert-section__heading--${severity}`}>{heading}</div>
@@ -191,6 +196,7 @@ function AlertSection({ heading, severity, children }: {
 }
 
 function AnomalyRow({ alert, onClick }: { alert: Alert; onClick: () => void }) {
+  useLanguage();
   return (
     <div className={`alert-row alert-anomaly alert-anomaly--${alert.severity}`} onClick={onClick}>
       <div className="alert-row__icon">
@@ -199,7 +205,7 @@ function AnomalyRow({ alert, onClick }: { alert: Alert; onClick: () => void }) {
         </span>
       </div>
       <div className="alert-row__info">
-        <div className="alert-row__name">{alert.message}</div>
+        <div className="alert-row__name">{translateMessage(alert.message)}</div>
         <div className="alert-row__sub">{alert.nodeName}</div>
       </div>
     </div>
@@ -213,6 +219,7 @@ function AlertNodeRow({ icon, name, sub, status, onClick }: {
   status: NodeStatus;
   onClick: () => void;
 }) {
+  useLanguage();
   return (
     <div className={`alert-row alert-row--${status}`} onClick={onClick}>
       <div className="alert-row__icon">{icon}</div>
@@ -230,6 +237,7 @@ function AlertClientRow({ client, apName, onClick }: {
   apName: string;
   onClick: () => void;
 }) {
+  useLanguage();
   return (
     <div className={`alert-row alert-row--${client.status}`} onClick={onClick}>
       <div className="alert-row__icon">

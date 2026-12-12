@@ -1,3 +1,5 @@
+[Deutsch](2026-10-28-ssh-polling-und-audit.md) · [English](2026-10-28-ssh-polling-und-audit.en.md)
+
 # Plan: SSH-Anmeldungen im Poll abstellen (N2) und Audit nach v1.38.2
 
 <!-- Ablage: docs/plans/2026-10-28-ssh-polling-und-audit.md · wird im Branch fix/ssh-polling mit dem

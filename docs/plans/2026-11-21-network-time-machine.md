@@ -1,3 +1,5 @@
+[Deutsch](2026-11-21-network-time-machine.md) · [English](2026-11-21-network-time-machine.en.md)
+
 # Network Time Machine (Phase 6): Plan zur Freigabe
 
 Stand: 2026-11-26 · Basis: v1.49.3 (`main` = `ea8781f`) · vom Nutzer am 2026-11-21 freigegeben (Entscheidungen in Abschnitt 15)

@@ -1,3 +1,5 @@
+[Deutsch](2026-11-20-traffic-analytics.md) · [English](2026-11-20-traffic-analytics.en.md)
+
 # Auftrag des Nutzers (2026-11-20), unverändert im Inhalt · umgesetzt in 1.49.0
 
 ## Status

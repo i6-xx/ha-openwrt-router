@@ -1,3 +1,5 @@
+import { localized, t as tr } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * TrafficSettings — "Einstellungen" (administrators only; the section is not
  * offered to anyone else, and the routes answer 403 to them anyway).
@@ -15,11 +17,11 @@
  * why and keeps the draft.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import type { ClientList, CollectorUsers, SettingsDraft, SettingsView, TrafficApi } from './trafficTypes';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  buildSettingsUpdate, clientLabel, routerName, settingsDraft, settingsErrorText, toggleClientSensor, userLabel,
+	buildSettingsUpdate, clientLabel, routerName, settingsDraft, settingsErrorText, toggleClientSensor, userLabel,
 } from './trafficLogic.ts';
+import type { ClientList, CollectorUsers, SettingsDraft, SettingsView, TrafficApi } from './trafficTypes';
 import { ErrorBox, Fact, Notice, SectionBox, Unknown } from './trafficUi';
 
 interface Loaded {
@@ -31,10 +33,10 @@ interface Loaded {
   clientsError: unknown;
 }
 
-const PROFILE_TEXT: Record<string, string> = {
+const PROFILE_TEXT: Record<string, string> = localized({
   compact: 'compact (Standard)',
   standard: 'standard',
-};
+});
 
 function useSettingsData(api: TrafficApi, rev: number): Loaded & { reload: () => void; setView: (v: SettingsView) => void; setUsers: (u: CollectorUsers) => void } {
   const [state, setState] = useState<Loaded>({ view: null, users: null, clients: null, error: null, usersError: null, clientsError: null });
@@ -71,6 +73,7 @@ export function SettingsForm({ view, users, clients, usersError, clientsError, o
   onSave: (update: ReturnType<typeof buildSettingsUpdate>['update']) => Promise<void>;
   onReload?: () => void;
 }) {
+  useLanguage();
   const [draft, setDraft] = useState<SettingsDraft>(() => settingsDraft(view, users));
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -115,48 +118,40 @@ export function SettingsForm({ view, users, clients, usersError, clientsError, o
     <form className="trf-form" onSubmit={e => { e.preventDefault(); void save(); }}>
       {!view.writable && (
         <Notice tone="info">
-          Speichern geht erst, wenn Traffic Analytics an mindestens einem Router läuft.
-        </Notice>
+          {tr("m_125ebf7c3ed4")}</Notice>
       )}
 
-      <SectionBox title="Externer Collector">
+      <SectionBox title={tr("m_1f4242a8855e")}>
         <label className="trf-check">
           <input type="checkbox" checked={draft.collectorEnabled} disabled={locked}
             onChange={e => patch({ ...draft, collectorEnabled: e.target.checked })} />
           <span>
-            Collector-Eingang einschalten. Ein externer Collector darf dann Flow-Daten an Home Assistant schicken
-            (nur HTTPS, nur der gewählte Benutzer mit einem langlebigen Zugangstoken). Home Assistant ruft selbst
-            keinen Collector auf.
-          </span>
+            {tr("m_d3b3cf1cda57")}</span>
         </label>
         <label className="trf-field">
-          <span>Benutzer des Collectors (ohne Admin-Rechte)</span>
+          <span>{tr("m_3156ed07dc00")}</span>
           <select value={draft.userRef} disabled={locked || users === null}
             onChange={e => patch({ ...draft, userRef: e.target.value })}>
-            <option value="">{view.collector.userConfigured ? '— eingetragener Benutzer bleibt —' : '— bitte wählen —'}</option>
+            <option value="">{view.collector.userConfigured ? tr("m_0d8f1b39333c") : tr("m_3d1bfc1982b6")}</option>
             {(users?.users ?? []).map(u => <option key={u.userRef} value={u.userRef}>{userLabel(u)}</option>)}
           </select>
         </label>
         {usersError !== null && usersError !== undefined && <ErrorBox error={usersError} onRetry={onReload} />}
         {users !== null && users.users.length === 0 && (
           <Notice tone="warn">
-            Es gibt keinen wählbaren Benutzer. Legen Sie in Home Assistant einen eigenen Benutzer ohne Admin-Rechte an und
-            erzeugen Sie für ihn ein langlebiges Zugangstoken.
-          </Notice>
+            {tr("m_607f065e36f4")}</Notice>
         )}
         {users !== null && users.userConfigured && !users.selectedListed && (
-          <Notice tone="warn">Der eingetragene Benutzer ist nicht mehr wählbar (gelöscht, deaktiviert oder Admin). Der Collector wird abgewiesen.</Notice>
+          <Notice tone="warn">{tr("m_127cd341a501")}</Notice>
         )}
         <Fact name="Schema">{view.collector.schema ?? <Unknown text="—" />}</Fact>
         <Fact name="Pfad">{view.collector.path ?? <Unknown text="—" />}</Fact>
-        <div className="cfg-hint">Der Collector schickt nur Flows (Schema traffic.collector.v1). Zusammengefasste Werte werden abgelehnt.</div>
+        <div className="cfg-hint">{tr("m_b2c7725dc3a7")}</div>
       </SectionBox>
 
       <SectionBox title={`Client-Sensoren (${draft.clientSensors.length} von ${max})`}>
         <div className="cfg-hint">
-          Für ausgewählte Clients legt Home Assistant zwei Sensoren an: WLAN-Download und -Upload am Access Point (nicht der
-          Internetverbrauch). Abwählen entfernt die Sensoren. Clients erscheinen nur mit Pseudonym.
-        </div>
+          {tr("m_18c47be7ac2d")}</div>
         {clientsError !== null && clientsError !== undefined && <ErrorBox error={clientsError} onRetry={onReload} />}
         {clients !== null && listed.length === 0 && missing.length === 0 && (
           <Unknown text="— noch kein Client erfasst (WLAN-Stationszähler der Access Points)" />
@@ -179,57 +174,56 @@ export function SettingsForm({ view, users, clients, usersError, clientsError, o
               <label className="trf-check">
                 <input type="checkbox" checked disabled={locked}
                   onChange={e => patch(toggleClientSensor(draft, ref, e.target.checked, max))} />
-                <span>{clientLabel(ref)} <span className="wifi-muted">· derzeit nicht erfasst</span></span>
+                <span>{clientLabel(ref)} <span className="wifi-muted">{tr("m_65124d6786eb")}</span></span>
               </label>
             </li>
           ))}
         </ul>
-        {full && <div className="wifi-muted">Höchstens {max} Clients. Zum Hinzufügen erst einen anderen abwählen.</div>}
-        {clients?.truncated && <div className="wifi-muted">Gezeigt werden die zuletzt gesehenen {listed.length} Clients.</div>}
+        {full && <div className="wifi-muted">{tr("m_8b269f162e4d")}{max}{tr("m_3ff0f8141663")}</div>}
+        {clients?.truncated && <div className="wifi-muted">{tr("m_fc05a74ec930")}{listed.length}{tr("m_e8ebd4f10712")}</div>}
       </SectionBox>
 
       {failure && <div className="cfg-notice cfg-notice--error" role="alert">{failure}</div>}
-      {saved && !dirty && <Notice tone="ok">Gespeichert.</Notice>}
+      {saved && !dirty && <Notice tone="ok">{tr("m_7f0867944b56")}</Notice>}
       <div className="trf-actions">
         <button type="submit" className="diag-btn diag-btn--primary cfg-btn" disabled={!dirty || locked}>
-          {busy ? 'Speichert…' : 'Speichern'}
+          {busy ? 'Speichert…' : tr("m_f6b2ff39f540")}
         </button>
         <button type="button" className="diag-btn cfg-btn" disabled={!dirty || busy}
           onClick={() => { setDraft(settingsDraft(view, users)); setFailure(null); }}>
-          Zurücksetzen
-        </button>
+          {tr("m_1ba0463c46e6")}</button>
       </div>
     </form>
   );
 }
 
 export function RouterSettingsFacts({ view }: { view: SettingsView }) {
+  useLanguage();
   return (
-    <SectionBox title="Router">
+    <SectionBox title={tr("m_065d8e6c0bf7")}>
       <Fact name="Eingeschaltet">{view.routersEnabled === null ? <Unknown text="—" /> : `${view.routersEnabled} von ${view.routers.length} Routern`}</Fact>
       <ul className="wifi-rows">
         {view.routers.map(r => (
           <li key={r.routerId} className="wifi-row">
             <span className="wifi-row__title">{routerName(r.routerId)}</span>
             <span>{r.enabled === null ? <Unknown text="—" /> : r.enabled ? 'an' : 'aus'}</span>
-            <span className="wifi-muted">Profil {r.historyProfile ? PROFILE_TEXT[r.historyProfile] ?? r.historyProfile : '—'}</span>
+            <span className="wifi-muted">{tr("m_98a301eb5cab")}{r.historyProfile ? PROFILE_TEXT[r.historyProfile] ?? r.historyProfile : '—'}</span>
           </li>
         ))}
       </ul>
       <div className="cfg-hint">
-        Ein- und Ausschalten und das Profil stellen Sie je Router in den Integrationsoptionen ein (Einstellungen → Geräte &amp;
-        Dienste → OpenWrt Router → Konfigurieren), nicht hier.
-      </div>
+        {tr("m_128aa84fb62f")}</div>
     </SectionBox>
   );
 }
 
 export function TrafficSettings({ api, rev }: { api: TrafficApi; rev: number }) {
+  useLanguage();
   const data = useSettingsData(api, rev);
   const { view, users, clients } = data;
   if (view === null) {
     if (data.error !== null) return <ErrorBox error={data.error} onRetry={data.reload} />;
-    return <div className="cfg-skeleton" aria-busy="true" aria-label="Lädt"><div className="cfg-skeleton__row" /><div className="cfg-skeleton__row" /></div>;
+    return <div className="cfg-skeleton" aria-busy="true" aria-label={tr("m_9dd9e4204ba3")}><div className="cfg-skeleton__row" /><div className="cfg-skeleton__row" /></div>;
   }
   const onSave = async (update: Parameters<TrafficApi['updateSettings']>[0]) => {
     const stored = await api.updateSettings(update); // throws: nothing counts as saved

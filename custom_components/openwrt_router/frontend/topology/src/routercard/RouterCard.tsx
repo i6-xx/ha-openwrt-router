@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * RouterCard.tsx — the one card for every router (gateway and access points),
  * drawn after the owner's picture: head, LAN | WAN | Uptime, CPU and RAM with
@@ -9,12 +11,13 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import type { IncidentCounts, PortStat } from '../types';
 import { IncidentBadge } from '../components/IncidentBadge';
+import type { IncidentCounts, PortStat } from '../types';
 import { vlanColor } from '../utils/vlanColor';
 import {
-  DASH, RouterCardModel, RouterCardPort, CounterSample,
-  blinkSeconds, counterSample, percentText, portBytes, portLeds, portRates, ratesStaleMs, sparkPoints,
+	CounterSample,
+	DASH, RouterCardModel, RouterCardPort,
+	blinkSeconds, counterSample, percentText, portBytes, portLeds, portRates, ratesStaleMs, sparkPoints,
 } from './routerCardModel';
 
 /** Bytes/s per port from the change of the counters between two polls. */
@@ -40,6 +43,7 @@ export function usePortRates(ports: readonly RouterCardPort[]): Record<string, n
 }
 
 function RouterGlyph() {
+  useLanguage();
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="rc-glyph">
       <path d="M7 12V5M17 12V5" />
@@ -50,6 +54,7 @@ function RouterGlyph() {
 }
 
 function UsersGlyph() {
+  useLanguage();
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className="rc-glyph">
       <circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6" />
@@ -59,6 +64,7 @@ function UsersGlyph() {
 }
 
 function TopologyGlyph() {
+  useLanguage();
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="rc-glyph">
       <rect x="9" y="3" width="6" height="5" rx="1" /><rect x="3" y="16" width="6" height="5" rx="1" />
@@ -68,6 +74,7 @@ function TopologyGlyph() {
 }
 
 function Spark({ values, area, max }: { values: number[]; area?: boolean; max?: number }) {
+  useLanguage();
   const W = 120, H = 18;
   const pts = sparkPoints(values, W, H, max);
   if (!pts) return <span className="rc-spark rc-spark--empty" aria-hidden="true" />;
@@ -80,6 +87,7 @@ function Spark({ values, area, max }: { values: number[]; area?: boolean; max?: 
 }
 
 function Jack({ port, rate, online, highlighted }: { port: RouterCardPort; rate?: number; online: boolean; highlighted: boolean }) {
+  useLanguage();
   const led = portLeds(port, rate, online);
   const style = led.act === 'act' && rate != null
     ? ({ '--rc-blink': `${blinkSeconds(rate)}s` } as React.CSSProperties)
@@ -88,7 +96,7 @@ function Jack({ port, rate, online, highlighted }: { port: RouterCardPort; rate?
     <span
       className={`rc-jack rc-jack--${led.link === 'on' ? 'up' : 'down'}${highlighted ? ' rc-jack--hi' : ''}`}
       data-port-anchor={port.key}
-      title={`${port.label}: ${port.up ? `Verbindung ${port.speed}` : 'keine Verbindung'}`}
+      title={`${port.label}: ${port.up ? tr("m_f47d56cf5d3b", { p0: port.speed }) : tr("m_34fd0728cd03")}`}
     >
       <span className="rc-jack__socket" style={style}>
         <i className={`rc-led rc-led--link rc-led--${led.link}`} />
@@ -103,7 +111,7 @@ function Jack({ port, rate, online, highlighted }: { port: RouterCardPort; rate?
 
 /** Screen reader name of the focusable card head: what Enter and the arrow keys do. */
 export function headLabel(name: string, movable: boolean): string {
-  return `${name}: Enter öffnet die Details${movable ? ', Pfeiltasten verschieben die Karte' : ''}`;
+  return tr("m_1f43c3f7afe9", { p0: name, p1: movable ? tr("m_611b3747c84a") : '' });
 }
 
 export interface RouterCardProps {
@@ -138,11 +146,12 @@ export function RouterCard({
   onSelect, onHover, onContextMenu, onDoubleClick, onSelectPort, onOpenDiagnose,
   onTopology, onToggleClients, clientsExpanded, onDragStart, onDragKey,
 }: RouterCardProps) {
+  useLanguage();
   const rates = usePortRates(card.ports);
   const online = card.status !== 'offline';
   const cols = Math.max(1, Math.min(card.ports.length, 5));
   const cls = [
-    'node-card router-card',
+    tr("m_dcec32df50ad"),
     `router-card--${card.kind}`,
     `status-${card.status}`,
     selected ? 'selected' : '',
@@ -197,34 +206,34 @@ export function RouterCard({
       </header>
 
       <div className="rc-kv">
-        <div><span className="rc-label">LAN</span><span className="rc-value">{card.lan}</span></div>
-        <div><span className="rc-label">WAN</span><span className="rc-value">{card.wan}</span></div>
-        <div><span className="rc-label">Uptime</span><span className="rc-value">{card.uptime}</span></div>
+        <div><span className="rc-label">{tr("m_3b3394489677")}</span><span className="rc-value">{card.lan}</span></div>
+        <div><span className="rc-label">{tr("m_3dbfb7913075")}</span><span className="rc-value">{card.wan}</span></div>
+        <div><span className="rc-label">{tr("m_d63ab4711473")}</span><span className="rc-value">{card.uptime}</span></div>
       </div>
 
       <div className="rc-perf">
         <div>
-          <span className="rc-label">CPU</span>
+          <span className="rc-label">{tr("m_db9a4c7d4c19")}</span>
           <span className="rc-pct">{percentText(card.cpu)}</span>
           <Spark values={card.cpuHistory} />
         </div>
         <div>
-          <span className="rc-label">RAM</span>
+          <span className="rc-label">{tr("m_bf4b0c03c646")}</span>
           <span className="rc-pct">{percentText(card.mem)}</span>
           <Spark values={card.memHistory} area max={100} />
         </div>
       </div>
 
       <div className="rc-vlans">
-        <span className="rc-label">VLAN</span>
+        <span className="rc-label">{tr("m_9c72b8791ad3")}</span>
         {card.vlans.length === 0 ? <span className="rc-value rc-value--none">{DASH}</span> : card.vlans.map(v => (
           <span
             key={v.id}
             className={`rc-vlan rc-vlan--${v.state}${card.vlansStale ? ' rc-vlan--stale' : ''}`}
             style={{ '--rc-vlan': vlanColor(v.id) } as React.CSSProperties}
             data-vlan={v.id}
-            title={card.vlansStale ? `VLAN ${v.id} · gecachte Daten (Router kurzzeitig offline)` : `VLAN ${v.id}${v.state !== 'unknown' ? ` · ${v.state}` : ''}`}
-          >VLAN {v.id}</span>
+            title={card.vlansStale ? tr("m_305c3f26f2d3", { p0: v.id }) : `VLAN ${v.id}${v.state !== 'unknown' ? ` · ${v.state}` : ''}`}
+          >{tr("m_f40ac0ddb41e")}{v.id}</span>
         ))}
       </div>
 
@@ -236,18 +245,18 @@ export function RouterCard({
               type="button"
               className={`rc-tile rc-tile--${p.up ? 'up' : 'down'}${p.role === 'wan' ? ' rc-tile--wan' : ''}`}
               onClick={e => { e.stopPropagation(); onSelectPort?.(p.stat); }}
-              title={`${p.label} · Details`}
+              title={tr("m_4ce5d7287a7c", { p0: p.label })}
             >
               <span className="rc-tile__head"><b>{p.label}</b><i className="rc-tile__dot" aria-hidden="true" /></span>
-              <span>Verbindung: <em>{p.up ? 'aktiv' : 'getrennt'}</em></span>
-              <span title="Geschwindigkeit">Tempo: <em>{p.speed}</em></span>
-              <span className="rc-tile__vlan" title={p.vlanTitle || undefined}>VLAN: {p.vlan}</span>
+              <span>{tr("m_5f4f97ec107f")}<em>{p.up ? tr('common.active') : tr('common.disconnected')}</em></span>
+              <span title={tr("m_8ea84bc3de5b")}>{tr("m_8ebe4484ac31")}<em>{p.speed}</em></span>
+              <span className="rc-tile__vlan" title={p.vlanTitle || undefined}>{tr("m_99815b55eb6a")}{p.vlan}</span>
             </button>
           ))}
         </div>
       )}
 
-      <div className="rc-rear" aria-label="Rückseite">
+      <div className="rc-rear" aria-label={tr("m_705744d0944d")}>
         <span className="rc-vents rc-vents--left" aria-hidden="true" />
         {card.ports.length > 0 && (
           <span className="rc-jacks">
@@ -256,8 +265,8 @@ export function RouterCard({
             ))}
           </span>
         )}
-        <span className="rc-power" aria-hidden="true"><span className="rc-power__dc" /><span className="rc-jack__label">POWER</span></span>
-        <span className="rc-reset" aria-hidden="true"><span className="rc-reset__pin" /><span className="rc-jack__label">RESET</span></span>
+        <span className="rc-power" aria-hidden="true"><span className="rc-power__dc" /><span className="rc-jack__label">{tr("m_10149aa571ab")}</span></span>
+        <span className="rc-reset" aria-hidden="true"><span className="rc-reset__pin" /><span className="rc-jack__label">{tr("m_7ef2fad58d1f")}</span></span>
         <span className="rc-vents rc-vents--right" aria-hidden="true" />
       </div>
 
@@ -268,22 +277,21 @@ export function RouterCard({
             className={`rc-clients rc-clients--button${clientsExpanded ? ' expanded' : ''}`}
             onClick={e => { e.stopPropagation(); onToggleClients(); }}
             aria-expanded={clientsExpanded ?? false}
-            title={clientsExpanded ? 'Clients einklappen' : 'Clients ausklappen'}
+            title={clientsExpanded ? tr("m_60b283421cd9") : tr("m_28057d217ae1")}
           >
-            <UsersGlyph /><span><b>{clientsText}</b> Clients</span>
+            <UsersGlyph /><span><b>{clientsText}</b>{tr("m_ee9b417d22ca")}</span>
           </button>
         ) : (
-          <span className="rc-clients"><UsersGlyph /><span><b>{clientsText}</b> Clients</span></span>
+          <span className="rc-clients"><UsersGlyph /><span><b>{clientsText}</b>{tr("m_ee9b417d22ca")}</span></span>
         )}
         {onTopology && (
           <button
             type="button"
             className="rc-topo-btn"
             onClick={e => { e.stopPropagation(); onTopology(); }}
-            title="In der Topologie heranholen"
+            title={tr("m_0ba18b616504")}
           >
-            <TopologyGlyph />Topologie
-          </button>
+            <TopologyGlyph />{tr("m_9feac51e9d39")}</button>
         )}
       </footer>
     </div>

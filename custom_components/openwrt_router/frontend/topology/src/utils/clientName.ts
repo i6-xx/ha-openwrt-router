@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/index.ts';
 /**
  * clientName.ts — One display-name rule for clients in every panel view.
  */
@@ -62,6 +63,6 @@ export function clientDisplayName(c: ClientNameInput): string {
   if (!c.mac) return host || '—';
   // A private MAC has no OUI vendor; a manufacturer here comes from HA.
   if (c.manufacturer) return `${c.manufacturer} ${macTail(c.mac)}`;
-  if (c.randomMac ?? isLocallyAdministered(c.mac)) return `Privat-MAC ${macTail(c.mac)}`;
+  if (c.randomMac ?? isLocallyAdministered(c.mac)) return tr('client.private_mac', { tail: macTail(c.mac) });
   return c.mac;
 }

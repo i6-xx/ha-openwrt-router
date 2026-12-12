@@ -43,13 +43,13 @@ class CorrelateThresholds:
 
     # Same raise level as the NI rule wifi_channel_busy (net_rules.py, 70 %).
     high_pct: float = 70.0
-    # Bucket size for the comparison. Startwert, nicht kalibriert.
+    # Bucket size for the comparison. Starting value, not calibrated.
     bucket_s: int = 300
-    # One hour of 5-minute buckets. Startwert, nicht kalibriert.
+    # One hour of 5-minute buckets. Starting value, not calibrated.
     min_common_points: int = 12
-    # Startwert, nicht kalibriert.
+    # Starting value, not calibrated.
     min_joint_high: int = 3
-    # Joint high buckets / buckets where either is high. Startwert, nicht
+    # Joint high buckets / buckets where either is high. Take-off value, not
     # kalibriert.
     min_joint_share: float = 0.5
 

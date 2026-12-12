@@ -1,3 +1,5 @@
+[Deutsch](HACS_REGISTRATION.md) · [English](HACS_REGISTRATION.en.md)
+
 # HACS Default Store Registrierung
 
 Stand: 2026-07-03 · Integration-Version: v1.20.0

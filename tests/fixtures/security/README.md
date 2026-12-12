@@ -1,3 +1,5 @@
+[Deutsch](README.md) · [English](README.en.md)
+
 # Security Center log fixtures
 
 Example lines for `security_logfmt.py` and `security_logsrc.py` (plan

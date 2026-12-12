@@ -1,3 +1,4 @@
+import { t as tr } from "../../i18n/index.ts";
 /**
  * register.ts — hangs the Configuration Manager under "Enterprise".
  *
@@ -12,8 +13,8 @@
 import React from 'react';
 import { registerEnterpriseTab } from '../registry';
 import { createConfigApi } from './configApi.ts';
-import type { ConfigApi, ConfigHass } from './configTypes';
 import { ConfigManagerView } from './ConfigManagerView';
+import type { ConfigApi, ConfigHass } from './configTypes';
 
 let getHass: () => ConfigHass | null = () => null;
 let client: ConfigApi | null = null;
@@ -37,7 +38,7 @@ function ConfigTab() {
 
 registerEnterpriseTab({
   id: 'config',
-  title: 'Konfiguration',
+  title: tr("m_8df29d8eb5d7"),
   order: 10,
   component: ConfigTab,
   isAvailable: () => getHass()?.user?.is_admin === true,

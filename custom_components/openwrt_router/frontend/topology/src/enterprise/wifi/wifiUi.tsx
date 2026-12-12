@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * wifiUi.tsx — small shared pieces of the WiFi Intelligence tab.
  *
@@ -11,62 +13,68 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Notice } from '../config/configUi';
 import {
-  NOT_A_SPECTRUM_ANALYZER,
-  POLL_MIN_MS,
-  SCAN_WARNING,
-  errorInfo,
-  pollDelay,
-  shouldFetch,
-  type MetricView,
+	NOT_A_SPECTRUM_ANALYZER,
+	POLL_MIN_MS,
+	SCAN_WARNING,
+	errorInfo,
+	pollDelay,
+	shouldFetch,
+	type MetricView,
 } from './wifiLogic.ts';
 import type { Tone } from './wifiTypes';
 
 export { Badge, Notice, Skeleton, Spinner } from '../config/configUi';
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  useLanguage();
   if (!error) return null;
   const info = errorInfo(error);
   const soft = info.kind === 'network' || info.kind === 'unavailable';
   return (
     <div className={`cfg-notice cfg-notice--${soft ? 'warn' : 'error'}`} role="alert">
-      <span>{info.message}</span>
+      <span>{translateMessage(info.message)}</span>
       {onRetry && info.retry && (
-        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>Erneut versuchen</button>
+        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>{tr("m_948643cb59e8")}</button>
       )}
     </div>
   );
 }
 
 export function ToneBadge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  useLanguage();
   return <Badge tone={tone}>{children}</Badge>;
 }
 
 /** A metric or count: known values plain, unknown "—" with reason in the muted style. */
 export function Val({ v }: { v: MetricView }) {
+  useLanguage();
   return v.known
-    ? <span className="wifi-val">{v.text}</span>
-    : <span className="wifi-unknown" title={v.reason ?? undefined}>{v.text}</span>;
+    ? <span className="wifi-val">{translateMessage(v.text)}</span>
+    : <span className="wifi-unknown" title={v.reason ?? undefined}>{translateMessage(v.text)}</span>;
 }
 
 /** Plain unknown marker (never 0, never green). */
 export function Unknown({ text }: { text: string }) {
-  return <span className="wifi-unknown">{text}</span>;
+  useLanguage();
+  return <span className="wifi-unknown">{translateMessage(text)}</span>;
 }
 
 export function Fact({ name, children }: { name: string; children: React.ReactNode }) {
+  useLanguage();
   return (
     <div className="wifi-fact">
-      <span className="wifi-fact__name">{name}</span>
+      <span className="wifi-fact__name">{translateMessage(name)}</span>
       <span className="wifi-fact__value">{children}</span>
     </div>
   );
 }
 
 export function SectionBox({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  useLanguage();
   return (
     <section className="cfg-section">
       <div className="cfg-section__title">{title}</div>
-      {hint && <div className="cfg-hint">{hint}</div>}
+      {hint && <div className="cfg-hint">{translateMessage(hint)}</div>}
       {children}
     </section>
   );
@@ -74,10 +82,11 @@ export function SectionBox({ title, hint, children }: { title: string; hint?: st
 
 /** Survey / scan warning and the fixed "no spectrum analyser" note. */
 export function ScanNotes() {
+  useLanguage();
   return (
     <div className="wifi-notes">
       <div className="cfg-notice cfg-notice--warn" role="note">{SCAN_WARNING}</div>
-      <div className="cfg-hint">Hinweis: {NOT_A_SPECTRUM_ANALYZER}.</div>
+      <div className="cfg-hint">{tr("m_971f3370bc5f")}{NOT_A_SPECTRUM_ANALYZER}.</div>
     </div>
   );
 }
@@ -99,8 +108,8 @@ export class SectionBoundary extends React.Component<BoundaryProps, { failed: bo
     if (!this.state.failed) return this.props.children;
     return (
       <Notice tone="warn">
-        Die Ansicht „{this.props.title}“ konnte nicht angezeigt werden. Die anderen Bereiche funktionieren weiter.{' '}
-        <button type="button" className="diag-btn cfg-btn" onClick={() => this.setState({ failed: false })}>Erneut versuchen</button>
+        {tr("m_ee2aa8592180")}{translateMessage(this.props.title)}{tr("m_7f9e73b6bf5d")}{' '}
+        <button type="button" className="diag-btn cfg-btn" onClick={() => this.setState({ failed: false })}>{tr("m_948643cb59e8")}</button>
       </Notice>
     );
   }
@@ -168,9 +177,10 @@ export function usePolled<T>(load: () => Promise<T>, key: unknown, enabled = tru
 
 /** Skeleton, error or content of one resource. */
 export function Loaded<T>({ res, children }: { res: Resource<T>; children: (data: T) => React.ReactNode }) {
+  useLanguage();
   if (res.data === null) {
     if (res.error !== null) return <ErrorBox error={res.error} onRetry={res.reload} />;
-    return <div className="cfg-skeleton" aria-busy="true" aria-label="Lädt"><div className="cfg-skeleton__row" /><div className="cfg-skeleton__row" /></div>;
+    return <div className="cfg-skeleton" aria-busy="true" aria-label={tr("m_9dd9e4204ba3")}><div className="cfg-skeleton__row" /><div className="cfg-skeleton__row" /></div>;
   }
   return (
     <>

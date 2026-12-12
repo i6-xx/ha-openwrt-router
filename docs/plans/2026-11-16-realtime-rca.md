@@ -1,3 +1,5 @@
+[Deutsch](2026-11-16-realtime-rca.md) · [English](2026-11-16-realtime-rca.en.md)
+
 # Echtzeitdiagnose und automatische Ursachenanalyse (RT) – Plan
 
 Stand: 2026-11-16 · Autor: Session RT-1 · Basis: `feature/network-intelligence` @ 4cef6a8 (NI P1–P6)

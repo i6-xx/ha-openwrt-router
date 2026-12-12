@@ -1,3 +1,4 @@
+import { localized, t as tr } from "../../i18n/index.ts";
 /**
  * shTexts.ts — the German texts of the "Self-Healing" tab (read only).
  *
@@ -14,7 +15,7 @@
  * actors, permissions, catalog actions, playbooks, fact names).
  */
 
-export const REASON_TEXT: Readonly<Record<string, string>> = {
+export const REASON_TEXT: Readonly<Record<string, string>> = localized({
   // ── heal_policy.REASON_TEXT_DE (copy; compared in shLogic.test.mjs) ──
   action_type_invalid: 'Die Aktionskennung hat keine gültige Form.',
   unknown_action: 'Diese Aktion steht nicht im Katalog.',
@@ -484,10 +485,10 @@ export const REASON_TEXT: Readonly<Record<string, string>> = {
   guard_denied: 'Die Freigabe-Prüfung des Kerns hat abgelehnt.',
   guard_failed: 'Die Freigabe-Prüfung des Kerns schlug fehl.',
   mode_approval: 'Modus gesetzt: Freigabe.',
-};
+});
 
 /** The 17 states of a record (heal_model.ActionState). */
-export const STATE_TEXT: Readonly<Record<string, string>> = {
+export const STATE_TEXT: Readonly<Record<string, string>> = localized({
   detected: 'Erkannt',
   analyzed: 'Analysiert',
   proposed: 'Vorgeschlagen',
@@ -505,40 +506,40 @@ export const STATE_TEXT: Readonly<Record<string, string>> = {
   rolled_back: 'Zurückgerollt',
   escalated: 'Eskaliert',
   manual_recovery_required: 'Wiederherstellung von Hand nötig',
-};
+});
 
-export const MODE_TEXT: Readonly<Record<string, string>> = {
+export const MODE_TEXT: Readonly<Record<string, string>> = localized({
   observe: 'Beobachten',
   approval: 'Freigabe',
   auto_heal: 'Auto-Heal',
-};
+});
 
 /** Decision outcomes (heal_model.DecisionOutcome, the five of the policy). */
-export const OUTCOME_TEXT: Readonly<Record<string, string>> = {
+export const OUTCOME_TEXT: Readonly<Record<string, string>> = localized({
   recommended: 'Empfohlen',
   requires_approval: 'Nur mit Freigabe',
   not_safe: 'Nicht sicher',
   insufficient_evidence: 'Zu wenig Belege',
   unsupported: 'Nicht unterstützt',
-};
+});
 
-export const ACTOR_TEXT: Readonly<Record<string, string>> = {
+export const ACTOR_TEXT: Readonly<Record<string, string>> = localized({
   engine: 'Engine',
   admin: 'Administrator',
   recovery: 'Wiederherstellung nach Neustart',
-};
+});
 
 /** What the gate would allow (heal_policy.Permission). */
-export const PERMISSION_TEXT: Readonly<Record<string, string>> = {
+export const PERMISSION_TEXT: Readonly<Record<string, string>> = localized({
   none: 'Nichts erlaubt',
   recommend: 'Nur als Empfehlung',
   run_read_only: 'Nur lesender Schritt',
   needs_approval: 'Nur nach ausdrücklicher Freigabe',
   auto_run: 'Automatisch (Auto-Heal)',
-};
+});
 
 /** The closed catalog (heal_catalog). */
-export const ACTION_TEXT: Readonly<Record<string, string>> = {
+export const ACTION_TEXT: Readonly<Record<string, string>> = localized({
   'observe.evaluate': 'Bewerten (nur lesend)',
   'diag.refresh': 'Diagnose erneut erfassen',
   'diag.ha_probes': 'Prüfungen von Home Assistant aus',
@@ -547,9 +548,9 @@ export const ACTION_TEXT: Readonly<Record<string, string>> = {
   'router.reboot': 'Router neu starten',
   'config.restore': 'Konfiguration wiederherstellen',
   'interface.cycle': 'Schnittstelle ab- und anschalten',
-};
+});
 
-export const PLAYBOOK_TEXT: Readonly<Record<string, string>> = {
+export const PLAYBOOK_TEXT: Readonly<Record<string, string>> = localized({
   dns_recovery: 'A – DNS',
   dhcp_recovery: 'B – DHCP',
   radio_recovery: 'C – WLAN-Funkmodul',
@@ -557,36 +558,36 @@ export const PLAYBOOK_TEXT: Readonly<Record<string, string>> = {
   wan_recovery: 'E – WAN',
   drift_recovery: 'F – Konfigurationsabweichung',
   client_recovery: 'G – Client-Verbindung',
-};
+});
 
-export const COMPONENT_TEXT: Readonly<Record<string, string>> = {
+export const COMPONENT_TEXT: Readonly<Record<string, string>> = localized({
   router: 'Router',
   service: 'Dienst',
   radio: 'Funkmodul',
   interface: 'Schnittstelle',
   config: 'Konfiguration',
   client: 'Client',
-};
+});
 
-export const CHECK_TEXT: Readonly<Record<string, string>> = {
+export const CHECK_TEXT: Readonly<Record<string, string>> = localized({
   pass: 'bestanden',
   fail: 'nicht bestanden',
   unknown: 'unbekannt',
-};
+});
 
-export const CAUSE_STATUS_TEXT: Readonly<Record<string, string>> = {
+export const CAUSE_STATUS_TEXT: Readonly<Record<string, string>> = localized({
   confirmed: 'gemessen bestätigt',
   hypothesis: 'Vermutung',
-};
+});
 
-export const CAUSE_LEVEL_TEXT: Readonly<Record<string, string>> = {
+export const CAUSE_LEVEL_TEXT: Readonly<Record<string, string>> = localized({
   confirmed: 'bestätigt',
   likely: 'wahrscheinlich',
   possible: 'möglich',
   unknown: 'unbekannt',
-};
+});
 
-export const APPROVAL_TEXT: Readonly<Record<string, string>> = {
+export const APPROVAL_TEXT: Readonly<Record<string, string>> = localized({
   not_required: 'nicht nötig',
   not_requested: 'nicht angefordert',
   pending: 'angefordert, offen',
@@ -594,31 +595,31 @@ export const APPROVAL_TEXT: Readonly<Record<string, string>> = {
   rejected: 'abgelehnt',
   expired: 'abgelaufen',
   invalidated: 'ungültig geworden',
-};
+});
 
-export const VERIFICATION_TEXT: Readonly<Record<string, string>> = {
+export const VERIFICATION_TEXT: Readonly<Record<string, string>> = localized({
   resolved: 'behoben',
   partial: 'teilweise behoben',
   not_resolved: 'nicht behoben',
   unknown: 'Zustand unbekannt',
   new_fault: 'neue Störung verursacht',
-};
+});
 
-export const ROLLBACK_STATUS_TEXT: Readonly<Record<string, string>> = {
+export const ROLLBACK_STATUS_TEXT: Readonly<Record<string, string>> = localized({
   not_available: 'nicht verfügbar',
   pending: 'ausstehend',
   running: 'läuft',
   done: 'erledigt',
   failed: 'fehlgeschlagen',
   unknown: 'unbekannt (unterbrochen)',
-};
+});
 
 export const ROLLBACK_MECHANISM_TEXT: Readonly<Record<string, string>> = {
   none: 'keiner',
 };
 
 /** Names of the facts a decision knew or did not know (heal_policy RiskContext, IncidentFacts). */
-export const FACT_TEXT: Readonly<Record<string, string>> = {
+export const FACT_TEXT: Readonly<Record<string, string>> = localized({
   role: 'Rolle des Routers',
   identity_confirmed: 'Identität bestätigt',
   reachable: 'Router erreichbar',
@@ -652,10 +653,10 @@ export const FACT_TEXT: Readonly<Record<string, string>> = {
   cause_outside_router: 'Ursache außerhalb des Routers',
   prior_failed_attempts: 'frühere Fehlversuche (24 h)',
   config_change_24h: 'Konfigurationsänderung (24 h)',
-};
+});
 
 /** Source families of a cause (net_rules.cause_families). */
-export const FAMILY_TEXT: Readonly<Record<string, string>> = {
+export const FAMILY_TEXT: Readonly<Record<string, string>> = localized({
   log: 'Systemprotokoll',
   poll: 'Abfrage des Routers',
   usteer: 'usteer',
@@ -663,10 +664,10 @@ export const FAMILY_TEXT: Readonly<Record<string, string>> = {
   fleet: 'Flotte',
   correlation: 'Zusammenhang mehrerer Ereignisse',
   peers: 'andere Router',
-};
+});
 
 /** Keys of an impact (heal_policy explanation, heal_model expected_impact). */
-export const IMPACT_TEXT: Readonly<Record<string, string>> = {
+export const IMPACT_TEXT: Readonly<Record<string, string>> = localized({
   clients_on_router: 'Clients am Router',
   clients_on_target: 'Clients am Ziel',
   clients_on_component: 'Clients am Bauteil',
@@ -677,18 +678,18 @@ export const IMPACT_TEXT: Readonly<Record<string, string>> = {
   service_neighbours_unconfirmed: 'Router ohne aktuelle Daten, einzeln zu bestätigen',
   dependants_unconfirmed: 'Router, die auch dahinter hängen könnten, einzeln zu bestätigen',
   disruption: 'Unterbrechung',
-};
+});
 
-export const DISRUPTION_TEXT: Readonly<Record<string, string>> = {
+export const DISRUPTION_TEXT: Readonly<Record<string, string>> = localized({
   none: 'keine',
   service: 'ein Dienst',
   radio: 'ein Funkmodul',
   interface: 'eine Schnittstelle',
   router: 'der ganze Router',
-};
+});
 
 /** Incident types, in the words of the Diagnose tab (utils/intel.ts TYPE_LABEL; compared in shLogic.test.mjs). */
-export const INCIDENT_TEXT: Readonly<Record<string, string>> = {
+export const INCIDENT_TEXT: Readonly<Record<string, string>> = localized({
   wifi_reconnect_storm: 'Client verbindet sich ständig neu',
   wifi_auth_failures: 'Wiederholte Anmeldefehler (Client)',
   wifi_auth_wave: 'Anmeldefehler bei vielen Clients',
@@ -722,10 +723,10 @@ export const INCIDENT_TEXT: Readonly<Record<string, string>> = {
   // not in the Diagnose tab's table (network diagnostics change types)
   wan_gateway_changed: 'WAN-Gateway geändert',
   dns_server_changed: 'DNS-Server geändert',
-};
+});
 
 /** Cause codes of Network Intelligence (utils/intel.ts CAUSE_LABEL; compared in shLogic.test.mjs). */
-export const CAUSE_TEXT: Readonly<Record<string, string>> = {
+export const CAUSE_TEXT: Readonly<Record<string, string>> = localized({
   router_unreachable: 'Router nicht erreichbar',
   lan_unreachable: 'Netz nicht erreichbar',
   router_reboot: 'Router-Neustart',
@@ -761,10 +762,10 @@ export const CAUSE_TEXT: Readonly<Record<string, string>> = {
   mac_filter: 'MAC-Filter',
   roaming: 'Roaming',
   auth: 'Anmeldung',
-};
+});
 
 /** The 13 checks of a preflight, in their order (heal_preflight.PREFLIGHT_CHECK_IDS). */
-export const CHECK_ID_TEXT: Readonly<Record<string, string>> = {
+export const CHECK_ID_TEXT: Readonly<Record<string, string>> = localized({
   router_reachable: 'Router erreichbar',
   identity_unique: 'Identität eindeutig',
   action_supported: 'Aktion unterstützt',
@@ -778,15 +779,15 @@ export const CHECK_ID_TEXT: Readonly<Record<string, string>> = {
   backup_present: 'Sicherung vorhanden',
   recovery_path_checked: 'Weg zurück geprüft',
   approval_valid: 'Freigabe gültig',
-};
+});
 
 /** Status of one check (heal_preflight.CheckStatus); never only a colour. */
-export const CHECK_STATUS_TEXT: Readonly<Record<string, string>> = {
+export const CHECK_STATUS_TEXT: Readonly<Record<string, string>> = localized({
   pass: 'bestanden',
   fail: 'nicht bestanden',
   unknown: 'unbekannt',
   not_applicable: 'entfällt',
-};
+});
 
 /**
  * Codes in the context of a ROUTE ANSWER (an error code, a 400 reason or a
@@ -795,7 +796,7 @@ export const CHECK_STATUS_TEXT: Readonly<Record<string, string>> = {
  * exist (any more)" in a route answer, but "not in the catalog" in a
  * policy explanation; ``mode_observe`` is "mode set" after a mode change.
  */
-export const ROUTE_TEXT: Readonly<Record<string, string>> = {
+export const ROUTE_TEXT: Readonly<Record<string, string>> = localized({
   unknown_action: 'Diesen Vorgang gibt es nicht (mehr). Bitte neu laden.',
   unknown_router: 'Diesen Router kennt Self-Healing nicht (mehr).',
   mode_observe: 'Modus gesetzt: Beobachten.',
@@ -823,10 +824,10 @@ export const ROUTE_TEXT: Readonly<Record<string, string>> = {
   // the approval refused: the list of routers to confirm was not readable (docs 18.10, 18.12)
   neighbours_unknown: 'Freigabe abgelehnt: welche Router zu bestätigen sind, ist gerade nicht lesbar.',
   stuck_released: 'Hängender Vorgang beendet: Wiederherstellung von Hand nötig, der Router bleibt gesperrt.',
-};
+});
 
 /** Escalation kinds and breaker phases (heal_escalation). */
-export const ESCALATION_TEXT: Readonly<Record<string, string>> = {
+export const ESCALATION_TEXT: Readonly<Record<string, string>> = localized({
   breaker_open: 'Schutzschalter offen',
   outcome_needs_admin: 'Ausgang braucht einen Administrator',
   router_held: 'Router gesperrt',
@@ -835,7 +836,7 @@ export const ESCALATION_TEXT: Readonly<Record<string, string>> = {
   closed: 'geschlossen',
   open: 'offen – nur ein Administrator schließt ihn',
   half_open: 'halb offen – auf Probe',
-};
+});
 
 /**
  * Codes that carry a value (f-strings of heal_preflight and heal_engine;
@@ -849,17 +850,17 @@ export const REASON_PATTERNS: ReadonlyArray<{
   {
     prefix: 'capability_unavailable:',
     suffix: '',
-    text: (m) => `Der Router kann das nicht (${m}).`,
+    text: (m) => tr("m_16e33c2c473e", { p0: m }),
   },
   {
     prefix: 'capability_unknown:',
     suffix: '',
-    text: (m) => `Unbekannt, ob der Router das kann (${m}).`,
+    text: (m) => tr("m_1bbedaa88b79", { p0: m }),
   },
   {
     prefix: 'identity_',
     suffix: '',
-    text: (m) => `Identität des Routers: ${m}.`,
+    text: (m) => tr("m_6f6669c08c36", { p0: m }),
   },
   {
     prefix: 'mode_',
@@ -870,12 +871,12 @@ export const REASON_PATTERNS: ReadonlyArray<{
     // _cancel(aid, f"decision_{outcome}"): the known outcomes have exact texts (decision_recommended …)
     prefix: 'decision_',
     suffix: '',
-    text: (m) => `Abgebrochen nach der Entscheidung: ${m}.`,
+    text: (m) => tr("m_f290c15ebdd3", { p0: m }),
   },
   {
     prefix: '',
     suffix: '_unknown',
-    text: (m) => `Unbekannt: ${m}.`,
+    text: (m) => tr("m_85ebf9f18f90", { p0: m }),
   },
 ];
 
@@ -910,7 +911,7 @@ export const NOTICE_TEXT: Readonly<Record<ShLang, Readonly<Record<string, string
 };
 
 /** What the administrator can do about a refusal (German). */
-export const REFUSAL_HINT: Readonly<Record<string, string>> = {
+export const REFUSAL_HINT: Readonly<Record<string, string>> = localized({
   netdiag_not_measured: 'Die erste Messrunde kommt ein Messintervall nach dem Start (Option der Netzwerkdiagnose). Danach „Vorabprüfung starten …“ erneut auslösen.',
   netdiag_not_running: 'Die Netzwerkdiagnose in den Optionen der Integration einschalten, ihre erste Messrunde abwarten (ein Messintervall) und die Vorabprüfung erneut starten.',
   nothing_executable: 'Was fehlt, steht im Plan dieses Eintrags („Was würde blockieren“). Ändert sich die Lage, die Vorabprüfung erneut starten.',
@@ -920,7 +921,7 @@ export const REFUSAL_HINT: Readonly<Record<string, string>> = {
   binding_changed: 'Der Eintrag wurde neu geladen: die Angaben prüfen und erneut freigeben.',
   not_sent_changed: 'Wartet der Eintrag weiter auf die Freigabe, den Dialog neu öffnen; sonst zeigt der Eintrag, wie er endete.',
   neighbours_changed: 'Der Eintrag wurde neu geladen: die Router erneut bestätigen und freigeben.',
-};
+});
 
 /** The reasons in English, for the codes a preflight or an approval is refused with. */
 export const REASON_TEXT_EN: Readonly<Record<string, string>> = {

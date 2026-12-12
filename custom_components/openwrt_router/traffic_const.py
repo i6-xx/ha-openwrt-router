@@ -252,7 +252,7 @@ SERIES_MAX_BUCKETS_INFRA: Final = 288
 SERIES_MAX_BUCKETS_CLIENT: Final = 72
 # A window counts as fully covered in time from this share on.
 FULL_TIME_COVERAGE: Final = 0.95
-# A bucket below this coverage is "lückenhaft" (plan §3.3).
+# A bucket below this coverage is "discontinuous" (plan §3.3).
 GAPPY_BELOW: Final = 0.5
 
 REASON_BEYOND_RETENTION: Final = "window_beyond_retention"
@@ -472,11 +472,11 @@ CORR_MIN_BUCKETS: Final = 6
 # "Dauerhaft hoch": at least this share of usable buckets at >= HIGH_UTIL_PCT.
 HIGH_UTIL_PCT: Final = NEAR_CAPACITY_PCT
 HIGH_UTIL_SHARE: Final = 0.5
-# Interface counters in the window (Startwerte, nicht kalibriert).
+# Interface counters in the window (starting values, not calibrated).
 DROP_MIN_COUNT: Final = 10
 DROP_MIN_RATIO: Final = 0.001
 ERROR_MIN_COUNT: Final = 10
-# Path quality from Network Diagnostics (Startwerte, nicht kalibriert):
+# Path quality from Network Diagnostics (starting values, not calibrated):
 # elevated latency = 1 h mean >= 2 x the 7 d mean and >= 20 ms above it.
 LATENCY_ELEVATED_FACTOR: Final = 2.0
 LATENCY_ELEVATED_MIN_MS: Final = 20.0

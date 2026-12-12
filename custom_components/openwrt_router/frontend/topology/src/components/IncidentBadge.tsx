@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * IncidentBadge — warning symbol on a router node (P7).
  *
@@ -5,7 +7,6 @@
  * (`attributes.incidents`); click opens the Diagnose tab for this router.
  */
 
-import React from 'react';
 import type { IncidentCounts } from '../types';
 import { SEVERITY_LABEL, countsTotal, topSeverity } from '../utils/intel';
 
@@ -15,13 +16,14 @@ interface Props {
 }
 
 export function IncidentBadge({ counts, onOpen }: Props) {
+  useLanguage();
   const top = topSeverity(counts);
   if (!counts || !top) return null;
   const total = countsTotal(counts);
   const parts = (['critical', 'warning', 'info'] as const)
     .filter(s => counts[s] > 0)
     .map(s => `${counts[s]} ${SEVERITY_LABEL[s]}`);
-  const title = `${total} offene${total === 1 ? 's' : ''} Problem${total === 1 ? '' : 'e'}: ${parts.join(', ')} – Diagnose öffnen`;
+  const title = tr("m_aa3f600cdbd3", { p0: total, p1: total === 1 ? 's' : '', p2: total === 1 ? '' : 'e', p3: parts.join(', ') });
   return (
     <button
       type="button"

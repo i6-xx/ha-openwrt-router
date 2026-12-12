@@ -1,5 +1,5 @@
-"""1.52.0: every reason, state and jump of the views "Zustand" and
-"Vergleich" has a German text, and the panel's copy of the jump table is
+"""1.52.0: every reason, state and jump of the views "State" and
+"Comparison" has a German text, and the panel's copy of the jump table is
 the backend's.
 
 The tab shows its texts from tables in ``tmTexts.ts``. This test reads them
@@ -28,6 +28,7 @@ The tab shows its texts from tables in ``tmTexts.ts``. This test reads them
 from __future__ import annotations
 
 import inspect
+import json
 import re
 from pathlib import Path
 
@@ -46,6 +47,14 @@ _ENTERPRISE = (
 )
 
 
+def _translated_source(text: str) -> str:
+    catalog_path = _ENTERPRISE.parents[2] / "locales" / "de.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    return re.sub(
+        r"tr\([\"']([^\"']+)[\"']\)", lambda match: repr(catalog[match[1]]), text
+    )
+
+
 def _consts(module: object, prefix: str) -> set[str]:
     return {
         v
@@ -55,7 +64,8 @@ def _consts(module: object, prefix: str) -> set[str]:
 
 
 def _const(text: str, name: str, where: Path) -> str:
-    m = re.search(rf"export const {name} = '([^']+)';", text)
+    text = _translated_source(text)
+    m = re.search(rf"export (?:const|let) {name} = '([^']+)';", text)
     assert m, (where, name)
     return m.group(1)
 
@@ -64,7 +74,7 @@ def registered_tabs() -> dict[str, str]:
     """Tab id -> title of every ``registerEnterpriseTab`` in the panel."""
     tabs: dict[str, str] = {}
     for reg in sorted(_ENTERPRISE.glob("*/register.ts")):
-        src = reg.read_text(encoding="utf-8")
+        src = _translated_source(reg.read_text(encoding="utf-8"))
         block = src[src.index("registerEnterpriseTab({") :]
         ident = re.search(r"\bid: (?:'([a-z]+)'|(TAB_ID))", block)
         title = re.search(r"\btitle: (?:'([^']+)'|(TAB_TITLE))", block)

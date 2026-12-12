@@ -1,3 +1,4 @@
+import { getLocale, localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * securityLogic.ts — pure logic of the Security Center tab.
  *
@@ -16,28 +17,28 @@
  */
 
 import type {
-  Coverage,
-  Detection,
-  DetectionsView,
-  Device,
-  DeviceCounts,
-  FleetSource,
-  Incident,
-  IncidentDetail,
-  IncidentStatus,
-  Limits,
-  LogPathView,
-  Overview,
-  OverviewFilters,
-  Receiver,
-  Score,
-  ScoreFactor,
-  SecSeverity,
-  Settings,
-  SettingsUpdate,
-  SettingsView,
-  SourceStatus,
-  TimelineEntry,
+	Coverage,
+	Detection,
+	DetectionsView,
+	Device,
+	DeviceCounts,
+	FleetSource,
+	Incident,
+	IncidentDetail,
+	IncidentStatus,
+	Limits,
+	LogPathView,
+	Overview,
+	OverviewFilters,
+	Receiver,
+	Score,
+	ScoreFactor,
+	SecSeverity,
+	Settings,
+	SettingsUpdate,
+	SettingsView,
+	SourceStatus,
+	TimelineEntry,
 } from './securityTypes';
 
 // ── Small parse helpers ──────────────────────────────────────────────────
@@ -82,7 +83,7 @@ export class SecurityApiError extends Error {
   readonly details: { field?: string; reason?: string };
 
   constructor(status: number | null, code: string, details: { field?: string; reason?: string } = {}) {
-    super(`security api ${status ?? '-'} ${code || 'unknown'}`);
+    super(tr("m_5fc47462cb00", { p0: status ?? '-', p1: code || 'unknown' }));
     this.name = 'SecurityApiError';
     this.status = status;
     this.code = code;
@@ -100,7 +101,7 @@ export interface ErrorInfo {
   retry: boolean;
 }
 
-export const ERROR_TEXT: Record<string, string> = {
+export const ERROR_TEXT: Record<string, string> = localized({
   invalid_request: 'Die Eingabe wurde vom Server nicht akzeptiert.',
   body_too_large: 'Die Eingabe ist zu groß.',
   authorization_denied: 'Das dürfen nur Administratoren.',
@@ -113,30 +114,31 @@ export const ERROR_TEXT: Record<string, string> = {
   refused: 'Die Aktion wurde abgelehnt.',
   not_ready: 'Das Security Center ist noch nicht bereit: der Schlüssel des Enterprise Core fehlt. Bitte später erneut versuchen.',
   internal: 'Der Server konnte die Anfrage nicht verarbeiten.',
-};
+});
 
 /** 403 from the core's guard (expired or already used approval), not a missing admin right. */
-const GUARD_REFUSED = 'Der Enterprise Core hat die Aktion abgelehnt (zum Beispiel eine abgelaufene Freigabe). Bitte erneut versuchen.';
+let GUARD_REFUSED = tr("m_5debd1235800");
+onPanelLanguage(() => { GUARD_REFUSED = tr("m_5debd1235800"); });
 
 export function errorInfo(err: unknown): ErrorInfo {
   if (!(err instanceof SecurityApiError)) {
     const name = (err as { name?: unknown } | null)?.name;
     if (err instanceof TypeError || name === 'AbortError' || name === 'NetworkError') {
-      return { kind: 'network', message: 'Keine Verbindung zu Home Assistant. Bitte erneut versuchen.', retry: true };
+      return { kind: 'network', message: tr("m_21e84894d9e6"), retry: true };
     }
-    return { kind: 'other', message: 'Unerwarteter Fehler im Panel.', retry: true };
+    return { kind: 'other', message: tr("m_0d6f76c655de"), retry: true };
   }
   const known = ERROR_TEXT[err.code];
   switch (err.status) {
     case 400:
       return { kind: 'invalid', message: known ?? ERROR_TEXT.invalid_request, retry: false };
     case 401:
-      return { kind: 'session', message: 'Die Sitzung ist abgelaufen. Bitte die Seite neu laden.', retry: false };
+      return { kind: 'session', message: tr("m_a669037a22ff"), retry: false };
     case 403:
       if (err.details.reason === 'authorization_failed') return { kind: 'forbidden', message: GUARD_REFUSED, retry: false };
       return { kind: 'forbidden', message: known ?? ERROR_TEXT.authorization_denied, retry: false };
     case 404:
-      return { kind: 'not_found', message: known ?? 'Nicht gefunden.', retry: false };
+      return { kind: 'not_found', message: known ?? tr("m_0e30e6d289da"), retry: false };
     case 409:
       if (err.code === 'not_ready') return { kind: 'not_ready', message: ERROR_TEXT.not_ready, retry: true };
       return { kind: 'disabled', message: ERROR_TEXT.disabled, retry: false };
@@ -147,35 +149,35 @@ export function errorInfo(err: unknown): ErrorInfo {
     case 503:
       return { kind: 'unavailable', message: known ?? ERROR_TEXT.not_running, retry: true };
     default:
-      return { kind: 'other', message: known ?? 'Die Anfrage ist fehlgeschlagen.', retry: err.status === null || err.status >= 500 };
+      return { kind: 'other', message: known ?? tr("m_93ca2efd2192"), retry: err.status === null || err.status >= 500 };
   }
 }
 
 // ── Labels ───────────────────────────────────────────────────────────────
 
-export const SEVERITY_LABEL: Record<string, string> = { info: 'Info', warning: 'Warnung', critical: 'Kritisch' };
+export const SEVERITY_LABEL: Record<string, string> = localized({ info: 'Info', warning: 'Warnung', critical: 'Kritisch' });
 export const SEVERITY_TONE: Record<string, string> = { info: 'info', warning: 'warn', critical: 'critical' };
 
-export const CATEGORY_LABEL: Record<string, string> = {
+export const CATEGORY_LABEL: Record<string, string> = localized({
   device: 'Gerät', wifi: 'WLAN', firewall: 'Firewall', dns: 'DNS', vlan: 'Segmentierung (VLAN)',
   admin: 'Verwaltung', config: 'Konfiguration', system: 'System',
-};
+});
 export const CATEGORIES = Object.keys(CATEGORY_LABEL);
 
-export const STATUS_LABEL: Record<string, string> = { open: 'Offen', confirmed: 'Bestätigt', resolved: 'Erledigt' };
+export const STATUS_LABEL: Record<string, string> = localized({ open: 'Offen', confirmed: 'Bestätigt', resolved: 'Erledigt' });
 export const STATUS_TONE: Record<string, string> = { open: 'warn', confirmed: 'info', resolved: 'muted' };
-export const STATUS_HELP: Record<string, string> = {
+export const STATUS_HELP: Record<string, string> = localized({
   open: 'Der Hinweis ist neu oder wieder aufgetreten und wurde noch nicht geprüft.',
   confirmed: 'Der Hinweis wurde von einer Person geprüft und bleibt aktiv, bis er erledigt ist.',
   resolved: 'Der Hinweis ist erledigt. Er öffnet sich wieder, wenn sich der Indikator wiederholt.',
-};
+});
 
 /** The question of the confirmation step before a status is sent. */
-export const STATUS_CONFIRM: Record<IncidentStatus, string> = {
+export const STATUS_CONFIRM: Record<IncidentStatus, string> = localized({
   open: 'Hinweis wieder öffnen? Er zählt dann wieder als aktiver Hinweis.',
   confirmed: 'Hinweis als geprüft bestätigen? Er bleibt aktiv, bis er erledigt ist.',
   resolved: 'Hinweis als erledigt markieren? Er zählt dann nicht mehr als aktiv und öffnet sich wieder, wenn sich der Indikator wiederholt.',
-};
+});
 
 const INCIDENT_STATUSES: readonly string[] = ['open', 'confirmed', 'resolved'];
 
@@ -205,14 +207,14 @@ export function statusStep(current: string | null, pending: IncidentStatus | nul
 }
 
 /** How the finding is classified. Hypothesis wording: never "Angriff". */
-export const ASSESSMENT_LABEL: Record<string, string> = {
+export const ASSESSMENT_LABEL: Record<string, string> = localized({
   normal: 'Unauffällig',
   noticeable: 'Auffällig (Hinweis)',
   suspicious: 'Mehrere Indikatoren (Hypothese)',
   confirmed: 'Mit Beleg bestätigt',
-};
+});
 
-export const TIMELINE_KIND_LABEL: Record<string, string> = {
+export const TIMELINE_KIND_LABEL: Record<string, string> = localized({
   incident_opened: 'Hinweis eröffnet',
   incident_reopened: 'Hinweis erneut aufgetreten',
   incident_resolved: 'Hinweis erledigt',
@@ -226,27 +228,27 @@ export const TIMELINE_KIND_LABEL: Record<string, string> = {
   log_quota_reached: 'Quote für Hinweise aus Logzeilen erreicht',
   other_quota_reached: 'Quote für Hinweise aus WLAN, Konfiguration und Geräten erreicht',
   wifi_quota_reached: 'Quote für WLAN-Hinweise erreicht',
-};
+});
 
-export const TRUST_LABEL: Record<string, string> = {
+export const TRUST_LABEL: Record<string, string> = localized({
   known: 'Bekannt',
   new: 'Neu',
   unrecognized: 'Nicht erkannt',
   suspicious: 'Mehrere Indikatoren',
   quarantined: 'Als isoliert markiert',
-};
+});
 export const TRUST_TONE: Record<string, string> = {
   known: 'ok', new: 'info', unrecognized: 'warn', suspicious: 'critical', quarantined: 'critical',
 };
-export const TRUST_HELP: Record<string, string> = {
+export const TRUST_HELP: Record<string, string> = localized({
   known: 'Von einem Administrator bestätigt.',
   new: 'Erst kürzlich im Netz gesehen.',
   unrecognized: 'Schon länger im Netz, aber nicht bestätigt.',
   suspicious: 'Mehrere unabhängige Indikatoren; eine Hypothese, kein Beleg.',
   quarantined: 'Manuell als isoliert markiert. Das Security Center sperrt selbst nichts.',
-};
+});
 
-export const INDICATOR_LABEL: Record<string, string> = {
+export const INDICATOR_LABEL: Record<string, string> = localized({
   ip_churn: 'Häufiger IP-Wechsel',
   hostname_change: 'Hostname geändert',
   login_failures: 'WLAN-Anmeldefehler',
@@ -258,10 +260,10 @@ export const INDICATOR_LABEL: Record<string, string> = {
   dns_anomaly: 'Auffällige DNS-Anfragen',
   traffic_anomaly: 'Auffälliger Datenverkehr',
   mac_spoof: 'MAC-Adresse möglicherweise nachgeahmt',
-};
+});
 
 /** Detection ids (= detector ids) with their German titles. */
-export const DETECTION_LABEL: Record<string, string> = {
+export const DETECTION_LABEL: Record<string, string> = localized({
   wifi_auth_repeat: 'Wiederholte WLAN-Anmeldefehler eines Geräts',
   wifi_auth_many_clients: 'Anmeldefehler vieler Geräte an einem Zugangspunkt',
   wifi_assoc_burst: 'Auffällig viele WLAN-Verbindungsversuche',
@@ -277,10 +279,10 @@ export const DETECTION_LABEL: Record<string, string> = {
   dns_many_domains: 'Auffällig viele verschiedene DNS-Namen',
   dns_tunnel_hint: 'Hinweis auf ungewöhnliche DNS-Namen',
   trust_suspicious: 'Gerät mit mehreren Auffälligkeiten',
-};
+});
 
 /** Data source keys (capability names) with German names. */
-export const SOURCE_LABEL: Record<string, string> = {
+export const SOURCE_LABEL: Record<string, string> = localized({
   'data.logs': 'Router-Log',
   'data.hostapd_clients': 'WLAN-Clients (hostapd)',
   'data.dhcp_leases': 'DHCP-Leases',
@@ -304,10 +306,10 @@ export const SOURCE_LABEL: Record<string, string> = {
   'security.center.ipv6_neighbors': 'IPv6-Nachbarn',
   'security.center.firewall_log': 'Firewall-Log (Syslog)',
   'security.center.dns_query_log': 'DNS-Anfrage-Log (Syslog)',
-};
+});
 
 /** Reason tokens of sources, detections, limitations and the syslog receiver. */
-export const REASON_TEXT: Record<string, string> = {
+export const REASON_TEXT: Record<string, string> = localized({
   ok: 'in Ordnung',
   no_data_yet: 'noch keine Daten empfangen',
   not_checked: 'noch nicht geprüft',
@@ -340,15 +342,15 @@ export const REASON_TEXT: Record<string, string> = {
   drift_area_unknown: 'Bereich der Änderung unbekannt',
   rate_limited: 'Logzeilen wurden wegen der Ratenbegrenzung verworfen: die Erkennung ist unvollständig',
   module_key_missing: 'Schlüssel des Enterprise Core fehlt',
-};
+});
 
-export const LOG_PATH_LABEL: Record<string, string> = {
+export const LOG_PATH_LABEL: Record<string, string> = localized({
   off: 'Aus (keine Logs außerhalb des Routers)',
   syslog: 'Syslog an Home Assistant',
   collector: 'Collector',
-};
+});
 
-export const FACTOR_LABEL: Record<string, string> = {
+export const FACTOR_LABEL: Record<string, string> = localized({
   active_incidents: 'Aktive Hinweise',
   critical_config_changes: 'Kritische Konfigurationsänderungen',
   login_failures: 'Anmeldefehler',
@@ -356,7 +358,7 @@ export const FACTOR_LABEL: Record<string, string> = {
   unknown_devices: 'Unbekannte Geräte',
   segmentation: 'Segmentierung',
   detection_coverage: 'Lücken in der Erkennung',
-};
+});
 
 /** Data source of a finding, by its detector id (derived: the backend sends none per incident). */
 export function detectorSource(detector: string | null): string | null {
@@ -691,14 +693,14 @@ export interface ScoreView {
 export function scoreView(score: Score, ready = true): ScoreView {
   if (!ready) {
     return {
-      known: false, value: null, tone: 'muted', headline: 'Nicht bereit',
-      note: 'Solange es nicht bereit ist, zeichnet das Security Center nichts auf. Das heißt nicht, dass alles in Ordnung ist.',
+      known: false, value: null, tone: 'muted', headline: tr("m_11f40b9b29df"),
+      note: tr("m_f76172f14105"),
     };
   }
   if (score.score === null) {
     return {
-      known: false, value: null, tone: 'muted', headline: 'Keine Bewertung möglich',
-      note: 'Es gibt noch nicht genug nutzbare Datenquellen. Das heißt nicht, dass alles in Ordnung ist.',
+      known: false, value: null, tone: 'muted', headline: tr("m_5c75fdc0dfe5"),
+      note: tr("m_946103b06f72"),
     };
   }
   const full = score.coverage !== null && score.coverage >= 100;
@@ -709,8 +711,8 @@ export function scoreView(score: Score, ready = true): ScoreView {
   let note: string | null = null;
   if (!full) {
     note = score.cap !== null && score.cap < 100
-      ? `Höchstens ${score.cap} von 100, solange die Überwachung unvollständig ist.`
-      : 'Die Überwachung ist unvollständig; der Wert ist nur eingeschränkt aussagekräftig.';
+      ? tr("m_707ade2f59d4", { p0: score.cap })
+      : tr("m_a7c8648d9400");
   }
   return { known: true, value: score.score, tone, headline: String(score.score), note };
 }
@@ -718,24 +720,24 @@ export function scoreView(score: Score, ready = true): ScoreView {
 /** The backend's English reason string as German text (null if not recognised). */
 export function scoreReasonText(reason: string | null): string | null {
   if (!reason) return null;
-  if (reason === 'complete') return 'Alle erwarteten Datenquellen liefern.';
+  if (reason === 'complete') return tr("m_e3aa8afa11b8");
   let m = /^capped at (\d+): partial coverage/.exec(reason);
-  if (m) return `Auf ${m[1]} begrenzt: nicht alle erwarteten Datenquellen liefern.`;
+  if (m) return tr("m_b63d88429277", { p0: m[1] });
   m = /^capped at (\d+): a factor is not assessable/.exec(reason);
-  if (m) return `Auf ${m[1]} begrenzt: mindestens ein Faktor ist nicht bewertbar.`;
-  if (reason.startsWith('unknown')) return 'Keine nutzbare Datenquelle.';
-  if (reason.startsWith('not ready')) return 'Nicht bereit: der Schlüssel des Enterprise Core fehlt.';
+  if (m) return tr("m_a229795c57a1", { p0: m[1] });
+  if (reason.startsWith('unknown')) return tr("m_96b285369286");
+  if (reason.startsWith('not ready')) return tr("m_9c6ab943cc41");
   return null;
 }
 
 /** Why the center records nothing right now (state "nicht bereit"). */
 export function notReadyText(reason: string | null): string {
   if (reason === 'module_key_missing') {
-    return 'Das Security Center ist nicht bereit: der Schlüssel des Enterprise Core fehlt (Core nicht gestartet oder '
-      + 'Installationsschlüssel nicht lesbar). Bis dahin werden keine Hinweise aufgezeichnet; Zahlen und Bewertung sind '
-      + 'unbekannt. Das ist kein Zeichen, dass alles in Ordnung ist.';
+    return tr("m_efcd7dcb1d4d")
+      + tr("m_5c8d99155107")
+      + tr("m_7ca5d5143b5b");
   }
-  return 'Das Security Center ist nicht bereit. Bis dahin werden keine Hinweise aufgezeichnet; Zahlen und Bewertung sind unbekannt.';
+  return tr("m_1c36d0982bab");
 }
 
 export interface LimitLine { name: string; value: string; tone: Tone }
@@ -748,27 +750,27 @@ export function limitLines(l: Limits): LimitLine[] {
   };
   const quota = (name: string, n: number | null, max: number | null) => {
     if (n !== null && max !== null) {
-      out.push({ name, value: `${fmt(n)} von höchstens ${fmt(max)}`, tone: n >= max ? 'warn' : 'muted' });
+      out.push({ name, value: tr("m_085073d643f0", { p0: fmt(n), p1: fmt(max) }), tone: n >= max ? 'warn' : 'muted' });
     }
   };
-  quota('Gespeicherte Hinweise aus Logzeilen', l.logIncidents, l.logIncidentQuota);
-  count('Nicht gespeichert, Log-Quote voll', l.incidentsLogQuotaDropped);
-  quota('Gespeicherte Hinweise aus WLAN, Konfiguration und Geräten', l.otherIncidents, l.otherIncidentQuota);
-  count('Nicht gespeichert, Quote für WLAN, Konfiguration und Geräte voll', l.incidentsOtherQuotaDropped);
-  const reserve = l.otherReservedNonWifi !== null ? ` (${fmt(l.otherReservedNonWifi)} Plätze bleiben für Konfiguration und Geräte)` : '';
-  quota(`Davon WLAN-Hinweise${reserve}`, l.wifiIncidents, l.wifiIncidentQuota);
-  count('Nicht gespeichert, WLAN-Quote voll', l.incidentsWifiQuotaDropped);
-  count(l.incidentCap !== null ? `Nicht gespeichert, Obergrenze von ${fmt(l.incidentCap)} erreicht` : 'Nicht gespeichert, Obergrenze erreicht', l.incidentsCapDropped);
-  count('Gedrosselte Meldungen an den Enterprise Core', l.eventsThrottled);
+  quota(tr("m_2b9fd2fd82bb"), l.logIncidents, l.logIncidentQuota);
+  count(tr("m_78661ab55c44"), l.incidentsLogQuotaDropped);
+  quota(tr("m_1e4812473e81"), l.otherIncidents, l.otherIncidentQuota);
+  count(tr("m_61aab078804e"), l.incidentsOtherQuotaDropped);
+  const reserve = l.otherReservedNonWifi !== null ? tr("m_b48ac5dccd80", { p0: fmt(l.otherReservedNonWifi) }) : '';
+  quota(tr("m_2464021b10cb", { p0: reserve }), l.wifiIncidents, l.wifiIncidentQuota);
+  count(tr("m_09ca9b78ef3b"), l.incidentsWifiQuotaDropped);
+  count(l.incidentCap !== null ? tr("m_491ae5e3075e", { p0: fmt(l.incidentCap) }) : tr("m_f179be9ef46c"), l.incidentsCapDropped);
+  count(tr("m_6e98d46c2c7a"), l.eventsThrottled);
   return out;
 }
 
 /** Notice for routers whose log lines were dropped by the rate limit (null = none / unknown). */
 export function rateLimitedText(routers: number | null): string | null {
   if (routers === null || routers <= 0) return null;
-  const who = routers === 1 ? 'einem Router' : `${fmt(routers)} Routern`;
-  return `Von ${who} wurden Logzeilen wegen der Ratenbegrenzung verworfen. Firewall- und DNS-Erkennungen sind `
-    + 'bis 5 Minuten nach der letzten verworfenen Zeile eingeschränkt.';
+  const who = routers === 1 ? tr("m_0064ef6ff43e") : `${fmt(routers)} Routern`;
+  return tr("m_ca0a1de43dc4", { p0: who })
+    + tr("m_2795c92cc8e4");
 }
 
 /**
@@ -780,10 +782,10 @@ export function fleetText(f: FleetSource | null | undefined): string | null {
   if (!f || f.routers === null || f.routersDelivering === null || f.routers <= 0) return null;
   const m = f.routers === 1 ? '1 Router' : `${fmt(f.routers)} Routern`;
   const n = f.routersDelivering <= 0
-    ? (f.routers === 1 ? 'von keinem Router' : `von keinem der ${fmt(f.routers)} Router`)
+    ? (f.routers === 1 ? tr("m_0fe3eb6787a4") : tr("m_4bc9fd782441", { p0: fmt(f.routers) }))
     : `von ${fmt(f.routersDelivering)} von ${m}`;
   if (f.rateLimited !== null && f.rateLimited > 0) {
-    return `${n}, eingeschränkt: Ratenbegrenzung bei ${f.rateLimited === 1 ? 'einem Router' : `${fmt(f.rateLimited)} Routern`}`;
+    return tr("m_203317b393d0", { p0: n, p1: f.rateLimited === 1 ? tr("m_0064ef6ff43e") : `${fmt(f.rateLimited)} Routern` });
   }
   return n;
 }
@@ -794,17 +796,17 @@ export function coverageFleetText(coverage: Coverage, source: string): string | 
 }
 
 function fmt(n: number): string {
-  return n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+  return n.toLocaleString(getLocale(), { maximumFractionDigits: 1 });
 }
 
 /** One factor row: not assessable is never shown as 0 / "no deduction". */
 export function factorText(f: ScoreFactor): { text: string; tone: Tone } {
-  if (!f.assessable) return { text: 'nicht bewertbar', tone: 'muted' };
-  if (f.deduction === null) return { text: 'unbekannt', tone: 'muted' };
+  if (!f.assessable) return { text: tr("m_944ca7d2d347"), tone: 'muted' };
+  if (f.deduction === null) return { text: tr("m_a418e69e9fbe"), tone: 'muted' };
   if (f.deduction <= 0) {
     return f.partial
-      ? { text: 'kein Abzug, aber nur eingeschränkt bewertet', tone: 'info' }
-      : { text: 'kein Abzug', tone: 'ok' };
+      ? { text: tr("m_063a36393008"), tone: 'info' }
+      : { text: tr("m_06e29e30585a"), tone: 'ok' };
   }
   const of = f.weight !== null ? ` von ${fmt(f.weight)}` : '';
   return { text: `−${fmt(f.deduction)}${of} Punkte`, tone: f.deduction >= (f.weight ?? Infinity) ? 'critical' : 'warn' };
@@ -838,21 +840,21 @@ export function devicesObserved(cov: Coverage): boolean {
   return sources.some(s => cov.available.includes(s));
 }
 
-export const DETECTION_AVAILABILITY_LABEL: Record<string, string> = {
+export const DETECTION_AVAILABILITY_LABEL: Record<string, string> = localized({
   available: 'Verfügbar', limited: 'Eingeschränkt', not_available: 'Nicht verfügbar',
-};
+});
 export const DETECTION_AVAILABILITY_TONE: Record<string, Tone> = {
   available: 'ok', limited: 'warn', not_available: 'muted',
 };
-export const SOURCE_AVAILABILITY_LABEL: Record<string, string> = {
+export const SOURCE_AVAILABILITY_LABEL: Record<string, string> = localized({
   available: 'Verfügbar', stale: 'Veraltet', not_available: 'Nicht verfügbar',
-};
+});
 export const SOURCE_AVAILABILITY_TONE: Record<string, Tone> = {
   available: 'ok', stale: 'warn', not_available: 'muted',
 };
 
 export function detectionLabel(d: Detection): string {
-  return DETECTION_AVAILABILITY_LABEL[d.availability] ?? 'Unbekannt';
+  return DETECTION_AVAILABILITY_LABEL[d.availability] ?? tr("m_276ffa1fb4f9");
 }
 export function detectionTone(d: Detection): Tone {
   return DETECTION_AVAILABILITY_TONE[d.availability] ?? 'muted';
@@ -861,8 +863,8 @@ export function detectionTone(d: Detection): Tone {
 /** Limitation tokens of a detection plus the two flags, as German lines. */
 export function detectionNotes(d: Detection): string[] {
   const out = d.limitations.map(l => label(REASON_TEXT, l));
-  if (d.learning) out.push('Vergleichswerte werden noch gelernt; frühe Ergebnisse sind unsicherer.');
-  if (d.formatUnconfirmed) out.push('Format unbestätigt: das Log-Format dieser Erkennung wurde noch nicht an echten Router-Logs bestätigt.');
+  if (d.learning) out.push(tr("m_13efe51737d3"));
+  if (d.formatUnconfirmed) out.push(tr("m_5033509797e5"));
   return out;
 }
 
@@ -901,7 +903,7 @@ export function formatTs(sec: number | null): string {
   if (sec === null) return '–';
   const d = new Date(sec * 1000);
   if (Number.isNaN(d.getTime())) return '–';
-  return d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+  return d.toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' });
 }
 
 export function formatRelativeTs(sec: number | null, nowMs: number): string {
@@ -925,12 +927,12 @@ export function shortId(id: string | null): string {
 // ── Timeline filters ─────────────────────────────────────────────────────
 
 export interface RangeOption { id: string; label: string; seconds: number | null }
-export const RANGE_OPTIONS: readonly RangeOption[] = [
+export const RANGE_OPTIONS: readonly RangeOption[] = localized([
   { id: '1h', label: 'Letzte Stunde', seconds: 3600 },
   { id: '24h', label: 'Letzte 24 Stunden', seconds: 86400 },
   { id: '7d', label: 'Letzte 7 Tage', seconds: 7 * 86400 },
   { id: 'all', label: 'Gesamter Zeitraum', seconds: null },
-];
+]);
 
 export interface TimelineFilters {
   range: string;
@@ -948,7 +950,7 @@ export function filtersAreDefault(f: TimelineFilters): boolean {
   return f.range === 'all' && !f.routerId && !f.category && !f.severity && !f.client;
 }
 
-export const SEVERITY_FILTER_LABEL: Record<string, string> = { warning: 'ab Warnung', critical: 'nur Kritisch' };
+export const SEVERITY_FILTER_LABEL: Record<string, string> = localized({ warning: 'ab Warnung', critical: 'nur Kritisch' });
 
 export function toOverviewFilters(f: TimelineFilters, nowSec: number): OverviewFilters {
   const out: OverviewFilters = {};
@@ -990,9 +992,9 @@ export function draftFromSettings(s: Settings): SettingsDraft {
 }
 
 export function portError(text: string): string | null {
-  if (!/^\d{1,5}$/.test(text.trim())) return 'Bitte eine Portnummer eingeben.';
+  if (!/^\d{1,5}$/.test(text.trim())) return tr("m_22463085ea4f");
   const n = Number(text.trim());
-  if (n < PORT_MIN || n > PORT_MAX) return `Der Port muss zwischen ${PORT_MIN} und ${PORT_MAX} liegen.`;
+  if (n < PORT_MIN || n > PORT_MAX) return tr("m_924719d305ef", { p0: PORT_MIN, p1: PORT_MAX });
   return null;
 }
 
@@ -1007,9 +1009,9 @@ export function buildSettingsUpdate(current: Settings, draft: SettingsDraft): Up
   const update: SettingsUpdate = {};
   if (draft.enabled !== current.enabled) update.enabled = draft.enabled;
   if (draft.logPath !== (current.logPath ?? 'off')) {
-    if (draft.logPath === 'collector') return { update: {}, error: 'Der Collector ist noch nicht verfügbar.' };
+    if (draft.logPath === 'collector') return { update: {}, error: tr("m_db359cab8748") };
     if (draft.logPath === 'off' || draft.logPath === 'syslog') update.log_path = draft.logPath;
-    else return { update: {}, error: 'Unbekannter Log-Pfad.' };
+    else return { update: {}, error: tr("m_7cccdac73592") };
   }
   // The port only matters (and is only checked) while the syslog path is chosen.
   if (draft.logPath === 'syslog') {

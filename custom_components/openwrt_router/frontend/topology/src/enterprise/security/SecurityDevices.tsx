@@ -1,3 +1,5 @@
+import { t as tr } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * SecurityDevices — trust level per device. Administrators can confirm a
  * device and give it a name; everyone else sees the server's pseudonyms
@@ -7,22 +9,22 @@
  * a verdict. The Security Center only observes: there is no block action.
  */
 
-import React, { useState } from 'react';
-import type { Device, Overview, SecurityApi } from './securityTypes';
+import { useState } from 'react';
 import {
-  INDICATOR_LABEL,
-  NAME_MAX,
-  TRUST_HELP,
-  TRUST_LABEL,
-  TRUST_TONE,
-  devicesObserved,
-  formatRelativeTs,
-  formatTs,
-  isRealMac,
-  label,
-  sanitizeName,
-  sortDevices,
+	INDICATOR_LABEL,
+	NAME_MAX,
+	TRUST_HELP,
+	TRUST_LABEL,
+	TRUST_TONE,
+	devicesObserved,
+	formatRelativeTs,
+	formatTs,
+	isRealMac,
+	label,
+	sanitizeName,
+	sortDevices,
 } from './securityLogic.ts';
+import type { Device, Overview, SecurityApi } from './securityTypes';
 import { ErrorBox, Notice, SectionBox, ToneBadge, Unknown, useAction } from './securityUi';
 
 type Edit = { id: string; mode: 'confirm' | 'name'; value: string } | null;
@@ -30,19 +32,20 @@ type Edit = { id: string; mode: 'confirm' | 'name'; value: string } | null;
 function deviceTitle(d: Device): string {
   if (d.name) return d.name;
   if (d.hostname) return d.hostname;
-  return d.nameSet ? 'Name vergeben (nur für Administratoren sichtbar)' : 'Ohne Namen';
+  return d.nameSet ? tr("m_c134ca697950") : tr("m_72fd207a76e8");
 }
 
 function CountsBar({ overview }: { overview: Overview }) {
+  useLanguage();
   const c = overview.deviceCounts;
   const items: Array<[string, number | null]> = [
     ['known', c.known], ['new', c.new], ['unrecognized', c.unrecognized], ['suspicious', c.suspicious], ['quarantined', c.quarantined],
   ];
   return (
-    <div className="sec-chips" aria-label="Anzahl je Vertrauensstufe">
+    <div className="sec-chips" aria-label={tr("m_7caa6fd0ce20")}>
       {items.map(([state, n]) => (
         <ToneBadge key={state} tone={n === null ? 'muted' : TRUST_TONE[state]}>
-          {label(TRUST_LABEL, state)}: {n === null ? 'unbekannt' : n}
+          {label(TRUST_LABEL, state)}: {n === null ? tr("m_a418e69e9fbe") : n}
         </ToneBadge>
       ))}
     </div>
@@ -57,6 +60,7 @@ export function SecurityDevices({ api, overview, isAdmin, now, onChanged, onShow
   onChanged: () => void;
   onShowEvents: (client: string) => void;
 }) {
+  useLanguage();
   const [edit, setEdit] = useState<Edit>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const action = useAction();
@@ -71,7 +75,7 @@ export function SecurityDevices({ api, overview, isAdmin, now, onChanged, onShow
     const raw = edit.value.trim();
     const name = raw === '' ? null : sanitizeName(raw);
     if (raw !== '' && name === null) {
-      setNameError(`Der Name darf höchstens ${NAME_MAX} Zeichen lang sein und keine Steuerzeichen enthalten.`);
+      setNameError(tr("m_755eb8aac576", { p0: NAME_MAX }));
       return;
     }
     setNameError(null);
@@ -88,40 +92,35 @@ export function SecurityDevices({ api, overview, isAdmin, now, onChanged, onShow
   return (
     <div className="cfg-stack">
       <SectionBox
-        title="Vertrauensstufen"
-        hint="Die Stufe sagt, wie gut ein Gerät bekannt ist. Sie ist eine Einordnung, kein Urteil. Das Security Center beobachtet nur und sperrt kein Gerät."
+        title={tr("m_fefd2b9b1c46")}
+        hint={tr("m_25281c80a9e4")}
       >
         <CountsBar overview={overview} />
       </SectionBox>
 
       {!observed && (
         <Notice tone="warn">
-          Zurzeit liefert keine Datenquelle die Geräteliste (WLAN-Clients oder Geräteverlauf). Die Angaben unten können veraltet sein.
-        </Notice>
+          {tr("m_98829a0e9c2b")}</Notice>
       )}
       {!isAdmin && (
         <Notice tone="info">
-          Aus Datenschutzgründen sehen Sie Pseudonyme (<span className="diag-mono">cli_…</span>) statt MAC-, IP-Adressen und Namen.
-          Bestätigen und Benennen kann nur ein Administrator.
-        </Notice>
+          {tr("m_95562158fd51")}<span className="diag-mono">{tr("m_a21b97e6e07c")}</span>{tr("m_b7f90d7d975c")}</Notice>
       )}
       {isAdmin && !overview.adminView && (
         <Notice tone="warn">
-          Die Klartext-Ansicht ist gerade nicht verfügbar (Prüfung des Administrators nicht möglich). Bestätigen und Benennen sind deshalb gesperrt.
-        </Notice>
+          {tr("m_307070052590")}</Notice>
       )}
       {isAdmin && overview.adminView && !overview.ready && (
         <Notice tone="warn">
-          Das Security Center ist nicht bereit (Schlüssel des Enterprise Core fehlt). Bestätigen und Benennen sind bis dahin gesperrt.
-        </Notice>
+          {tr("m_cb287d16b368")}</Notice>
       )}
 
       {devices.length === 0 ? (
         <div className="cfg-empty">
-          {observed ? 'Noch keine Geräte erfasst.' : 'Keine Geräte bekannt: die Geräteliste wird zurzeit nicht beobachtet.'}
+          {observed ? tr("m_6bedf879064a") : tr("m_92370c650ab1")}
         </div>
       ) : (
-        <ul className="sec-rows" aria-label="Geräte">
+        <ul className="sec-rows" aria-label={tr("m_91ba78726eec")}>
           {devices.map((d, idx) => {
             const key = d.mac ?? `idx-${idx}`;
             const editable = canEdit && isRealMac(d.mac);
@@ -133,22 +132,22 @@ export function SecurityDevices({ api, overview, isAdmin, now, onChanged, onShow
               <li key={key} className="sec-row sec-row--device">
                 <div className="sec-row__main">
                   <ToneBadge tone={state ? (TRUST_TONE[state] ?? 'muted') : 'muted'}>
-                    {state ? label(TRUST_LABEL, state) : 'Unbekannt'}
+                    {state ? label(TRUST_LABEL, state) : tr("m_276ffa1fb4f9")}
                   </ToneBadge>
                   <span className="sec-row__title">{deviceTitle(d)}</span>
                 </div>
                 <div className="sec-row__meta">
-                  <span className="diag-mono sec-ident">{d.mac ?? 'MAC unbekannt'}</span>
-                  <span className="diag-mono sec-ident">{d.ip ?? 'IP unbekannt'}</span>
+                  <span className="diag-mono sec-ident">{d.mac ?? tr("m_7f24a3f9b3c4")}</span>
+                  <span className="diag-mono sec-ident">{d.ip ?? tr("m_27d5b07534ea")}</span>
                   {d.hostname && d.name && <span className="diag-mono sec-ident">{d.hostname}</span>}
-                  <span title={formatTs(d.lastSeen)}>zuletzt {d.lastSeen === null ? <Unknown /> : formatRelativeTs(d.lastSeen, now)}</span>
-                  {d.privateMac && <ToneBadge tone="info">Private MAC-Adresse</ToneBadge>}
-                  {!d.observed && <ToneBadge tone="muted">Derzeit nicht beobachtet</ToneBadge>}
+                  <span title={formatTs(d.lastSeen)}>{tr("m_0e692f6c60d3")}{d.lastSeen === null ? <Unknown /> : formatRelativeTs(d.lastSeen, now)}</span>
+                  {d.privateMac && <ToneBadge tone="info">{tr("m_8f932ae41eea")}</ToneBadge>}
+                  {!d.observed && <ToneBadge tone="muted">{tr("m_92bbf8685b07")}</ToneBadge>}
                 </div>
                 {state && TRUST_HELP[state] && <div className="cfg-hint">{TRUST_HELP[state]}</div>}
                 {d.indicators.length > 0 && (
-                  <div className="sec-chips" aria-label="Indikatoren der letzten 24 Stunden">
-                    <span className="cfg-hint">Indikatoren (24 h):</span>
+                  <div className="sec-chips" aria-label={tr("m_9b46cc176be2")}>
+                    <span className="cfg-hint">{tr("m_a81341180054")}</span>
                     {d.indicators.map(k => <ToneBadge key={k} tone="warn">{label(INDICATOR_LABEL, k)}</ToneBadge>)}
                   </div>
                 )}
@@ -159,7 +158,7 @@ export function SecurityDevices({ api, overview, isAdmin, now, onChanged, onShow
                     onSubmit={e => { e.preventDefault(); void submit(); }}
                   >
                     <label className="sec-field">
-                      <span>{editing.mode === 'confirm' ? 'Gerät bestätigen, Name (optional)' : 'Name (leer = Namen entfernen)'}</span>
+                      <span>{editing.mode === 'confirm' ? tr("m_4164525e9cdd") : tr("m_5ebacb466357")}</span>
                       <input
                         type="text"
                         value={editing.value}
@@ -170,12 +169,11 @@ export function SecurityDevices({ api, overview, isAdmin, now, onChanged, onShow
                     </label>
                     <div className="sec-actions">
                       <button type="submit" className="diag-btn diag-btn--primary cfg-btn" disabled={action.busy}>
-                        {editing.mode === 'confirm' ? 'Bestätigen' : 'Speichern'}
+                        {editing.mode === 'confirm' ? tr("m_15b63b4de303") : tr("m_f6b2ff39f540")}
                       </button>
                       <button type="button" className="diag-btn cfg-btn" disabled={action.busy}
                         onClick={() => { setEdit(null); setNameError(null); action.clear(); }}>
-                        Abbrechen
-                      </button>
+                        {tr("m_f7ff1178af20")}</button>
                     </div>
                     {nameError && <div className="cfg-notice cfg-notice--error" role="alert">{nameError}</div>}
                     {action.error !== null && <ErrorBox error={action.error} />}
@@ -185,19 +183,16 @@ export function SecurityDevices({ api, overview, isAdmin, now, onChanged, onShow
                     {editable && !d.confirmed && state !== 'known' && (
                       <button type="button" className="diag-btn cfg-btn"
                         onClick={() => { setEdit({ id: mac!, mode: 'confirm', value: d.name ?? '' }); setNameError(null); action.clear(); }}>
-                        Als bekannt bestätigen
-                      </button>
+                        {tr("m_daed8ddd0529")}</button>
                     )}
                     {editable && (
                       <button type="button" className="diag-btn cfg-btn"
                         onClick={() => { setEdit({ id: mac!, mode: 'name', value: d.name ?? '' }); setNameError(null); action.clear(); }}>
-                        Benennen
-                      </button>
+                        {tr("m_d06c807e3f5e")}</button>
                     )}
                     {filterable && (
                       <button type="button" className="diag-btn cfg-btn" onClick={() => onShowEvents(mac!)}>
-                        Ereignisse zeigen
-                      </button>
+                        {tr("m_d608ff74bfcc")}</button>
                     )}
                   </div>
                 )}

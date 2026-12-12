@@ -1,3 +1,4 @@
+import { getLocale, localized, t as tr } from "../i18n/index.ts";
 /**
  * intel.ts — German wording for the network intelligence (Diagnose tab, P7).
  *
@@ -12,14 +13,14 @@ import type { CauseLevel, IncidentCounts, IncidentStatus, IntelLogState, Severit
 /** Short German text for a failed intelligence request. */
 export function errorMessage(err: unknown): string {
   if (err instanceof TopologyFetchError) {
-    if (err.status === 403) return 'Nur für Administratoren.';
-    if (err.status === 503) return 'Die Netzwerk-Analyse startet noch – gleich erneut versuchen.';
-    if (err.status === 410) return 'Die Integration ist nicht geladen.';
+    if (err.status === 403) return tr("m_16d5bc54137c");
+    if (err.status === 503) return tr("m_ba638282a349");
+    if (err.status === 410) return tr("m_4fe715182682");
   }
   return err instanceof Error ? err.message : String(err);
 }
 
-const TYPE_LABEL: Record<string, string> = {
+const TYPE_LABEL: Record<string, string> = localized({
   wifi_reconnect_storm: 'Client verbindet sich ständig neu',
   wifi_auth_failures: 'Wiederholte Anmeldefehler (Client)',
   wifi_auth_wave: 'Anmeldefehler bei vielen Clients',
@@ -50,9 +51,9 @@ const TYPE_LABEL: Record<string, string> = {
   wan_ip_changed: 'WAN-IP geändert',
   dhcp_pool_full: 'DHCP-Pool fast voll',
   dhcp_conflict: 'IP-Adresskonflikt (DHCP)',
-};
+});
 
-const RECOMMENDATION: Record<string, string> = {
+const RECOMMENDATION: Record<string, string> = localized({
   wifi_reconnect_storm:
     'Signal und Energiesparmodus des Clients prüfen; bei mehreren Clients am selben AP dessen Kanal und Platzierung prüfen.',
   wifi_auth_failures:
@@ -94,9 +95,9 @@ const RECOMMENDATION: Record<string, string> = {
   wan_ip_changed: 'Normal bei dynamischer IP; DynDNS-Aktualisierung prüfen.',
   dhcp_pool_full: 'DHCP-Pool vergrößern oder Lease-Zeit verkürzen.',
   dhcp_conflict: 'Gerät mit fester IP im DHCP-Bereich suchen und Adresse ändern.',
-};
+});
 
-const CAUSE_LABEL: Record<string, string> = {
+const CAUSE_LABEL: Record<string, string> = localized({
   router_unreachable: 'Router nicht erreichbar',
   lan_unreachable: 'Netz nicht erreichbar',
   router_reboot: 'Router-Neustart',
@@ -132,14 +133,14 @@ const CAUSE_LABEL: Record<string, string> = {
   mac_filter: 'MAC-Filter',
   roaming: 'Roaming',
   auth: 'Anmeldung',
-};
+});
 
 /**
  * Advice per cause (RT7), by the engine's recommendation_key (rec_<cause>).
  * English versions: docs/realtime-rca.md. tests/test_net_recommendations.py
  * checks that every key the engine sends has a text here.
  */
-const CAUSE_RECOMMENDATION: Record<string, string> = {
+const CAUSE_RECOMMENDATION: Record<string, string> = localized({
   rec_ap_full: 'Clients auf weitere APs verteilen oder das Client-Limit des APs erhöhen.',
   rec_attack: 'Auf unbekannte Geräte achten; ggf. WLAN-Passwort ändern.',
   rec_auth: 'WLAN-Passwort und Verschlüsselung auf dem Client prüfen.',
@@ -176,9 +177,9 @@ const CAUSE_RECOMMENDATION: Record<string, string> = {
   rec_wan_down: 'Modem und Provider-Status prüfen; WAN-Kabel kontrollieren.',
   rec_weak_signal: 'Signal prüfen: AP näher, Antenne ausrichten, ggf. 2,4 GHz nutzen.',
   rec_wrong_network: 'Prüfen, ob der Client mit dem richtigen WLAN verbunden ist.',
-};
+});
 
-export const CATEGORY_LABEL: Record<string, string> = {
+export const CATEGORY_LABEL: Record<string, string> = localized({
   wifi: 'WLAN',
   dhcp: 'DHCP',
   system: 'System',
@@ -186,45 +187,45 @@ export const CATEGORY_LABEL: Record<string, string> = {
   wan: 'WAN',
   dns: 'DNS',
   mesh: 'Mesh',
-};
+});
 
-export const AREA_LABEL: Record<string, string> = {
+export const AREA_LABEL: Record<string, string> = localized({
   wifi: 'WLAN',
   system: 'System',
   lan: 'LAN',
   wan: 'WAN',
   dhcp_dns: 'DHCP/DNS',
-};
+});
 
-export const SEVERITY_LABEL: Record<Severity, string> = {
+export const SEVERITY_LABEL: Record<Severity, string> = localized({
   critical: 'kritisch',
   warning: 'Warnung',
   info: 'Info',
-};
+});
 
-export const STATUS_LABEL: Record<IncidentStatus, string> = {
+export const STATUS_LABEL: Record<IncidentStatus, string> = localized({
   active: 'aktiv',
   acknowledged: 'bestätigt (gesehen)',
   ignored: 'ignoriert',
   resolved: 'behoben',
-};
+});
 
 /** cause_level → German (graded by the engine, net_rules.cause_level, RT6). */
-export const CAUSE_LEVEL_LABEL: Record<CauseLevel, string> = {
+export const CAUSE_LEVEL_LABEL: Record<CauseLevel, string> = localized({
   confirmed: 'bestätigt',
   likely: 'wahrscheinlich',
   possible: 'möglich',
   unknown: 'unbekannt',
-};
+});
 
-export const SCOPE_LABEL: Record<string, string> = {
+export const SCOPE_LABEL: Record<string, string> = localized({
   client: 'Client',
   radio: 'Funkmodul',
   port: 'Port',
   router: 'Router',
   segment: 'Segment',
   fleet: 'Flotte',
-};
+});
 
 function humanize(key: string): string {
   return key.replace(/[._]/g, ' ');
@@ -240,7 +241,7 @@ export function recommendation(type: string, key?: string | null): string | unde
 }
 
 export function causeLabel(cause: string | null): string {
-  if (!cause) return 'keine Ursache ermittelt';
+  if (!cause) return tr("m_74939a1f59ee");
   return CAUSE_LABEL[cause] ?? humanize(cause);
 }
 
@@ -249,9 +250,9 @@ export function causeLabel(cause: string | null): string {
  * the delay of the events (up to one poll interval, 60 s by default).
  */
 export function logLabel(log: IntelLogState): string {
-  if (log.status === 'not_permitted') return 'Log: kein Leserecht';
-  const age = log.age_s != null ? `vor ${formatDuration(log.age_s)}` : 'noch nie gelesen';
-  if (log.status === 'error') return `Log: Fehler (zuletzt ${age})`;
+  if (log.status === 'not_permitted') return tr("m_bca2fc84d556");
+  const age = log.age_s != null ? `vor ${formatDuration(log.age_s)}` : tr("m_d841fd705fb1");
+  if (log.status === 'error') return tr("m_2934bbe6c159", { p0: age });
   return `Log ${age}`;
 }
 
@@ -276,7 +277,7 @@ export function formatDuration(seconds: number): string {
 
 export function formatTs(ts: number | null | undefined): string {
   if (ts == null || !Number.isFinite(ts)) return '–';
-  return new Date(ts * 1000).toLocaleString('de-DE', {
+  return new Date(ts * 1000).toLocaleString(getLocale(), {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',

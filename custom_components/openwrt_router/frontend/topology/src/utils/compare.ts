@@ -1,3 +1,4 @@
+import { subscribeLanguage as onPanelLanguage, t as tr } from "../i18n/index.ts";
 /**
  * "Vorher / Nachher" comparison: the gateway's WLAN clients at two moments.
  *
@@ -8,7 +9,7 @@
  * the gateway's WLAN clients. Older snapshots kept them under `routers`
  * (same content, only the key name changed), so they are read unchanged.
  */
-import type { Client, NodeStatus, TopologySnapshot, SnapshotClient } from '../types';
+import type { Client, NodeStatus, SnapshotClient, TopologySnapshot } from '../types';
 
 export interface DiffEntry {
   id: string;
@@ -23,7 +24,8 @@ export interface CompareInput {
   clients: Array<Pick<Client, 'mac' | 'hostname' | 'name' | 'ip' | 'apId' | 'isWifiClient'>>;
 }
 
-const UNKNOWN_LABEL = 'Unbekanntes Gerät';
+let UNKNOWN_LABEL = tr("m_02f9f54a8e28");
+onPanelLanguage(() => { UNKNOWN_LABEL = tr("m_02f9f54a8e28"); });
 
 const key = (id: string | undefined | null): string => (id ?? '').trim().toLowerCase();
 
@@ -69,7 +71,7 @@ export function diffSnapshots(a: TopologySnapshot, b: TopologySnapshot): DiffEnt
   if (delta !== 0) {
     diffs.push({
       id: '__clients__',
-      label: 'WLAN-Clients am Gateway',
+      label: tr("m_2c03b27146f0"),
       change: 'changed',
       detail: `${before.size} → ${after.size} (${-delta > 0 ? '+' : ''}${-delta})`,
     });
@@ -80,7 +82,7 @@ export function diffSnapshots(a: TopologySnapshot, b: TopologySnapshot): DiffEnt
       id: '__wan__',
       label: 'WAN-Verbindung',
       change: b.wan_connected ? 'added' : 'removed',
-      detail: b.wan_connected ? 'Online' : 'Offline',
+      detail: b.wan_connected ? tr("m_0d21bd52022c") : tr("m_a1794783aab7"),
     });
   }
   return diffs;

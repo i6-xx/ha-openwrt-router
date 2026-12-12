@@ -5931,7 +5931,7 @@ _AREA_PREFIX = (
     ("dhcp_", "dhcp_dns"),
     ("dns_", "dhcp_dns"),
 )
-# Acknowledged incidents ("bestätigt" in plan c2/c6) count half.
+# Acknowledged incidents (“confirmed” in plan C2/C6) count helped.
 _ACK_FACTOR = 0.5
 _COUNTED_STATES = (IncidentStatus.ACTIVE, IncidentStatus.ACKNOWLEDGED)
 

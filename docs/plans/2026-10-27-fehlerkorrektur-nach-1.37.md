@@ -1,3 +1,5 @@
+[Deutsch](2026-10-27-fehlerkorrektur-nach-1.37.md) · [English](2026-10-27-fehlerkorrektur-nach-1.37.en.md)
+
 # Plan: Fehlerkorrektur nach v1.37.4
 
 ## Status

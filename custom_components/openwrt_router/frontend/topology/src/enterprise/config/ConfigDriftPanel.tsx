@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * ConfigDriftPanel — drift report of one router (R9): counts, comparison,
  * baseline; "Drift jetzt prüfen" (R10), "Bestätigen" / "Als bekannt
@@ -5,16 +7,16 @@
  * live). Loaded with the detail; no background polling.
  */
 
-import React, { useState } from 'react';
-import type { ConfigApi, DriftAckChoice, DriftState } from './configTypes';
+import { useState } from 'react';
 import {
-  COMPARISON_LABEL,
-  DRIFT_STATE_LABEL,
-  formatTime,
-  isDriftOpen,
-  label,
-  sanitizeNote,
+	COMPARISON_LABEL,
+	DRIFT_STATE_LABEL,
+	formatTime,
+	isDriftOpen,
+	label,
+	sanitizeNote,
 } from './configLogic.ts';
+import type { ConfigApi, DriftAckChoice, DriftState } from './configTypes';
 import { Badge, ErrorBox, Spinner } from './configUi';
 
 export function ConfigDriftPanel({ api, routerId, drift, enabled, readOnly, onChanged, onShowDiff }: {
@@ -26,6 +28,7 @@ export function ConfigDriftPanel({ api, routerId, drift, enabled, readOnly, onCh
   onChanged: (d: DriftState) => void;
   onShowDiff: (baselineBackupId: string) => void;
 }) {
+  useLanguage();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [note, setNote] = useState('');
@@ -54,57 +57,53 @@ export function ConfigDriftPanel({ api, routerId, drift, enabled, readOnly, onCh
   return (
     <div className="cfg-stack">
       <div className="diag-kv">
-        <span>Zustand <Badge tone={open ? 'critical' : 'muted'}>{label(DRIFT_STATE_LABEL, drift?.state ?? 'unknown')}</Badge></span>
+        <span>{tr("m_3c0937fd0ac6")}<Badge tone={open ? 'critical' : 'muted'}>{label(DRIFT_STATE_LABEL, drift?.state ?? 'unknown')}</Badge></span>
         {report && (
           <>
-            <span className={report.criticalCount ? 'cfg-text-critical' : ''}><b>{report.criticalCount}</b> kritisch</span>
-            <span className={report.unknownCount ? 'cfg-text-warn' : ''}><b>{report.unknownCount}</b> nicht einstufbar</span>
-            <span>Vergleich {label(COMPARISON_LABEL, report.comparison)}</span>
-            <span>geprüft {formatTime(report.checkedAt)}</span>
+            <span className={report.criticalCount ? 'cfg-text-critical' : ''}><b>{report.criticalCount}</b>{tr("m_4867c2e6d1e0")}</span>
+            <span className={report.unknownCount ? 'cfg-text-warn' : ''}><b>{report.unknownCount}</b>{tr("m_765f73ac6328")}</span>
+            <span>{tr("m_d18eb7915a48")}{label(COMPARISON_LABEL, report.comparison)}</span>
+            <span>{tr("m_439a44c89411")}{formatTime(report.checkedAt)}</span>
           </>
         )}
       </div>
-      {!report && <div className="cfg-empty">Noch keine Drift-Prüfung für diesen Router.</div>}
+      {!report && <div className="cfg-empty">{tr("m_81da88574ca9")}</div>}
       {report && report.comparison !== 'complete' && (
-        <div className="cfg-hint">Nicht alle Konfigurationen ließen sich vergleichen; das Ergebnis ist kein vollständiger Befund.</div>
+        <div className="cfg-hint">{tr("m_26ac9d6cf816")}</div>
       )}
       {open && (
         <label className="diag-field diag-field--block">
-          <span className="diag-field__label">Notiz zur Bestätigung (optional, höchstens 200 Zeichen)</span>
+          <span className="diag-field__label">{tr("m_8c8385cf9dff")}</span>
           <input value={note} maxLength={200} onChange={e => setNote(e.target.value)} spellCheck={false} />
         </label>
       )}
       <div className="diag-actions">
         <button type="button" className="diag-btn cfg-btn" disabled={busy !== null || readOnly || !enabled}
           onClick={() => void run('check', () => api.driftCheck(routerId))}>
-          Drift jetzt prüfen
-        </button>
+          {tr("m_f0c706fc8833")}</button>
         {report?.baselineBackupId && (
           <button type="button" className="diag-btn cfg-btn" onClick={() => onShowDiff(report.baselineBackupId as string)}>
-            Unterschiede ansehen
-          </button>
+            {tr("m_85dfed5b088a")}</button>
         )}
         {open && report?.driftId && (
           <>
             <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={busy !== null || readOnly}
               onClick={() => ack('acknowledged')}>
-              Bestätigen
-            </button>
+              {tr("m_15b63b4de303")}</button>
             <button type="button" className="diag-btn cfg-btn" disabled={busy !== null || readOnly}
-              title="Der aktuelle Stand wird zur neuen Bezugsbasis"
+              title={tr("m_2b8d57e2578b")}
               onClick={() => ack('known')}>
-              Als bekannt markieren
-            </button>
+              {tr("m_5146ebd0d71f")}</button>
           </>
         )}
       </div>
       {busy === 'check' && <Spinner text="Konfiguration wird vom Router gelesen und verglichen …" />}
-      <ErrorBox error={error} />
+      <ErrorBox error={translateMessage(error)} />
       {drift && drift.acks.length > 0 && (
         <ul className="cfg-list">
           {drift.acks.map((a, i) => (
             <li key={`${a.driftId}-${i}`}>
-              {label(DRIFT_STATE_LABEL, a.state)} {formatTime(a.at)}{a.mine ? ' (von dir)' : ''}
+              {label(DRIFT_STATE_LABEL, a.state)} {formatTime(a.at)}{a.mine ? tr("m_fd8aa6187e14") : ''}
             </li>
           ))}
         </ul>

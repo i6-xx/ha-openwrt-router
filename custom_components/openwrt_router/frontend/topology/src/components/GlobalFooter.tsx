@@ -1,5 +1,7 @@
-import React, { useMemo } from 'react';
-import { TopologyData, Client } from '../types';
+import { useMemo } from 'react';
+import { getLocale, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
+import { Client, TopologyData } from '../types';
 import { useAlerts } from '../useAlerts';
 import { formatBitRate, formatBytes } from '../utils/format';
 
@@ -12,7 +14,7 @@ function formatClock(iso: string | undefined): string | undefined {
   if (!iso) return undefined;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return undefined;
-  return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 /** Tooltip lines for a top-talker row: where the name comes from and who it is. */
@@ -21,9 +23,9 @@ function talkerTitle(c: Client, total: number): string {
   return [
     c.name,
     c.ip,
-    c.randomMac ? `${c.mac} (Privat-MAC)` : c.mac,
+    c.randomMac ? tr('client.private_mac_tooltip', { mac: c.mac }) : c.mac,
     maker,
-    `${formatBytes(total)} seit Verbindung`,
+    tr("m_3f365af98a8b", { p0: formatBytes(total) }),
   ].filter(Boolean).join('\n');
 }
 
@@ -41,6 +43,7 @@ interface DonutProps {
 }
 
 function DonutChart({ wired, wifi5, wifi24 }: DonutProps) {
+  useLanguage();
   const total = wired + wifi5 + wifi24;
   if (total === 0) return <div className="footer-donut-empty">—</div>;
 
@@ -50,7 +53,7 @@ function DonutChart({ wired, wifi5, wifi24 }: DonutProps) {
   const circ = 2 * Math.PI * r;
 
   const segments = [
-    { value: wired,  color: 'var(--teal)', label: 'Wired' },
+    { value: wired,  color: 'var(--teal)', label: tr("m_b29df1ec9a13") },
     { value: wifi5,  color: 'var(--text-strong)', label: '5 GHz' },
     { value: wifi24, color: 'var(--acid)', label: '2.4 GHz' },
   ];
@@ -99,6 +102,7 @@ function DonutChart({ wired, wifi5, wifi24 }: DonutProps) {
 }
 
 export function GlobalFooter({ data, onHighlightClient }: Props) {
+  useLanguage();
   const alerts = useAlerts(data);
   const critCount = alerts.filter(a => a.severity === 'critical').length;
   const warnCount = alerts.filter(a => a.severity === 'warning').length;
@@ -108,7 +112,7 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
     ? `${critCount} kritisch`
     : warnCount > 0
       ? `${warnCount} Warnung${warnCount > 1 ? 'en' : ''}`
-      : 'Alles in Ordnung';
+      : tr("m_61c13a9fddcf");
   const statusDot = critCount > 0 ? 'critical' : warnCount > 0 ? 'warning' : 'ok';
 
   const wan = data.gateway.wanTraffic;
@@ -116,7 +120,7 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
   const upBps = wan?.upstream_bps;
   const sampledAt = formatClock(wan?.sampled_at);
   const trafficSub = downBps == null
-    ? 'Noch keine Messung'
+    ? tr("m_ffd747f3b0f8")
     : [wan?.interval_s ? `Ø ${wan.interval_s} s` : undefined, sampledAt ? `Stand ${sampledAt}` : undefined]
         .filter(Boolean).join(' · ');
 
@@ -125,7 +129,7 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
       .filter(c => (c.rxBytes ?? 0) + (c.txBytes ?? 0) > 0)
       .sort((a, b) => ((b.rxBytes ?? 0) + (b.txBytes ?? 0)) - ((a.rxBytes ?? 0) + (a.txBytes ?? 0)))
       .slice(0, 5);
-  }, [data.clients]);
+  }, [data.clients, getLocale()]);
 
   const maxBytes = topTalkers.length > 0
     ? (topTalkers[0].rxBytes ?? 0) + (topTalkers[0].txBytes ?? 0)
@@ -140,10 +144,10 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
       else wifi24++;
     }
     return { wired, wifi5, wifi24 };
-  }, [data.clients]);
+  }, [data.clients, getLocale()]);
 
   const tsLabel = data.timestamp
-    ? new Date(data.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    ? new Date(data.timestamp).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' })
     : '—';
 
   return (
@@ -151,7 +155,7 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
       <div className="global-footer__grid">
         {/* Sektion 1: Netzwerk Status */}
         <div className="footer-section footer-section--status">
-          <div className="footer-section__title">NETZWERK STATUS</div>
+          <div className="footer-section__title">{tr("m_75d8d45d8395")}</div>
           <div className="footer-status">
             <span className={`footer-status__dot footer-status__dot--${statusDot}`} />
             <span className={`footer-status__text ${hasIssues ? 'footer-status__text--warn' : ''}`}>
@@ -159,10 +163,10 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
             </span>
           </div>
           <div className="footer-status__sub">
-            Letzte Akt. {tsLabel}
+            {tr("m_bd14e701f7fa")}{tsLabel}
           </div>
           <div className="footer-status__sub">
-            Alle Systeme {hasIssues ? 'mit Meldungen' : 'laufen normal'}
+            {tr("m_3e392ffd51fa")}{hasIssues ? tr("m_c46160c07da8") : tr("m_b8fffe0d440c")}
           </div>
         </div>
 
@@ -170,10 +174,9 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
         <div className="footer-section footer-section--traffic">
           <div
             className="footer-section__title"
-            title="WAN-Durchsatz des Gateways, gemittelt zwischen zwei Abfragen des Routers"
+            title={tr("m_88712ddb2513")}
           >
-            WAN-TRAFFIC
-          </div>
+            {tr("m_f00a48bb5dd0")}</div>
           <div className="footer-traffic__values">
             <span className="footer-traffic__down">↓ {formatBitRate(downBps)}</span>
             <span className="footer-traffic__up">↑ {formatBitRate(upBps)}</span>
@@ -185,12 +188,11 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
         <div className="footer-section footer-section--talkers">
           <div
             className="footer-section__title"
-            title="Byte-Zähler des WLAN-Treibers seit der letzten Anmeldung am Access Point"
+            title={tr("m_5bc1ee93947a")}
           >
-            TOP TALKER (SEIT VERBINDUNG)
-          </div>
+            {tr("m_791ce768cc34")}</div>
           {topTalkers.length === 0 ? (
-            <div className="footer-talkers__empty">Keine Traffic-Daten</div>
+            <div className="footer-talkers__empty">{tr("m_5f81148bd0f0")}</div>
           ) : (
             <ol className="footer-talkers__list">
               {topTalkers.map((c, i) => {
@@ -220,7 +222,7 @@ export function GlobalFooter({ data, onHighlightClient }: Props) {
 
         {/* Sektion 4: Clients nach Typ */}
         <div className="footer-section footer-section--clients-wrap">
-          <div className="footer-section__title">CLIENTS NACH TYP</div>
+          <div className="footer-section__title">{tr("m_c78106354a02")}</div>
           <div className="footer-clients-body">
             <DonutChart
               wired={clientTypes.wired}

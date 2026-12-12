@@ -1,3 +1,5 @@
+[Deutsch](2026-10-27-wlan-diagnose-features.md) · [English](2026-10-27-wlan-diagnose-features.en.md)
+
 # Plan: WLAN-Diagnose-Features (Restprogramm 9, 2, 6, 3, 5, 4, 8)
 
 <!-- Ablage: docs/plans/ · wird mit dem ersten umsetzenden PR (Feature 9) committet,

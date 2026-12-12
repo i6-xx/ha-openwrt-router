@@ -7,7 +7,7 @@ lowers ``coverage`` (the sum of the measured weights). Below
 ``min_coverage`` there is no score at all; below ``cap_coverage`` the score
 is capped so that "little measured" never looks excellent.
 
-Weights (sum 1.00, Startwert, nicht kalibriert):
+Weights (sum 1.00, initial value, not calibrated):
 
 ============== ======
 component      weight
@@ -71,7 +71,7 @@ _COVERAGE_DIGITS = 6
 
 @dataclass(frozen=True)
 class HealthThresholds:
-    """Limits for the health score. All values: Startwert, nicht kalibriert."""
+    "Limits for the health score. All values: initial value, not calibrated."
 
     min_coverage: float = 0.5
     cap_coverage: float = 0.8

@@ -27,11 +27,11 @@ Two parts in one module:
   measured, and every guard is known and not worse.
 * ``partial`` ("teilweise behoben"): only for an executed write; something
   it targeted improved, but not everything; nothing worse, nothing unknown.
-* ``not_resolved`` ("nicht behoben"): nothing targeted improved, nothing
+* ``not_resolved`` ("not resolved"): nothing targeted improved, nothing
   worse, nothing unknown.
-* ``unknown`` ("Zustand unbekannt"): missing, stale, too early or too late
+* ``unknown`` ("state unknown"): missing, stale, too early or too late
   evidence, any unknown criterion, or the effect of the action not seen.
-* ``new_fault`` ("neue Störung verursacht"): a measured worsening on any
+* ``new_fault`` ("caused a new fault"): a measured worsening on any
   criterion. It wins over every improvement and sets ``escalate``. The
   module only reports; it starts nothing.
 

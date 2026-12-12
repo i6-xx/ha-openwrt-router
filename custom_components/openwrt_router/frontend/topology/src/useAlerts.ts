@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { TopologyData, Gateway, AccessPoint, Client } from './types';
+import { t as tr } from "./i18n/index.ts";
+import { TopologyData } from './types';
 
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 
@@ -34,7 +35,7 @@ export function useAlerts(data: TopologyData): Alert[] {
       alerts.push({
         id: 'gw-wan-offline',
         severity: 'critical',
-        message: 'WAN offline — kein Internet',
+        message: tr("m_bf080e7b06b1"),
         nodeId: gw.id,
         nodeName: gw.name,
         nodeType: 'gateway',
@@ -46,7 +47,7 @@ export function useAlerts(data: TopologyData): Alert[] {
       alerts.push({
         id: 'gw-cpu-high',
         severity: 'warning',
-        message: `CPU überlastet: ${gw.cpuLoad.toFixed(0)}%`,
+        message: tr("m_5fadb33d90e2", { p0: gw.cpuLoad.toFixed(0) }),
         nodeId: gw.id,
         nodeName: gw.name,
         nodeType: 'gateway',
@@ -58,7 +59,7 @@ export function useAlerts(data: TopologyData): Alert[] {
       alerts.push({
         id: 'gw-ram-high',
         severity: 'warning',
-        message: `RAM kritisch: ${gw.memUsage.toFixed(0)}%`,
+        message: tr("m_3137eab262c5", { p0: gw.memUsage.toFixed(0) }),
         nodeId: gw.id,
         nodeName: gw.name,
         nodeType: 'gateway',
@@ -70,7 +71,7 @@ export function useAlerts(data: TopologyData): Alert[] {
       alerts.push({
         id: 'gw-ping-null',
         severity: 'warning',
-        message: 'Internet nicht erreichbar (kein Ping)',
+        message: tr("m_f633ae7e82cc"),
         nodeId: gw.id,
         nodeName: gw.name,
         nodeType: 'gateway',
@@ -81,7 +82,7 @@ export function useAlerts(data: TopologyData): Alert[] {
       alerts.push({
         id: 'gw-ping-high',
         severity: 'warning',
-        message: `Hohe Latenz: ${gw.pingMs} ms`,
+        message: tr("m_a1f0b567ca30", { p0: gw.pingMs }),
         nodeId: gw.id,
         nodeName: gw.name,
         nodeType: 'gateway',
@@ -97,7 +98,7 @@ export function useAlerts(data: TopologyData): Alert[] {
       alerts.push({
         id: 'gw-wan-traffic-high',
         severity: 'warning',
-        message: `Hoher WAN-Traffic: ${(wanBps / 1_000_000).toFixed(0)} Mbit/s`,
+        message: tr("m_b28c1a520913", { p0: (wanBps / 1_000_000).toFixed(0) }),
         nodeId: gw.id,
         nodeName: gw.name,
         nodeType: 'gateway',
@@ -110,7 +111,7 @@ export function useAlerts(data: TopologyData): Alert[] {
         alerts.push({
           id: `ap-offline-${ap.id}`,
           severity: 'critical',
-          message: 'AP offline',
+          message: tr("m_81a83aa30473"),
           nodeId: ap.id,
           nodeName: ap.name,
           nodeType: 'ap',
@@ -123,7 +124,7 @@ export function useAlerts(data: TopologyData): Alert[] {
         alerts.push({
           id: `ap-overloaded-${ap.id}`,
           severity: 'warning',
-          message: `AP überlastet: ${ap.clientCount} Clients`,
+          message: tr("m_f7ff2eea0873", { p0: ap.clientCount }),
           nodeId: ap.id,
           nodeName: ap.name,
           nodeType: 'ap',
@@ -135,7 +136,7 @@ export function useAlerts(data: TopologyData): Alert[] {
         alerts.push({
           id: `ap-backhaul-poor-${ap.id}`,
           severity: 'warning',
-          message: `Schwaches Backhaul-Signal: ${ap.backhaulSignal} dBm`,
+          message: tr("m_d23b69baef1e", { p0: ap.backhaulSignal }),
           nodeId: ap.id,
           nodeName: ap.name,
           nodeType: 'ap',
@@ -149,7 +150,7 @@ export function useAlerts(data: TopologyData): Alert[] {
         alerts.push({
           id: `client-signal-poor-${client.id}`,
           severity: 'warning',
-          message: `Schwaches Signal: ${client.signal} dBm`,
+          message: tr("m_072f06263e3e", { p0: client.signal }),
           nodeId: client.id,
           nodeName: client.name,
           nodeType: 'client',
@@ -185,7 +186,7 @@ export function useAlerts(data: TopologyData): Alert[] {
         alerts.push({
           id: `unregistered-router-${client.id}`,
           severity: 'info',
-          message: `Möglicher Router/Repeater: ${client.name || client.hostname}`,
+          message: tr("m_2b444342d8e0", { p0: client.name || client.hostname }),
           nodeId: client.id,
           nodeName: client.name || client.hostname,
           nodeType: 'client',

@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * WiringView — port-to-port wiring schematic for the whole mesh.
  *
@@ -10,9 +12,9 @@
  */
 
 import React, { useMemo } from 'react';
-import type { TopologyData, AccessPoint } from '../types';
-import { vlanColor } from '../utils/vlanColor';
 import { conflictText, provenanceText, switchPortText, uplinkProvenanceText } from '../switch/switchModel';
+import type { AccessPoint, TopologyData } from '../types';
+import { vlanColor } from '../utils/vlanColor';
 
 interface Props {
   data: TopologyData;
@@ -54,7 +56,7 @@ function shortPort(name: string | undefined | null): string {
 }
 
 function mediumLabel(m: WiringRow['medium']): string {
-  if (m === 'wired') return 'Kabel';
+  if (m === 'wired') return tr("m_eceb901d164b");
   if (m === 'wifi')  return 'WLAN';
   return 'Mesh?';
 }
@@ -66,6 +68,7 @@ function isDefaultHostname(name: string): boolean {
 }
 
 export function WiringView({ data, onSelectAP }: Props) {
+  useLanguage();
   const rows = useMemo<WiringRow[]>(() => {
     // Uplinks are not all rooted at the gateway: an AP cabled behind another AP
     // (a chain, which LLDP reports accurately) has that AP as its source. Resolve
@@ -93,9 +96,9 @@ export function WiringView({ data, onSelectAP }: Props) {
           medium: 'wired' as const,
           vlans: [],
           speedLabel: '',
-          statusLabel: u ? `${uplinkProvenanceText(u)}${conflicts.length ? ' ⚠' : ''}` : 'Anschluss unbekannt',
+          statusLabel: u ? `${uplinkProvenanceText(u)}${conflicts.length ? ' ⚠' : ''}` : tr("m_d88e14d2fc33"),
           detail: [
-            u?.gatewayPort ? `${sw.label} hinter ${shortPort(u.gatewayPort)} (${uplinkProvenanceText(u)})` : `${sw.label}: Anschluss unbekannt`,
+            u?.gatewayPort ? `${sw.label} hinter ${shortPort(u.gatewayPort)} (${uplinkProvenanceText(u)})` : tr("m_b7714d381118", { p0: sw.label }),
             ...conflicts,
           ].join('\n'),
         };
@@ -110,15 +113,15 @@ export function WiringView({ data, onSelectAP }: Props) {
           return {
             key: ap.id,
             ap,
-            fromName: nameById.get(ap.uplinkTo) ?? 'Switch',
+            fromName: nameById.get(ap.uplinkTo) ?? tr("m_39921a740bf2"),
             fromPort: switchPortText(ap.switchPort),
-            toName: isDefaultHostname(ap.name) ? (ap.ip ? `${ap.ip} (unkonfiguriert)` : 'Unkonfiguriert') : ap.name,
+            toName: isDefaultHostname(ap.name) ? (ap.ip ? `${ap.ip} (unkonfiguriert)` : tr("m_62ca88fd276b")) : ap.name,
             toPort: shortPort(ap.apPort),
             medium: 'wired' as const,
             vlans: ap.vlanTags ?? [],
             speedLabel: '',
             statusLabel: `${provenanceText(provenance, ap.uplinkConfirmed)}${conflicts.length ? ' ⚠' : ''}`,
-            detail: [`Über ${nameById.get(ap.uplinkTo) ?? 'Switch'}, ${switchPortText(ap.switchPort)} (${provenanceText(provenance, ap.uplinkConfirmed)})`, ...conflicts].join('\n'),
+            detail: [tr("m_37d46b0d9ad1", { p0: nameById.get(ap.uplinkTo) ?? tr("m_39921a740bf2"), p1: switchPortText(ap.switchPort), p2: provenanceText(provenance, ap.uplinkConfirmed) }), ...conflicts].join('\n'),
             isUnconfigured: isDefaultHostname(ap.name),
           };
         }
@@ -150,11 +153,11 @@ export function WiringView({ data, onSelectAP }: Props) {
             ? (speed ? `${speed} ${linkUp === false ? '✗' : '✓'}` : (linkUp === false ? 'down' : 'up'))
           : medium === 'wifi'
             ? (hasRealSignal ? `${ap.backhaulSignal} dBm` : 'verbunden')
-          : (ap.ip ? `vermutet · ${ap.ip}` : 'vermutet');
+          : (ap.ip ? `vermutet · ${ap.ip}` : tr("m_91292c1cdf60"));
 
         const targetIsDefault = isDefaultHostname(ap.name);
         const displayName = targetIsDefault
-          ? (ap.ip ? `${ap.ip} (unkonfiguriert)` : 'Unkonfiguriert')
+          ? (ap.ip ? `${ap.ip} (unkonfiguriert)` : tr("m_62ca88fd276b"))
           : ap.name;
 
         // Port-Anzeige:
@@ -177,9 +180,9 @@ export function WiringView({ data, onSelectAP }: Props) {
           speedLabel: speed,
           statusLabel,
           detail: medium === 'mesh'
-            ? `Unverifiziert: nur über Subnet erkannt${ap.ip ? ` (${ap.ip})` : ''}`
+            ? tr("m_fe4132d95b11", { p0: ap.ip ? ` (${ap.ip})` : '' })
             : medium === 'wifi' && hasRealSignal
-              ? `WLAN-Backhaul · ${ap.backhaulSignal} dBm`
+              ? tr("m_4082d54ecf4b", { p0: ap.backhaulSignal })
               : undefined,
           isUnconfigured: targetIsDefault,
         };
@@ -193,8 +196,8 @@ export function WiringView({ data, onSelectAP }: Props) {
         medium: l.wireless ? 'wifi' : 'wired',
         vlans: l.vlanTags ?? [],
         speedLabel: '',
-        statusLabel: 'Richtung unbekannt',
-        detail: 'Verbindung gemessen (LLDP), Richtung nicht belegt',
+        statusLabel: tr("m_ae75e90aebea"),
+        detail: tr("m_87488dcc8ea9"),
         undirected: true,
       })))
       .sort((a, b) => {
@@ -213,25 +216,25 @@ export function WiringView({ data, onSelectAP }: Props) {
   return (
     <div className="topo-view">
       <div className="view-header">
-        <span className="view-title">Verkabelung</span>
+        <span className="view-title">{tr("m_554fccf0eec1")}</span>
         <span className="view-count">
-          {wiredCount} Kabel · {wifiCount} WLAN{meshCount > 0 ? ` · ${meshCount} unverifiziert` : ''}
+          {wiredCount}{tr("m_524c6a12a1aa")}{wifiCount}{tr("m_30ad35c21284")}{meshCount > 0 ? ` · ${meshCount} unverifiziert` : ''}
         </span>
       </div>
 
       {rows.length === 0 ? (
-        <div className="wiring-empty">Keine Verbindungen erkannt.</div>
+        <div className="wiring-empty">{tr("m_39e01a766a82")}</div>
       ) : (
         <div className="wiring-table" role="table">
           <div className="wiring-row wiring-row--head" role="row">
-            <div role="columnheader">Quelle</div>
-            <div role="columnheader">Port</div>
+            <div role="columnheader">{tr("m_0378894a522e")}</div>
+            <div role="columnheader">{tr("m_72e9a59f5a1d")}</div>
             <div role="columnheader" />
-            <div role="columnheader">Ziel</div>
-            <div role="columnheader">Port</div>
-            <div role="columnheader">Medium</div>
-            <div role="columnheader">VLANs</div>
-            <div role="columnheader">Status</div>
+            <div role="columnheader">{tr("m_f487ce396018")}</div>
+            <div role="columnheader">{tr("m_72e9a59f5a1d")}</div>
+            <div role="columnheader">{tr("m_8e588cd18774")}</div>
+            <div role="columnheader">{tr("m_00a96279864f")}</div>
+            <div role="columnheader">{tr("m_920e413c7d41")}</div>
           </div>
 
           {rows.map(r => (

@@ -1,3 +1,5 @@
+[Deutsch](enterprise-core.md) · [English](enterprise-core.en.md)
+
 # Enterprise Core
 
 <!-- Nutzerdoku ab 1.44.0. Keine IPs, MACs, Hostnamen echter Geräte, Passwörter oder Tokens.

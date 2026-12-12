@@ -33,6 +33,10 @@ PANEL_PY = ROOT / "custom_components" / "openwrt_router" / "topology_panel.py"
 # line here AND a new, never shipped _PANEL_VERSION (browsers keep the old
 # bundle otherwise); versions must stay unique.
 BUNDLE_VERSIONS = {
+    # Preserve client identities and refresh compound text on language changes.
+    "118fb0eb2f76ae61e57870b051d2d5aa99681bc35acb2f2afe1b1d322d944658": "20261212-bilingual-2",
+    # English/German catalogs and live panel language selection.
+    "a233b5eb7a826b4a631e5f289ee47f2b3526accfbea6a5782b00ad144308a4d3": "20261212-bilingual-1",
     "2ba6a5c8f5929d51061095313db63d6106d2b5e86719406a0fc2b08c9ea1059b": "20261130-owl1",
     "97b181e82359876a77b4dca81c9d6cc25a7c9c0ac9d51f8b707c7cf993ba21e4": "20261130-owl2",
     "5c8fcb2aa459e2e5b26b2bff9aed683852916dd6f1b9ca175d309f305bca7959": "20261130-owl3",

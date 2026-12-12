@@ -41,16 +41,16 @@ from .rf_models import (
 _LOGGER = logging.getLogger(__name__)
 
 # Longest gap between two survey samples that still gives a meaningful share.
-# Startwert, nicht kalibriert: 10 polls at the 60 s default interval. The RF
+# Starting value, not calibrated: 10 polls at the 60 s default interval. The RF
 # center passes the larger of this and its staleness limit (2 x read interval
 # + one poll, 1.49.3), so long read intervals still give a share.
 DEFAULT_MAX_GAP_S = 600.0
 # Minimum on-channel time between two samples (ms). Below this a share is
-# dominated by counter granularity. Startwert, nicht kalibriert.
+# dominated by counter granularity. Starting value, not calibrated.
 DEFAULT_MIN_ACTIVE_MS = 1000
 # Allowed difference between router uptime delta and wall-clock delta before
 # the pair counts as "router restarted in between". Uptime is whole seconds
-# and the poll itself takes a few seconds. Startwert, nicht kalibriert.
+# and the poll itself takes a few seconds. Starting value, not calibrated.
 DEFAULT_UPTIME_TOLERANCE_S = 15.0
 
 # hostapd scales the BSS load to 0..255 (bss_load.c).
@@ -456,10 +456,10 @@ class UtilizationThresholds:
     # Same raise level as the NI rule wifi_channel_busy (net_rules.py, 70 %).
     warn_pct: float = 70.0
     # Share of valid points at/over warn_pct for "sustained". Startwert,
-    # nicht kalibriert.
+    # not calibrated.
     sustained_share: float = 0.8
     # Minimum share of valid points in the window before any verdict.
-    # Startwert, nicht kalibriert.
+    # Starting value, not calibrated.
     min_coverage: float = 0.75
     # Minimum valid points before any verdict; matches the 3 samples of the
     # NI rule wifi_channel_busy.

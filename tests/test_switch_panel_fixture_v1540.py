@@ -23,7 +23,7 @@ file, one snapshot per scenario:
 1.57.0 (port assignment from the switch's MAC table, contract 7.12):
 
 * ``fdb_direct``: the MAC table puts the gateway on port 1 (uplink), AP1 on
-  port 2 as entered ("gemessen, bestätigt Eintragung"), AP2 on port 4 with
+  port 2 as entered ("measured, confirms the configured entry"), AP2 on port 4 with
   no entry (measured edge) and, on port 3, the gateway's known client plus
   two MACs without a client node (the lease-only wired client and an unknown
   one: counted only);

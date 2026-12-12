@@ -1,3 +1,5 @@
+[Deutsch](llm-connector.md) · [English](llm-connector.en.md)
+
 # LLM-Konnektor (nur lesend)
 
 Mit dem LLM-Konnektor kann ein Sprachmodell (LLM) Fragen zu deinem Netz beantworten, zum

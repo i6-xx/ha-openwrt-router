@@ -1,3 +1,4 @@
+import { getLocale, t as tr } from "./i18n/index.ts";
 /**
  * api.ts — Fetch topology snapshot from HA API and adapt to TopologyData.
  *
@@ -6,48 +7,48 @@
  * This module maps that to the flat TopologyData shape consumed by TopologyView.
  */
 
-import type {
-  TopologyData,
-  Gateway,
-  AccessPoint,
-  Client,
-  NodeStatus,
-  DeviceCategory,
-  UplinkType,
-  CpuHistoryPoint,
-  DdnsService,
-  SsidInfo,
-  PortStat,
-  PortDevice,
-  PortDeviceConfidence,
-  VlanInfo,
-  RouterEvent,
-  TopologySnapshot,
-  SwitchNode,
-  LldpUplink,
-  LldpConflict,
-  LldpDuplicate,
-  ConnectionType,
-  ConfidenceLevel,
-  WanTraffic,
-  IncidentCounts,
-  IntelSummary,
-  IntelEventsPage,
-  IntelIncidentsPage,
-  IntelIncidentDetail,
-  IntelSettingsResponse,
-  ClientStabilityDetail,
-  StabilityApView,
-  StabilitySettingsResponse,
-  StabilityTable,
-  StabilityWindow,
-  SwitchConflict,
-  SwitchProvenance,
-  UnknownDirectionLink,
-} from './types';
-import { clientDisplayName, clientVendor } from './utils/clientName';
 import { parseRouterTraffic, parseUplinkTraffic, type UplinkTraffic } from './enterprise/traffic/trafficTopology';
 import { adaptSwitchNodes, switchEdgeInfo, uplinkRank } from './switch/switchModel';
+import type {
+	AccessPoint,
+	Client,
+	ClientStabilityDetail,
+	ConfidenceLevel,
+	ConnectionType,
+	CpuHistoryPoint,
+	DdnsService,
+	DeviceCategory,
+	Gateway,
+	IncidentCounts,
+	IntelEventsPage,
+	IntelIncidentDetail,
+	IntelIncidentsPage,
+	IntelSettingsResponse,
+	IntelSummary,
+	LldpConflict,
+	LldpDuplicate,
+	LldpUplink,
+	NodeStatus,
+	PortDevice,
+	PortDeviceConfidence,
+	PortStat,
+	RouterEvent,
+	SsidInfo,
+	StabilityApView,
+	StabilitySettingsResponse,
+	StabilityTable,
+	StabilityWindow,
+	SwitchConflict,
+	SwitchNode,
+	SwitchProvenance,
+	TopologyData,
+	TopologySnapshot,
+	UnknownDirectionLink,
+	UplinkType,
+	VlanInfo,
+	WanTraffic,
+} from './types';
+import { clientDisplayName, clientVendor } from './utils/clientName';
 
 // ── Raw snapshot types ───────────────────────────────────────────────────
 
@@ -166,10 +167,10 @@ export function formatLeaseExpiry(unixTs: number): string {
   const expiry = new Date(unixTs * 1000);
   const now = Date.now();
   const diffMs = expiry.getTime() - now;
-  if (diffMs <= 0) return 'Abgelaufen';
+  if (diffMs <= 0) return tr("m_8e93f2e8507d");
   const diffH = Math.floor(diffMs / 3_600_000);
   const diffM = Math.floor((diffMs % 3_600_000) / 60_000);
-  const time = expiry.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const time = expiry.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
   if (diffH > 0) return `${time} (noch ${diffH}h ${diffM}m)`;
   return `${time} (noch ${diffM}m)`;
 }
@@ -677,7 +678,7 @@ export function adaptSnapshot(snap: Snapshot): TopologyData {
     return {
       gateway: {
         id: 'gw',
-        name: 'No routers online',
+        name: tr("m_fcbef3501b9b"),
         model: '',
         ip: '',
         wanIp: '',
@@ -1031,6 +1032,8 @@ function adaptIntelligenceMeta(raw: unknown): TopologyData['intelligence'] {
 
 /** HA hass object — only the parts we need. */
 export interface HassLike {
+  language?: string;
+  locale?: { language?: string };
   callApi<T>(method: 'GET' | 'POST', path: string, parameters?: Record<string, unknown>): Promise<T>;
   user?: { is_admin?: boolean };
   // The real HA Auth object (home-assistant-js-websocket) exposes the token
@@ -1227,7 +1230,7 @@ async function intelRequest<T>(
   body?: unknown,
 ): Promise<T> {
   const hass = getHass();
-  if (!hass) throw new TopologyFetchError('Home Assistant not connected', null);
+  if (!hass) throw new TopologyFetchError(tr("m_92b25e8b40a6"), null);
   if (hass.auth?.expired) await refreshToken(hass);
   try {
     return await intelOnce<T>(hass, method, path, body, false);

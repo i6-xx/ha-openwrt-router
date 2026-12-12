@@ -1,3 +1,5 @@
+import { localized, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * CudyWr3000Face — the gateway Cudy WR3000 v1 as live SVG.
  *
@@ -7,7 +9,6 @@
  * is CSS only (topology.css) and stops under prefers-reduced-motion.
  */
 
-import React from 'react';
 import type { Gateway } from '../types';
 import { CUDY_LEDS, cudyLeds, type CudyLedKey, type SwitchLed } from './deviceModel';
 
@@ -20,6 +21,7 @@ const INSET = 34;
 const ledX = (i: number) => LED_X0 + i * LED_DX;
 
 function Icon({ k, x, y }: { k: CudyLedKey; x: number; y: number }) {
+  useLanguage();
   switch (k) {
     case 'status':
       return (
@@ -63,9 +65,10 @@ function Icon({ k, x, y }: { k: CudyLedKey; x: number; y: number }) {
   }
 }
 
-const STATE_TEXT: Record<SwitchLed, string> = { off: 'aus', on: 'an', act: 'an, Aktivität' };
+const STATE_TEXT: Record<SwitchLed, string> = localized({ off: 'aus', on: 'an', act: 'an, Aktivität' });
 
 export function CudyWr3000Face({ gateway }: { gateway: Gateway }) {
+  useLanguage();
   const leds = cudyLeds(gateway);
   const bx0 = BODY_X, bx1 = BODY_X + BODY_W;
   const vents: number[] = [];
@@ -74,7 +77,7 @@ export function CudyWr3000Face({ gateway }: { gateway: Gateway }) {
 
   return (
     <div className="dev-face dev-face--cudy">
-      <svg viewBox="140 14 760 262" className="dev-face__svg" role="img" aria-label={`${gateway.model || 'Cudy WR3000'} – LEDs: ${summary}`}>
+      <svg viewBox="140 14 760 262" className="dev-face__svg" role="img" aria-label={`${gateway.model || tr("m_f07d16b94642")} – LEDs: ${summary}`}>
         <title>{summary}</title>
         <defs>
           <linearGradient id="cd-topg" x1="0" y1="0" x2="0" y2="1">
@@ -100,7 +103,7 @@ export function CudyWr3000Face({ gateway }: { gateway: Gateway }) {
           <rect key={x} x={x} y={TOP_Y + TOP_H + FRONT_H - 1} width={30} height={5} rx={2} className="cd-foot" />
         ))}
         {vents.map(x => <line key={x} x1={x} y1={TOP_Y + 10} x2={x + 10} y2={TOP_Y + 10} className="cd-vent" />)}
-        <text x={bx0 + 70} y={TOP_Y + 52} className="cd-brand">cudy</text>
+        <text x={bx0 + 70} y={TOP_Y + 52} className="cd-brand">{tr("m_1434d4f26a29")}</text>
         {CUDY_LEDS.map((l, i) => {
           const x = ledX(i);
           const st = leds[l.key];

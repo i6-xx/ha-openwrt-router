@@ -1,3 +1,5 @@
+[Deutsch](TODO.md) · [English](TODO.en.md)
+
 # TODO — ha-openwrt-router
 
 Stand: 2026-11-30 · Version: v1.53.0

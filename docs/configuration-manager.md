@@ -1,3 +1,5 @@
+[Deutsch](configuration-manager.md) · [English](configuration-manager.en.md)
+
 # Configuration Manager
 
 <!-- Nutzerdoku ab 1.45.0. Keine IPs, MACs, Hostnamen echter Geräte, Passwörter oder Tokens;

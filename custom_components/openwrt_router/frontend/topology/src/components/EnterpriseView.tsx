@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * EnterpriseView — container for the Enterprise modules. Renders the
  * registered sub-tabs (see enterprise/registry.ts); no data of its own.
@@ -9,6 +11,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { getEnterpriseTabs, onEnterpriseOpen } from '../enterprise/registry';
 
 export function EnterpriseView() {
+  useLanguage();
   const tabs = getEnterpriseTabs();
   const [selected, setSelected] = useState<string | null>(null);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -28,8 +31,8 @@ export function EnterpriseView() {
   if (tabs.length === 0) {
     return (
       <div className="topo-view ent">
-        <div className="view-header"><span className="view-title">Enterprise</span></div>
-        <div className="view-empty">Noch keine Enterprise-Module installiert.</div>
+        <div className="view-header"><span className="view-title">{tr("m_3fbe5ed156f1")}</span></div>
+        <div className="view-empty">{tr("m_a1f20328e9af")}</div>
       </div>
     );
   }
@@ -53,9 +56,9 @@ export function EnterpriseView() {
 
   return (
     <div className="topo-view ent">
-      <div className="view-header"><span className="view-title">Enterprise</span></div>
+      <div className="view-header"><span className="view-title">{tr("m_3fbe5ed156f1")}</span></div>
       <div className="ent-tabs" role="tablist" aria-label="Enterprise-Module">
-        {tabs.map((t, i) => (
+        {translateMessage(tabs.map((t, i) => (
           <button
             key={t.id}
             ref={el => { refs.current[t.id] = el; }}
@@ -70,9 +73,9 @@ export function EnterpriseView() {
             onKeyDown={e => onKeyDown(e, i)}
           >
             {t.icon && <t.icon size={14} />}
-            {t.title}
+            {translateMessage(t.title)}
           </button>
-        ))}
+        )))}
       </div>
       <div className="ent-body" role="tabpanel" id="ent-panel" aria-labelledby={`ent-tab-${active.id}`}>
         <Content />

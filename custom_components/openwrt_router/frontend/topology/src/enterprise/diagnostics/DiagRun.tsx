@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * DiagRun — manual diagnosis (administrators only; DiagnosticsView renders it
  * for admins only). The targets come from the settings' target list and are
@@ -5,12 +7,12 @@
  * busy), 422 (refused) and 429 (shows the wait time from Retry-After).
  */
 
-import React, { useEffect, useState } from 'react';
-import type { DiagApi, RunResult, SettingsView } from './diagnosticsTypes';
+import { useEffect, useState } from 'react';
 import {
-  MAX_RUN_TARGETS, NO_VALUE, buildRunBody, errorInfo, findingView, outcomeView, rttText, runStatusView,
-  targetReasonText, usableTargets,
+	MAX_RUN_TARGETS, NO_VALUE, buildRunBody, errorInfo, findingView, outcomeView, rttText, runStatusView,
+	targetReasonText, usableTargets,
 } from './diagnosticsLogic.ts';
+import type { DiagApi, RunResult, SettingsView } from './diagnosticsTypes';
 import { ErrorBox, Notice, SectionBox, Skeleton, Spinner, ToneBadge, Unknown, useAction, useResource } from './diagUi';
 
 function useBlockedUntil(): [number, (ms: number) => void] {
@@ -26,53 +28,55 @@ function useBlockedUntil(): [number, (ms: number) => void] {
 }
 
 function RunResultView({ result }: { result: RunResult }) {
+  useLanguage();
   const status = runStatusView(result.status);
   const finding = findingView(result.finding);
   return (
-    <SectionBox title="Ergebnis">
+    <SectionBox title={tr("m_cd8e22cf7439")}>
       <div className="dg-finding">
-        <ToneBadge tone={status.tone}>{status.text}</ToneBadge>
-        {result.probes !== null && <span className="dg-muted">{result.probes} Messungen</span>}
+        <ToneBadge tone={status.tone}>{translateMessage(status.text)}</ToneBadge>
+        {result.probes !== null && <span className="dg-muted">{result.probes}{tr("m_fb69b9f58ab2")}</span>}
       </div>
       {result.results.length === 0 && result.refused.length === 0 && <Unknown text="Keine Messergebnisse geliefert" />}
-      {result.results.length > 0 && (
+      {translateMessage(result.results.length > 0 && (
         <ul className="dg-rows">
-          {result.results.map((r, i) => {
+          {translateMessage(result.results.map((r, i) => {
             const o = outcomeView(r.outcome);
             const rtt = rttText(r);
             return (
               <li key={`${r.targetId}-${i}`} className="dg-row">
                 <span className="dg-row__title">{r.targetId}</span>
-                <ToneBadge tone={o.tone}>{o.text}</ToneBadge>
+                <ToneBadge tone={o.tone}>{translateMessage(o.text)}</ToneBadge>
                 <span className="dg-muted">{rtt === NO_VALUE ? <Unknown text="Zeit k. A." /> : rtt}</span>
               </li>
             );
-          })}
+          }))}
         </ul>
-      )}
+      ))}
       {result.refused.length > 0 && (
         <ul className="dg-rows">
           {result.refused.map(r => (
             <li key={r.id} className="dg-row">
               <span className="dg-row__title">{r.id}</span>
-              <ToneBadge tone="warn">nicht gemessen: {targetReasonText(r.reason)}</ToneBadge>
+              <ToneBadge tone="warn">{tr("m_8c49e8d1a48f")}{targetReasonText(r.reason)}</ToneBadge>
             </li>
           ))}
         </ul>
       )}
-      {finding && (
+      {translateMessage(finding && (
         <div className="dg-finding">
-          <span className="dg-muted">Einschätzung von Home Assistant:</span>
-          <ToneBadge tone={finding.tone}>{finding.text}</ToneBadge>
-          {finding.causeText && <span className="dg-muted">Ursache: {finding.causeText}</span>}
+          <span className="dg-muted">{tr("m_68283fed9bd6")}</span>
+          <ToneBadge tone={finding.tone}>{translateMessage(finding.text)}</ToneBadge>
+          {finding.causeText && <span className="dg-muted">{tr("m_ec9c8b407993")}{finding.causeText}</span>}
           {finding.unmeasuredText && <span className="dg-muted">{finding.unmeasuredText}</span>}
         </div>
-      )}
+      ))}
     </SectionBox>
   );
 }
 
 export function DiagRun({ api, rev, onDone }: { api: DiagApi; rev: number; onDone: () => void }) {
+  useLanguage();
   const res = useResource<SettingsView>(() => api.settings(), true, rev);
   const [selected, setSelected] = useState<string[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
@@ -111,14 +115,14 @@ export function DiagRun({ api, rev, onDone }: { api: DiagApi; rev: number; onDon
   return (
     <div className="cfg-stack">
       <SectionBox
-        title="Manuelle Diagnose"
-        hint="Home Assistant misst die gewählten, bestätigten Ziele einmal sofort. Es werden nur Ziele aus Ihrer Zielliste verwendet; freie Adressen sind nicht möglich.">
-        {view.state === 'off' && <Notice tone="warn">Die Netzwerkdiagnose ist aus. Schalten Sie sie unter „Einstellungen“ ein.</Notice>}
+        title={tr("m_d6ad4812a908")}
+        hint={tr("m_35c5f3a763ff")}>
+        {view.state === 'off' && <Notice tone="warn">{tr("m_9ae8f2f836cb")}</Notice>}
         {view.targets.length === 0 ? (
-          <Notice tone="info">Es sind noch keine Messziele eingerichtet. Ohne Ziele ist keine Diagnose möglich.</Notice>
+          <Notice tone="info">{tr("m_c079a796e42e")}</Notice>
         ) : (
           <fieldset className="dg-fieldset" disabled={action.busy}>
-            <legend className="dg-sr-only">Messziele</legend>
+            <legend className="dg-sr-only">{tr("m_d1e5d95144cb")}</legend>
             {view.targets.map(t => {
               const can = usable.some(u => u.id === t.id);
               return (
@@ -139,19 +143,18 @@ export function DiagRun({ api, rev, onDone }: { api: DiagApi; rev: number; onDon
           <button type="button" className="diag-btn diag-btn--primary cfg-btn"
             disabled={action.busy || blocked || usable.length === 0 || selected.length === 0 || selected.length > MAX_RUN_TARGETS}
             onClick={() => void start()}>
-            {action.busy ? 'Diagnose läuft…' : 'Diagnose starten'}
+            {action.busy ? tr("m_ffff2e0e6d44") : tr("m_6827e0462634")}
           </button>
           {usable.length > 0 && (
             <button type="button" className="diag-btn cfg-btn" disabled={action.busy}
               onClick={() => { setSelected(usable.slice(0, MAX_RUN_TARGETS).map(t => t.id)); setFormError(null); }}>
-              Alle nutzbaren auswählen
-            </button>
+              {tr("m_d4d56afe342c")}</button>
           )}
           {action.busy && <Spinner text="Die Messung kann einige Sekunden dauern." />}
         </div>
         {formError !== null && <Notice tone="warn">{formError}</Notice>}
         {action.error !== null && <ErrorBox error={action.error} />}
-        {blocked && <div className="cfg-hint">Der Start ist bis zum Ablauf der Wartezeit gesperrt.</div>}
+        {blocked && <div className="cfg-hint">{tr("m_50bed27c7ca4")}</div>}
       </SectionBox>
       {result !== null && <RunResultView result={result} />}
     </div>

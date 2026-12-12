@@ -1,3 +1,5 @@
+[Deutsch](2026-11-17-security-center.md) · [English](2026-11-17-security-center.en.md)
+
 # Plan: Security Center (Enterprise Security Intelligence, Phase 2) – Phase A
 
 <!-- Ablage: docs/plans/2026-11-17-security-center.md · Branch claude/security-center-6fdcdd

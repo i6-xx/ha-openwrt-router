@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * PortDeviceStrip — Grouped wired-device icons below the port strip.
  *
@@ -8,17 +10,17 @@
  * backend cannot observe devices on the WAN side.
  */
 
-import React, { useState } from 'react';
-import type { PortStat, PortDevice } from '../types';
-import {
-  deviceLabel,
-  isPhysicalPort,
-  isWanPort,
-  portSortKey,
-  shortName,
-  CONFIDENCE_LABEL,
-} from './PortStrip';
+import { useState } from 'react';
+import type { PortDevice, PortStat } from '../types';
 import { IconIoT, IconLaptop, IconOther, IconRouter } from './Icons';
+import {
+	CONFIDENCE_LABEL,
+	deviceLabel,
+	isPhysicalPort,
+	isWanPort,
+	portSortKey,
+	shortName,
+} from './PortStrip';
 
 const MAX_DOTS = 4;
 
@@ -28,6 +30,7 @@ interface Props {
 }
 
 export function PortDeviceStrip({ ports, onSelectPort }: Props) {
+  useLanguage();
   if (!ports || ports.length === 0) return null;
   const groups = ports
     .filter(
@@ -55,6 +58,7 @@ function PortDeviceGroup({
   port: PortStat;
   onSelectPort?: (port: PortStat) => void;
 }) {
+  useLanguage();
   const devices = port.connectedDevices ?? [];
   const visible = devices.slice(0, MAX_DOTS);
   const overflow = (port.deviceCount ?? devices.length) - visible.length;
@@ -103,6 +107,7 @@ function PortDeviceDot({
   device: PortDevice;
   onClick: () => void;
 }) {
+  useLanguage();
   const [showTooltip, setShowTooltip] = useState(false);
 
   return (
@@ -123,7 +128,7 @@ function PortDeviceDot({
             {[d.ip, d.mac].filter(Boolean).join(' · ')}
           </div>
           <div className="client-tooltip__meta">
-            Zuordnung: {CONFIDENCE_LABEL[d.confidence] ?? d.confidence}
+            {tr("m_140395a3be9c")}{CONFIDENCE_LABEL[d.confidence] ?? d.confidence}
           </div>
         </div>
       )}

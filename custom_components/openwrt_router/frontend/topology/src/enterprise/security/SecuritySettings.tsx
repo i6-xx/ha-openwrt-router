@@ -1,3 +1,5 @@
+import { localized, t as tr } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * SecuritySettings — on/off, log path, syslog port (administrators edit;
  * everyone else sees the values read-only).
@@ -6,21 +8,20 @@
  * ("noch nicht verfügbar"). Thresholds and subnet zones are not edited here.
  */
 
-import React, { useEffect, useState } from 'react';
-import type { SecurityApi, SettingsView } from './securityTypes';
+import { useEffect, useState } from 'react';
 import {
-  PORT_MAX,
-  PORT_MIN,
-  buildSettingsUpdate,
-  draftFromSettings,
-  label,
-  reasonText,
-  LOG_PATH_LABEL,
-  type SettingsDraft,
+	LOG_PATH_LABEL,
+	PORT_MAX,
+	PORT_MIN,
+	buildSettingsUpdate,
+	draftFromSettings,
+	reasonText,
+	type SettingsDraft
 } from './securityLogic.ts';
+import type { SecurityApi, SettingsView } from './securityTypes';
 import { ErrorBox, Fact, Notice, SectionBox, Skeleton, ToneBadge, Unknown, useAction, useResource } from './securityUi';
 
-const PATHS: Array<{ id: string; label: string; help: string; available: boolean }> = [
+const PATHS: Array<{ id: string; label: string; help: string; available: boolean }> = localized([
   { id: 'off', label: LOG_PATH_LABEL.off, help: 'Firewall- und DNS-Erkennungen bleiben dann nicht verfügbar.', available: true },
   {
     id: 'syslog', label: LOG_PATH_LABEL.syslog,
@@ -28,9 +29,10 @@ const PATHS: Array<{ id: string; label: string; help: string; available: boolean
     available: true,
   },
   { id: 'collector', label: LOG_PATH_LABEL.collector, help: 'Ein separater Log-Sammler.', available: false },
-];
+]);
 
 export function SecuritySettings({ api, rev, onChanged }: { api: SecurityApi; rev: number; onChanged: () => void }) {
+  useLanguage();
   const res = useResource<SettingsView>(() => api.settings(), true, rev);
   const [draft, setDraft] = useState<SettingsDraft | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -66,11 +68,11 @@ export function SecuritySettings({ api, rev, onChanged }: { api: SecurityApi; re
 
   return (
     <div className="cfg-stack">
-      {!canEdit && <Notice tone="info">Einstellungen kann nur ein Administrator ändern. Hier sehen Sie die aktuellen Werte.</Notice>}
+      {!canEdit && <Notice tone="info">{tr("m_ebe7e5beb0ca")}</Notice>}
       {res.error !== null && <ErrorBox error={res.error} onRetry={res.reload} />}
 
       <form className="cfg-stack" onSubmit={e => { e.preventDefault(); void save(); }}>
-        <SectionBox title="Security Center">
+        <SectionBox title={tr("m_10d6e2392b1c")}>
           <label className="diag-check cfg-confirm">
             <input
               type="checkbox"
@@ -79,18 +81,16 @@ export function SecuritySettings({ api, rev, onChanged }: { api: SecurityApi; re
               onChange={e => patch({ enabled: e.target.checked })}
             />
             <span>
-              Security Center einschalten. Es wertet vorhandene Router-Daten aus und zeigt Hinweise an.
-              Es beobachtet nur: keine Sperren, keine Scans. Ist es aus, wird nichts ausgewertet.
-            </span>
+              {tr("m_ffbf90c04966")}</span>
           </label>
           {draft.enabled && !view.active && view.settings.enabled && (
-            <Notice tone="warn">Eingeschaltet, aber noch nicht aktiv. Die Daten können unvollständig sein.</Notice>
+            <Notice tone="warn">{tr("m_f064e1c4dce5")}</Notice>
           )}
         </SectionBox>
 
         <SectionBox title="Log-Pfad">
           <fieldset className="sec-fieldset" disabled={!canEdit || action.busy}>
-            <legend className="sr-only">Log-Pfad</legend>
+            <legend className="sr-only">{tr("m_9a6b581a0b6e")}</legend>
             {PATHS.map(p => (
               <label key={p.id} className={`diag-check cfg-radio sec-radio${p.available ? '' : ' sec-radio--off'}`}>
                 <input
@@ -103,18 +103,18 @@ export function SecuritySettings({ api, rev, onChanged }: { api: SecurityApi; re
                 />
                 <span>
                   <span className="sec-radio__title">{p.label}</span>
-                  {!p.available && <> <ToneBadge tone="muted">noch nicht verfügbar</ToneBadge></>}
+                  {!p.available && <> <ToneBadge tone="muted">{tr("m_097f93ba5f6b")}</ToneBadge></>}
                   <span className="cfg-hint sec-radio__help">{p.help}</span>
                 </span>
               </label>
             ))}
           </fieldset>
           {view.settings.logPath === 'collector' && (
-            <Notice tone="warn">Der Collector ist eingestellt, aber noch nicht verfügbar. Es kommen keine Log-Daten an.</Notice>
+            <Notice tone="warn">{tr("m_08586f12799c")}</Notice>
           )}
           {draft.logPath === 'syslog' && (
             <label className="sec-field">
-              <span>Syslog-Port (UDP, {PORT_MIN} bis {PORT_MAX})</span>
+              <span>{tr("m_db2efbc1d694")}{PORT_MIN}{tr("m_cffcbd9e175f")}{PORT_MAX})</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -130,30 +130,29 @@ export function SecuritySettings({ api, rev, onChanged }: { api: SecurityApi; re
               {receiver === null || receiver.listening === null
                 ? <Unknown />
                 : receiver.listening
-                  ? `hört auf Port ${receiver.port ?? '?'}`
-                  : `hört nicht${receiver.reason ? `: ${reasonText([receiver.reason])}` : ''}`}
+                  ? tr("m_73e9aee88ed3", { p0: receiver.port ?? '?' })
+                  : tr("m_5d40b936b7d0", { p0: receiver.reason ? `: ${reasonText([receiver.reason])}` : '' })}
             </Fact>
           )}
         </SectionBox>
 
-        <SectionBox title="Weitere Einstellungen">
-          <Fact name="Eigene Schwellwerte">{view.settings.thresholdCount === 0 ? 'keine (Standardwerte)' : view.settings.thresholdCount}</Fact>
+        <SectionBox title={tr("m_d20696aefe11")}>
+          <Fact name="Eigene Schwellwerte">{view.settings.thresholdCount === 0 ? tr("m_52fa40a9bb17") : view.settings.thresholdCount}</Fact>
           <Fact name="Subnetz-Zuordnungen">{view.subnetZoneCount === null ? <Unknown /> : view.subnetZoneCount}</Fact>
-          <div className="cfg-hint">Diese Werte werden in dieser Ansicht nicht bearbeitet.</div>
+          <div className="cfg-hint">{tr("m_aa5826ea8595")}</div>
         </SectionBox>
 
         {formError && <div className="cfg-notice cfg-notice--error" role="alert">{formError}</div>}
         {action.error !== null && <ErrorBox error={action.error} />}
-        {saved && !dirty && <Notice tone="ok">Gespeichert.</Notice>}
+        {saved && !dirty && <Notice tone="ok">{tr("m_7f0867944b56")}</Notice>}
         {canEdit && (
           <div className="sec-actions">
             <button type="submit" className="diag-btn diag-btn--primary cfg-btn" disabled={!dirty || action.busy}>
-              {action.busy ? 'Speichert…' : 'Speichern'}
+              {action.busy ? 'Speichert…' : tr("m_f6b2ff39f540")}
             </button>
             <button type="button" className="diag-btn cfg-btn" disabled={!dirty || action.busy}
               onClick={() => { setDraft(draftFromSettings(view.settings)); setFormError(null); action.clear(); }}>
-              Zurücksetzen
-            </button>
+              {tr("m_1ba0463c46e6")}</button>
           </div>
         )}
       </form>

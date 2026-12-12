@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useLanguage } from "../i18n/react.ts";
 
 export interface ContextMenuItem {
   label: string;
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function ContextMenu({ x, y, items, onClose }: Props) {
+  useLanguage();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close on click-away or Escape

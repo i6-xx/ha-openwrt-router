@@ -27,6 +27,7 @@ _LOGIC = (
 
 def _reason_text_keys() -> set[str]:
     source = _LOGIC.read_text(encoding="utf-8")
+    source = source.replace("localized({", "{").replace("\n});", "\n};")
     start = source.index("export const REASON_TEXT: Record<string, string> = {")
     body = source[start : source.index("\n};", start)]
     return set(re.findall(r"^\s+([A-Za-z0-9_]+):", body, flags=re.MULTILINE))

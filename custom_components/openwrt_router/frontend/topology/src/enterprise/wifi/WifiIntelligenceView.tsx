@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * WifiIntelligenceView — Enterprise sub-tab "WiFi Intelligence".
  *
@@ -9,36 +11,40 @@
  * observes and recommends and has no switch or apply button.
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import configCSS from '../config/config.css?inline';
 import wifiCSS from './wifi.css?inline';
-import type { WifiApi } from './wifiTypes';
+import { WifiChannelMap } from './WifiChannelMap';
 import { NOT_A_SPECTRUM_ANALYZER, SECTIONS, TAB_TITLE, errorInfo, statusView, type SectionId } from './wifiLogic.ts';
-import { Loaded, Notice, SectionBoundary, ToneBadge, usePolled } from './wifiUi';
 import { OffNotice, WifiOverview } from './WifiOverview';
 import { WifiRadios } from './WifiRadios';
-import { WifiChannelMap } from './WifiChannelMap';
-import { WifiTimeline } from './WifiTimeline';
-import { WifiRoaming } from './WifiRoaming';
 import { WifiRecommendations } from './WifiRecommendations';
+import { WifiRoaming } from './WifiRoaming';
+import { WifiTimeline } from './WifiTimeline';
+import type { WifiApi } from './wifiTypes';
+import { Loaded, Notice, SectionBoundary, ToneBadge, usePolled } from './wifiUi';
 
 function RadiosSection({ api, rev }: { api: WifiApi; rev: number }) {
+  useLanguage();
   const res = usePolled(() => api.radios(), rev);
   return <Loaded res={res}>{v => <WifiRadios view={v} />}</Loaded>;
 }
 
 function ChannelsSection({ api, rev }: { api: WifiApi; rev: number }) {
+  useLanguage();
   const map = usePolled(() => api.channelMap(), rev);
   const radios = usePolled(() => api.radios(), rev);
   return <Loaded res={map}>{m => <WifiChannelMap map={m} radios={radios.data} />}</Loaded>;
 }
 
 function RecommendationsSection({ api, rev }: { api: WifiApi; rev: number }) {
+  useLanguage();
   const res = usePolled(() => api.recommendations(), rev);
   return <Loaded res={res}>{d => <WifiRecommendations data={d} />}</Loaded>;
 }
 
 export function WifiIntelligenceView({ api, isAdmin }: { api: WifiApi; isAdmin: () => boolean }) {
+  useLanguage();
   const admin = isAdmin();
   const [rev, setRev] = useState(0);
   const [section, setSection] = useState<SectionId>('overview');
@@ -72,24 +78,22 @@ export function WifiIntelligenceView({ api, isAdmin }: { api: WifiApi; isAdmin: 
         {st && <ToneBadge tone={st.tone}>{st.label}</ToneBadge>}
         <button type="button" className="diag-btn cfg-btn cfg-header__refresh" disabled={overview.loading}
           onClick={() => setRev(r => r + 1)}>
-          Aktualisieren
-        </button>
+          {tr("m_96bf0098166f")}</button>
       </div>
       <div className="cfg-hint">
-        WLAN-Funkanalyse der Router: Auslastung, Rauschen, Wiederholungen, Kanäle, Roaming und Empfehlungen. Hinweis:{' '}
-        {NOT_A_SPECTRUM_ANALYZER}. Was nicht gemessen wurde, steht als „—“ mit Grund da, nie als 0 und nie grün.
-      </div>
-      {forbidden && <Notice tone="warn"><strong>Admin nötig.</strong> WiFi Intelligence ist Administratoren vorbehalten, solange die Topologie nicht in den Integrationsoptionen für alle Benutzer freigegeben ist.</Notice>}
-      {o !== null && !off && (
-        <nav className="wifi-nav" aria-label="Bereiche von WiFi Intelligence">
-          {SECTIONS.map(s => (
+        {tr("m_70e9b40960da")}{' '}
+        {NOT_A_SPECTRUM_ANALYZER}{tr("m_fefa5a7bed41")}</div>
+      {forbidden && <Notice tone="warn"><strong>{tr("m_eba79c307a8b")}</strong>{tr("m_5535d5603ca1")}</Notice>}
+      {translateMessage(o !== null && !off && (
+        <nav className="wifi-nav" aria-label={tr("m_3f8bf157f458")}>
+          {translateMessage(SECTIONS.map(s => (
             <button key={s.id} type="button" className={`wifi-nav__btn${section === s.id ? ' active' : ''}`}
               aria-current={section === s.id ? 'page' : undefined} onClick={() => setSection(s.id)}>
-              {s.title}
+              {translateMessage(s.title)}
             </button>
-          ))}
+          )))}
         </nav>
-      )}
+      ))}
       {!forbidden && <SectionBoundary key={section} title={title}>{body}</SectionBoundary>}
     </div>
   );

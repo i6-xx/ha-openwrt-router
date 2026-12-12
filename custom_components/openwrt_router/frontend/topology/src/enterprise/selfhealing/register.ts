@@ -21,13 +21,14 @@
  */
 
 import React from 'react';
+import { getLanguage } from '../../i18n/index.ts';
+import { useLanguage } from '../../i18n/react.ts';
 import { registerEnterpriseTab } from '../registry';
-import { createShApi } from './shApi.ts';
-import { createShWriteApi } from './shWriteApi.ts';
-import { TAB_ID, TAB_ORDER, TAB_TITLE } from './shLogic.ts';
-import { langOf } from './shFlow.ts';
-import type { ShApi, ShHass, ShWriteApi } from './shTypes';
 import { SelfHealingView } from './SelfHealingView';
+import { createShApi } from './shApi.ts';
+import { TAB_ID, TAB_ORDER, TAB_TITLE } from './shLogic.ts';
+import type { ShApi, ShHass, ShWriteApi } from './shTypes';
+import { createShWriteApi } from './shWriteApi.ts';
 
 let getHass: () => ShHass | null = () => null;
 let client: ShApi | null = null;
@@ -48,13 +49,14 @@ export function installSelfHealingMock(getter: () => ShHass | null, api: ShApi, 
 }
 
 function SelfHealingTab() {
+  useLanguage();
   if (!client) client = createShApi(getHass);
   if (!writer) writer = createShWriteApi(getHass);
   const hass = getHass();
   return React.createElement(SelfHealingView, {
     api: client, writeApi: writer, isAdmin: hass?.user?.is_admin === true,
     // the notice of a refused step follows Home Assistant's language (German or English)
-    lang: langOf(hass?.locale?.language ?? hass?.language),
+    lang: getLanguage(),
   });
 }
 

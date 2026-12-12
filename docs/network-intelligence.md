@@ -1,3 +1,5 @@
+[Deutsch](network-intelligence.md) · [English](network-intelligence.en.md)
+
 # Network Intelligence
 
 Network Intelligence turns the data the integration already polls from your OpenWrt routers

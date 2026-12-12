@@ -72,7 +72,7 @@ class ConflictThresholds:
     # Same raise level as the NI rule wifi_channel_busy (net_rules.py, 70 %).
     high_utilization_pct: float = 70.0
     # Below this on every involved radio the overlap is harmless.
-    # Startwert, nicht kalibriert.
+    # Starting value, not calibrated.
     low_utilization_pct: float = 40.0
     # 802.11 OFDM preamble-detect CCA level for 20 MHz (-82 dBm): a radio
     # heard at or above this makes the other one defer.
@@ -80,7 +80,7 @@ class ConflictThresholds:
     # Uneven: at least this many radios on one primary channel ...
     uneven_min_radios: int = 3
     # ... and more than this share of the band's radios. Startwert,
-    # nicht kalibriert.
+    # not calibrated.
     uneven_min_share: float = 0.5
 
 

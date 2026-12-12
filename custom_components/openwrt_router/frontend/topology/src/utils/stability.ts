@@ -1,3 +1,4 @@
+import { localized, t as tr } from "../i18n/index.ts";
 /**
  * stability.ts — German wording for the client stability tab (B6).
  *
@@ -11,23 +12,23 @@ import { num } from './format';
 
 export { num };
 
-export const CLASS_LABEL: Record<StabilityClass, string> = {
+export const CLASS_LABEL: Record<StabilityClass, string> = localized({
   very_stable: 'sehr stabil',
   stable: 'stabil',
   noticeable: 'auffällig',
   unstable: 'instabil',
   critical: 'kritisch',
   unknown: 'zu wenig Daten',
-};
+});
 
-export const STATE_LABEL: Record<string, string> = {
+export const STATE_LABEL: Record<string, string> = localized({
   online: 'online',
   grace: 'kurz weg',
   offline: 'offline',
   unknown: 'unbekannt',
-};
+});
 
-export const PART_LABEL: Record<string, string> = {
+export const PART_LABEL: Record<string, string> = localized({
   disconnects: 'Abbrüche',
   reconnects: 'Reconnects',
   uptime: 'Sitzungsdauer',
@@ -35,15 +36,15 @@ export const PART_LABEL: Record<string, string> = {
   auth: 'Anmeldung',
   roaming: 'Roaming',
   recurring: 'Wiederkehrende Muster',
-};
+});
 
-export const DISCONNECT_LABEL: Record<string, string> = {
+export const DISCONNECT_LABEL: Record<string, string> = localized({
   error: 'Fehler',
   unknown: 'ohne Grund',
   inactivity: 'Inaktivität',
   leave: 'abgemeldet',
   infra: 'Infrastruktur',
-};
+});
 
 const BAND_LABEL: Record<string, string> = { '2.4g': '2,4 GHz', '5g': '5 GHz', '6g': '6 GHz' };
 
@@ -67,11 +68,11 @@ export function scoreLevel(score: number | null | undefined): 'good' | 'fair' | 
 }
 
 export function kindText(rec: StabilityRecommendation): string {
-  if (rec.kind === 'confirmed') return 'bestätigt';
+  if (rec.kind === 'confirmed') return tr("m_26bfc33c9084");
   if (rec.kind === 'hypothesis') {
     return `Hypothese${rec.confidence != null ? ` · ${pct(rec.confidence)}` : ''}`;
   }
-  return 'Beobachtung';
+  return tr("m_b6cba7caed05");
 }
 
 /** Recommendation text with its measured numbers. */
@@ -83,25 +84,25 @@ export function recommendationText(
   const ap = (key: string) => (p[key] != null ? nameOf(String(p[key])) : '?');
   switch (rec.key) {
     case 'check_coverage':
-      return `WLAN-Abdeckung prüfen: ${num(Number(p.disconnects_24h), 1)} Abbrüche je 24 h, `
-        + `${pct(Number(p.weak_share))} der Zeit schwaches Signal (Ø ${num(Number(p.rssi_mean))} dBm).`;
+      return tr("m_2095e93e586b", { p0: num(Number(p.disconnects_24h), 1) })
+        + tr("m_c0ba6b594d47", { p0: pct(Number(p.weak_share)), p1: num(Number(p.rssi_mean)) });
     case 'check_roaming':
-      return `Roaming prüfen: ${num(Number(p.roams))} Wechsel zwischen ${ap('ap_a')} und ${ap('ap_b')} `
+      return tr("m_c499d8325462", { p0: num(Number(p.roams)), p1: ap('ap_a'), p2: ap('ap_b') })
         + `in ${p.minutes} min.`;
     case 'check_device_schedule':
-      return `Zeitplan des Geräts prüfen: Abbrüche gehäuft gegen ${p.hour} Uhr `
+      return tr("m_dde974813e60", { p0: p.hour })
         + `(${p.hit_days} von ${p.covered_days} Tagen).`;
     case 'check_ap':
-      return `${ap('worst_ap')} prüfen (Kanal, Sendeleistung): ${num(Number(p.worst_rate), 2)} Abbrüche je `
+      return tr("m_73d090b0212f", { p0: ap('worst_ap'), p1: num(Number(p.worst_rate), 2) })
         + `24 h dort, ${num(Number(p.best_rate), 2)} an ${ap('best_ap')}.`;
     case 'infrastructure_cause':
-      return `Ursache in der Infrastruktur: ${num(Number(p.infra))} Abbrüche fallen in `
-        + `${num(Number(p.incidents))} Netzwerk-Vorfall/-Vorfälle.`;
+      return tr("m_950b2592a95e", { p0: num(Number(p.infra)) })
+        + tr("m_b347d1c01be5", { p0: num(Number(p.incidents)) });
     case 'infrastructure_disconnects':
-      return `${num(Number(p.infra))} Abbrüche während Infrastruktur-Problemen beobachtet.`;
+      return tr("m_73ffcec9e0c8", { p0: num(Number(p.infra)) });
     case 'infrastructure_likely':
-      return `Infrastruktur wahrscheinlich: ${num(Number(p.clients))} Clients mit zusammen `
-        + `${num(Number(p.reconnects))} Reconnects, ohne erkannten Vorfall.`;
+      return tr("m_3c011651b284", { p0: num(Number(p.clients)) })
+        + tr("m_404ae0e2e327", { p0: num(Number(p.reconnects)) });
     default:
       return rec.key;
   }
@@ -109,16 +110,16 @@ export function recommendationText(
 
 // ── 1.43 ─────────────────────────────────────────────────────────────────
 
-export const FAIL_LABEL: Record<string, string> = {
+export const FAIL_LABEL: Record<string, string> = localized({
   auth_fail: 'Anmeldung fehlgeschlagen',
   assoc_fail: 'Assoziierung fehlgeschlagen',
   dhcp_fail: 'keine IP (DHCP)',
-};
+});
 
 /** Short text of the last problem of a table row (disconnect or failure). */
 export function problemText(problem: StabilityProblem): string {
   if (problem.kind === 'disconnect') {
-    return `Abbruch (${DISCONNECT_LABEL[problem.class ?? ''] ?? 'unbekannt'})`;
+    return `Abbruch (${DISCONNECT_LABEL[problem.class ?? ''] ?? tr("m_a418e69e9fbe")})`;
   }
   return FAIL_LABEL[problem.kind] ?? problem.kind;
 }
@@ -131,13 +132,13 @@ export function trendCell(
   trend: 'up' | 'down' | 'flat' | null | undefined,
   delta: number | null | undefined,
 ): { arrow: string; text: string; known: boolean } {
-  if (trend == null) return { arrow: '–', text: 'zu wenig Daten', known: false };
+  if (trend == null) return { arrow: '–', text: tr("m_edff4f5cbed1"), known: false };
   const points = Math.abs(delta ?? 0);
-  if (trend === 'up') return { arrow: '↑', text: `Score ${num(points)} Punkte besser als die 24 h davor`, known: true };
-  if (trend === 'down') return { arrow: '↓', text: `Score ${num(points)} Punkte schlechter als die 24 h davor`, known: true };
+  if (trend === 'up') return { arrow: '↑', text: tr("m_042f5f019f97", { p0: num(points) }), known: true };
+  if (trend === 'down') return { arrow: '↓', text: tr("m_7310b0f7cc07", { p0: num(points) }), known: true };
   const shown = Math.round((delta ?? 0) * 10) / 10; // sign of the shown value
   const signed = `${shown > 0 ? '+' : ''}${num(shown, 1)}`;
-  return { arrow: '→', text: `Score etwa gleich wie die 24 h davor (${signed} Punkte)`, known: true };
+  return { arrow: '→', text: tr("m_b1062dabbf72", { p0: signed }), known: true };
 }
 
 /** Filter selects of the client table that differ from their default. */

@@ -1,3 +1,4 @@
+import { setHostLanguage, subscribeLanguage, t as tr } from "./i18n/index.ts";
 /**
  * main.tsx — Entry point for both dev mode and HA panel (webcomponent).
  *
@@ -7,22 +8,22 @@
  */
 
 import React from 'react';
-import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
-import topologyCSS from './topology.css?inline';
-import { brandCss, installBrandFonts, OWL_SCOPE_CLASS } from './brand/owlBrand';
-import { TopologyView } from './TopologyView';
+import { createRoot } from 'react-dom/client';
 import { adaptSnapshot, createIntelApi, fetchTopologyData, hassAccessToken, TopologyFetchError, type HassLike } from './api';
-import type { TopologyData } from './types';
-import { MOCK_DATA, mockPoll } from './mockData';
-import { registerEnterpriseTab } from './enterprise/registry';
+import { brandCss, installBrandFonts, OWL_SCOPE_CLASS } from './brand/owlBrand';
 import { bindConfigHass, installConfigMock } from './enterprise/config/register';
-import { bindSecurityHass, installSecurityMock } from './enterprise/security/register';
 import { bindDiagnosticsHass } from './enterprise/diagnostics/register';
-import { bindWifiHass } from './enterprise/wifi/register';
-import { bindTrafficHass } from './enterprise/traffic/register';
-import { bindTimeMachineHass } from './enterprise/timemachine/register';
+import { registerEnterpriseTab } from './enterprise/registry';
+import { bindSecurityHass, installSecurityMock } from './enterprise/security/register';
 import { bindSelfHealingHass, installSelfHealingMock } from './enterprise/selfhealing/register';
+import { bindTimeMachineHass } from './enterprise/timemachine/register';
+import { bindTrafficHass } from './enterprise/traffic/register';
+import { bindWifiHass } from './enterprise/wifi/register';
+import { MOCK_DATA, mockPoll } from './mockData';
+import topologyCSS from './topology.css?inline';
+import { TopologyView } from './TopologyView';
+import type { TopologyData } from './types';
 
 // ── HA Webcomponent ──────────────────────────────────────────────────────
 
@@ -47,6 +48,8 @@ function errorText(err: unknown): string {
 
 class OpenWrtTopologyPanel extends HTMLElement {
   private _root: Root | null = null;
+  private _unsubscribeLanguage: (() => void) | null = null;
+  private _renderLast: (() => void) | null = null;
   private _hass: HassLike | null = null;
   // Network intelligence client (P7); reads the current hass on every call.
   private readonly _intel = createIntelApi(() => this._hass);
@@ -108,6 +111,7 @@ class OpenWrtTopologyPanel extends HTMLElement {
     this.appendChild(reactContainer);
 
     this._root = createRoot(reactContainer);
+    this._unsubscribeLanguage = subscribeLanguage(() => this._renderLast?.());
     document.addEventListener('visibilitychange', this._onVisibility);
 
     // Re-attached while the session is expired: show that, request nothing
@@ -116,7 +120,7 @@ class OpenWrtTopologyPanel extends HTMLElement {
       this._renderExpired();
       return;
     }
-    this._renderMessage('Loading topology…', null);
+    this._renderMessage('panel.loading', null);
 
     // Wait 500 ms for HA navigation transition to complete before first fetch.
     // HA's callApi uses the navigation AbortSignal — fetching immediately
@@ -126,6 +130,9 @@ class OpenWrtTopologyPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._unsubscribeLanguage?.();
+    this._unsubscribeLanguage = null;
+    this._renderLast = null;
     document.removeEventListener('visibilitychange', this._onVisibility);
     this._stopPolling();
     if (this._retryTimer) clearTimeout(this._retryTimer);
@@ -139,6 +146,7 @@ class OpenWrtTopologyPanel extends HTMLElement {
   // (HA refreshed it); retrying with the same token would loop on 401.
   set hass(hass: HassLike) {
     this._hass = hass;
+    setHostLanguage(hass?.language ?? hass?.locale?.language);
     if (this._authBlock !== 'expired' || !hass) return;
     const token = hassAccessToken(hass);
     if (token === undefined || token === this._blockedToken) return;
@@ -202,14 +210,7 @@ class OpenWrtTopologyPanel extends HTMLElement {
         this._authBlock = 'forbidden';
         this._lastData = null;
         this._startPolling();
-        this._root.render(
-          <div className="owl-msg owl-msg--warn">
-            <strong>Nur für Administratoren.</strong>{' '}
-            Die Netzwerk-Topologie ist auf Administratoren beschränkt. Ein Administrator
-            kann sie in den Optionen der OpenWrt-Router-Integration
-            („Topologie-Panel allen Benutzern anzeigen“) für alle Benutzer freigeben.
-          </div>,
-        );
+        this._renderForbidden();
         return;
       }
 
@@ -224,19 +225,29 @@ class OpenWrtTopologyPanel extends HTMLElement {
         return;
       }
 
-      this._renderMessage(`Topology load failed: ${errorText(err)}`, 'err');
+      this._renderMessage('panel.load_failed', 'err', { error: errorText(err) });
     } finally {
       this._fetching = false;
     }
   }
 
+  private _renderForbidden() {
+    this._renderLast = () => this._renderForbidden();
+        this._root?.render(
+          <div className="owl-msg owl-msg--warn">
+            <strong>{tr("m_16d5bc54137c")}</strong>{' '}
+            {tr("m_cfc64960b2e3")}</div>,
+        );
+  }
+
   private _renderTopology(data: TopologyData, staleError: string | null) {
+    this._renderLast = () => this._renderTopology(data, staleError);
     this._root?.render(
       <React.StrictMode>
         <TopologyView data={data} intel={this._intel} />
         {staleError && (
           <div role="status" title={staleError} className="owl-stale">
-            Aktualisierung fehlgeschlagen — letzter Stand wird angezeigt ({staleError})
+            {tr("m_582e3669a1d5")}{staleError})
           </div>
         )}
       </React.StrictMode>,
@@ -244,20 +255,21 @@ class OpenWrtTopologyPanel extends HTMLElement {
   }
 
   private _renderExpired() {
+    this._renderLast = () => this._renderExpired();
     this._root?.render(
       <div className="owl-msg owl-msg--warn">
-        <strong>Sitzung abgelaufen.</strong>{' '}
+        <strong>{tr("m_c70f04356739")}</strong>{' '}
         <a href="#" onClick={e => { e.preventDefault(); window.location.reload(); }}>
-          Seite neu laden
-        </a>
+          {tr("m_61e2c2a0b535")}</a>
       </div>,
     );
   }
 
-  private _renderMessage(message: string, tone: 'err' | null) {
+  private _renderMessage(message: 'panel.loading' | 'panel.load_failed', tone: 'err' | null, params: Record<string, unknown> = {}) {
+    this._renderLast = () => this._renderMessage(message, tone, params);
     this._root?.render(
       <div className={tone ? `owl-msg owl-msg--${tone}` : 'owl-msg'}>
-        {message}
+        {tr(message, params)}
       </div>,
     );
   }
@@ -287,8 +299,8 @@ if (rootEl) {
   // seen; never registered in the HA panel build path.
   // ?nomock starts the page without it (production-like: no Enterprise entry).
   if (!new URLSearchParams(location.search).has('nomock')) registerEnterpriseTab({
-    id: 'dev-mock', title: 'Mock-Modul (nur Dev)', order: 999,
-    component: () => <div className="view-empty">Mock-Inhalt — nur im Dev-Modus.</div>,
+    id: 'dev-mock', title: tr("m_2dbf48cbc4ea"), order: 999,
+    component: () => <div className="view-empty">{tr("m_2d00f7609903")}</div>,
   });
   // DEV ONLY — ?configmock[=scenario] runs the Configuration Manager tab on
   // the in-memory mock backend. The import sits behind import.meta.env.DEV,

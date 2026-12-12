@@ -1,3 +1,5 @@
+import { t as tr } from "./i18n/index.ts";
+import { useLanguage } from "./i18n/react.ts";
 /**
  * TopologyView — main composition root.
  *
@@ -10,41 +12,43 @@
  */
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { TopologyData, FilterType, AccessPoint, Client, Gateway, EdgeLayout, PortStat } from './types';
-import { useAlerts } from './useAlerts';
-import { useGhostDevices, formatLastSeen } from './useGhostDevices';
-import { computeEdgesFromBounds, computeHoverContext, NodeBounds, nodeZoomTarget, portAnchorKey } from './layout';
-import { apHiddenByFilter } from './utils/topologyFilter';
-import {
-  Offsets, dragTo, hasOffsets, keyStep, loadMotionOff, loadOffsets, offsetsKey, passedThreshold,
-  saveMotionOff, saveOffsets, withOffset,
-} from './routercard/nodeOffsets';
-import { ConnectionLayer } from './components/ConnectionLayer';
-import { InternetNode, internetState } from './components/InternetNode';
-import { GatewayNode } from './components/GatewayNode';
+import type { IntelApi } from './api';
+import { AlertsView } from './components/AlertsView';
+import { APClientList } from './components/APClientList';
 import { APNode } from './components/APNode';
 import { ClientStrip } from './components/ClientStrip';
-import { DetailPanel, DetailPanelActions } from './components/DetailPanel';
-import { StatusBar } from './components/StatusBar';
-import { Sidebar, SidebarTab } from './components/Sidebar';
-import { EdgeTooltip } from './components/EdgeTooltip';
-import { NodeTooltip } from './components/NodeTooltip';
-import { DevicesView } from './components/DevicesView';
-import { WiringView } from './components/WiringView';
 import { ClientsView } from './components/ClientsView';
-import { AlertsView } from './components/AlertsView';
-import { TrafficView } from './components/TrafficView';
-import { SettingsView } from './components/SettingsView';
 import { CompareView } from './components/CompareView';
-import { Minimap, MinimapNode } from './components/Minimap';
+import { ConnectionLayer } from './components/ConnectionLayer';
 import { ContextMenu, ContextMenuEntry } from './components/ContextMenu';
-import { APClientList } from './components/APClientList';
-import { GlobalFooter } from './components/GlobalFooter';
+import { DetailPanel, DetailPanelActions } from './components/DetailPanel';
+import { DevicesView } from './components/DevicesView';
 import { DiagnoseView } from './components/DiagnoseView';
+import { EdgeTooltip } from './components/EdgeTooltip';
 import { EnterpriseView } from './components/EnterpriseView';
+import { GatewayNode } from './components/GatewayNode';
+import { GlobalFooter } from './components/GlobalFooter';
+import { InternetNode, internetState } from './components/InternetNode';
+import { Minimap, MinimapNode } from './components/Minimap';
+import { NodeTooltip } from './components/NodeTooltip';
+import { SettingsView } from './components/SettingsView';
+import { Sidebar, SidebarTab } from './components/Sidebar';
+import { StatusBar } from './components/StatusBar';
+import { TrafficView } from './components/TrafficView';
+import { WiringView } from './components/WiringView';
 import { hasEnterpriseTabs } from './enterprise/registry';
+import { computeEdgesFromBounds, computeHoverContext, NodeBounds, nodeZoomTarget, portAnchorKey } from './layout';
+import {
+	dragTo, hasOffsets, keyStep, loadMotionOff, loadOffsets,
+	Offsets,
+	offsetsKey, passedThreshold,
+	saveMotionOff, saveOffsets, withOffset,
+} from './routercard/nodeOffsets';
 import { SwitchNodeCard } from './switch/SwitchNodeCard';
-import type { IntelApi } from './api';
+import { AccessPoint, Client, EdgeLayout, FilterType, Gateway, PortStat, TopologyData } from './types';
+import { useAlerts } from './useAlerts';
+import { formatLastSeen, useGhostDevices } from './useGhostDevices';
+import { apHiddenByFilter } from './utils/topologyFilter';
 
 type SelectedEntity =
   | { type: 'gateway'; data: Gateway }
@@ -60,9 +64,9 @@ function groupAPs(aps: AccessPoint[], by: GroupBy): Array<{ label: string; items
   const map = new Map<string, AccessPoint[]>();
   for (const ap of aps) {
     const key =
-      by === 'type'   ? (ap.uplinkType === 'wired' ? 'Kabelgebunden' : 'Mesh')
-    : by === 'vlan'   ? (ap.primaryVlanId != null ? `VLAN ${ap.primaryVlanId}` : 'Kein VLAN')
-    :                   (ap.status === 'online' ? 'Online' : ap.status === 'warning' ? 'Warnung' : 'Offline');
+      by === 'type'   ? (ap.uplinkType === 'wired' ? tr("m_64d01d5b361c") : tr("m_f2b783e56128"))
+    : by === 'vlan'   ? (ap.primaryVlanId != null ? `VLAN ${ap.primaryVlanId}` : tr("m_13f8412e042d"))
+    :                   (ap.status === 'online' ? tr("m_0d21bd52022c") : ap.status === 'warning' ? tr("m_48078085b727") : tr("m_a1794783aab7"));
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(ap);
   }
@@ -80,6 +84,7 @@ const MAX_ZOOM  = 3.0;
 const ZOOM_STEP = 0.12;
 
 export function TopologyView({ data, intel }: Props) {
+  useLanguage();
   // ── Sidebar + active tab ─────────────────────────────────────────────────
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<SidebarTab>('topology');
@@ -240,7 +245,7 @@ export function TopologyView({ data, intel }: Props) {
     return o ? { transform: `translate(${o.x}px, ${o.y}px)` } : undefined;
   };
   const moveClass = (id: string): string =>
-    offsets[id] ? (movingId === id ? ' is-moved is-moving' : ' is-moved') : '';
+    offsets[id] ? (movingId === id ? tr("m_518f71c29532") : ' is-moved') : '';
 
   // ── Dynamic SVG state ────────────────────────────────────────────────────
   const [edges,   setEdges]   = useState<EdgeLayout[]>([]);
@@ -615,19 +620,19 @@ export function TopologyView({ data, intel }: Props) {
 
   // ── Context menu item builders ────────────────────────────────────────────
   const buildGatewayMenuItems = useCallback((): ContextMenuEntry[] => [
-    { icon: '🔍', label: 'Details', onClick: () => selectGateway() },
-    { icon: '◎', label: 'Fokus', onClick: () => { selectGateway(); panToNode(data.gateway.id); } },
+    { icon: '🔍', label: tr("m_45989de49fb7"), onClick: () => selectGateway() },
+    { icon: '◎', label: tr("m_8f737c05a153"), onClick: () => { selectGateway(); panToNode(data.gateway.id); } },
     { separator: true },
-    { icon: '⚠', label: 'Alarme', onClick: () => setActiveTab('alerts') },
-    { icon: '▦', label: 'VLANs ein/aus', onClick: () => setVlanMode(m => !m) },
+    { icon: '⚠', label: tr("m_0640f8d776dd"), onClick: () => setActiveTab('alerts') },
+    { icon: '▦', label: tr("m_883f5b29e2b2"), onClick: () => setVlanMode(m => !m) },
   ], [data.gateway.id, panToNode]);
 
   const buildAPMenuItems = useCallback((ap: AccessPoint): ContextMenuEntry[] => [
-    { icon: '🔍', label: 'Details', onClick: () => selectAP(ap) },
-    { icon: '◎', label: 'Fokus', onClick: () => { selectAP(ap); panToNode(ap.id); } },
+    { icon: '🔍', label: tr("m_45989de49fb7"), onClick: () => selectAP(ap) },
+    { icon: '◎', label: tr("m_8f737c05a153"), onClick: () => { selectAP(ap); panToNode(ap.id); } },
     { separator: true },
-    { icon: '👥', label: 'Clients', onClick: () => setActiveTab('clients') },
-    { icon: '⚠', label: 'Alarme', onClick: () => setActiveTab('alerts') },
+    { icon: '👥', label: tr("m_65a7256542c3"), onClick: () => setActiveTab('clients') },
+    { icon: '⚠', label: tr("m_0640f8d776dd"), onClick: () => setActiveTab('alerts') },
   ], [panToNode]);
 
   const contextMenuItems = useCallback((): ContextMenuEntry[] => {
@@ -703,30 +708,30 @@ export function TopologyView({ data, intel }: Props) {
         <div className="heatmap-legend-anchor">
           {heatmapMode && activeTab === 'topology' && (
             <div className="heatmap-legend">
-              <div className="heatmap-legend__title">WLAN Signal</div>
+              <div className="heatmap-legend__title">{tr("m_bbbf93b68748")}</div>
               <div className="heatmap-legend__rows">
                 <div className="heatmap-legend__row" data-heatmap="excellent">
                   <span className="heatmap-legend__swatch" />
-                  <span className="heatmap-legend__label">Ausgezeichnet</span>
-                  <span className="heatmap-legend__dbm">≥ −65 dBm</span>
+                  <span className="heatmap-legend__label">{tr("m_29fde84fd167")}</span>
+                  <span className="heatmap-legend__dbm">{tr("m_88ac5f463d7b")}</span>
                 </div>
                 <div className="heatmap-legend__row" data-heatmap="good">
                   <span className="heatmap-legend__swatch" />
-                  <span className="heatmap-legend__label">Gut</span>
-                  <span className="heatmap-legend__dbm">≥ −75 dBm</span>
+                  <span className="heatmap-legend__label">{tr("m_7a26d266bf0c")}</span>
+                  <span className="heatmap-legend__dbm">{tr("m_70a7cf5a5d58")}</span>
                 </div>
                 <div className="heatmap-legend__row" data-heatmap="fair">
                   <span className="heatmap-legend__swatch" />
-                  <span className="heatmap-legend__label">Schwach</span>
-                  <span className="heatmap-legend__dbm">≥ −80 dBm</span>
+                  <span className="heatmap-legend__label">{tr("m_e5ded9770387")}</span>
+                  <span className="heatmap-legend__dbm">{tr("m_d14a9c826a36")}</span>
                 </div>
                 <div className="heatmap-legend__row" data-heatmap="poor">
                   <span className="heatmap-legend__swatch" />
-                  <span className="heatmap-legend__label">Kritisch</span>
-                  <span className="heatmap-legend__dbm">&lt; −80 dBm</span>
+                  <span className="heatmap-legend__label">{tr("m_dd0c699e4d40")}</span>
+                  <span className="heatmap-legend__dbm">{tr("m_01b3af4a3098")}</span>
                 </div>
               </div>
-              <div className="heatmap-legend__hint">Ø-Signal der verbundenen Clients</div>
+              <div className="heatmap-legend__hint">{tr("m_12f7d7ac2ce7")}</div>
             </div>
           )}
         </div>
@@ -931,7 +936,7 @@ export function TopologyView({ data, intel }: Props) {
                         </div>
                       </div>
                       <div className="ghost-ap__lastseen">
-                        Zuletzt gesehen: {formatLastSeen(gAP.lastSeenMs)}
+                        {tr("m_30df6806d681")}{formatLastSeen(gAP.lastSeenMs)}
                       </div>
                     </div>
                   </div>
@@ -955,7 +960,7 @@ export function TopologyView({ data, intel }: Props) {
                     ))}
                     {ghostCols.length > 0 && (
                       <div className="ap-group">
-                        <div className="ap-group__label">Verschwunden</div>
+                        <div className="ap-group__label">{tr("m_e9c6f61ef467")}</div>
                         <div className="ap-group__row">{ghostCols}</div>
                       </div>
                     )}
@@ -1015,15 +1020,15 @@ export function TopologyView({ data, intel }: Props) {
         const vlans = data.gateway.vlans ?? [];
         return (
           <div className="vlan-overlay">
-            <div className="vlan-overlay__title">VLANs ({vlans.length})</div>
+            <div className="vlan-overlay__title">{tr("m_86e40823115a")}{vlans.length})</div>
             {vlans.length === 0 ? (
-              <div className="vlan-overlay__empty">Keine VLANs erkannt</div>
+              <div className="vlan-overlay__empty">{tr("m_5f852471d072")}</div>
             ) : (
               <div className="vlan-overlay__list">
                 {vlans.map(v => (
                   <div key={v.id} className="vlan-overlay__row" data-vlan={v.id}>
                     <span className={`vlan-overlay__dot${v.status === 'up' ? ' up' : v.status === 'down' ? ' down' : ''}`} />
-                    <span className="vlan-overlay__id">VLAN {v.id}</span>
+                    <span className="vlan-overlay__id">{tr("m_f40ac0ddb41e")}{v.id}</span>
                     <span className="vlan-overlay__iface">{v.interface}</span>
                     <span className={`vlan-overlay__status${v.status === 'up' ? ' up' : v.status === 'down' ? ' down' : ''}`}>{v.status}</span>
                   </div>

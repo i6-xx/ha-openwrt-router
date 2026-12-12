@@ -1,3 +1,5 @@
+[Deutsch](2026-11-20-traffic-analytics-bauplan.md) · [English](2026-11-20-traffic-analytics-bauplan.en.md)
+
 # Bauplan Traffic Analytics (Phase 5, Phasen B–L) und Umsetzung (1.49.0)
 
 <!-- Stand Phase A, 2026-11-20, Basis main v1.46.0. Nur Plan, kein Code.

@@ -1,3 +1,5 @@
+import { localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * ConfigApprovalDialog — export of a stored version in explicit steps
  * (plan 7.6): request (R13) → tick "contains all secrets in plain text" →
@@ -7,32 +9,37 @@
  */
 
 import React, { useEffect, useReducer, useRef } from 'react';
-import type { Approval, ConfigApi, ExportArtifact, Version } from './configTypes';
 import {
-  APPROVAL_STATUS_LABEL,
-  REASON_LABEL,
-  canApprove,
-  canDownload,
-  exportApproveOptions,
-  exportInit,
-  exportReduce,
-  formatRelative,
-  formatTime,
-  isExpired,
-  label,
-  shortHash,
+	APPROVAL_STATUS_LABEL,
+	REASON_LABEL,
+	canApprove,
+	canDownload,
+	exportApproveOptions,
+	exportInit,
+	exportReduce,
+	formatRelative,
+	formatTime,
+	isExpired,
+	label,
+	shortHash,
 } from './configLogic.ts';
+import type { Approval, ConfigApi, ExportArtifact, Version } from './configTypes';
 import { ErrorBox, Notice, Spinner, useClock } from './configUi';
 
-const ARTIFACT_LABEL: Record<ExportArtifact, string> = {
+const ARTIFACT_LABEL: Record<ExportArtifact, string> = localized({
   archive: 'Vollarchiv (sysupgrade-Format, .tar.gz)',
   uci: 'UCI-Snapshot (JSON)',
   inventory: 'Bestandsaufnahme (JSON, Pakete und Hardware)',
-};
+});
 
-export const PLAINTEXT_WARNING =
-  'Das Archiv enthält alle Passwörter und Schlüssel des Routers im Klartext – unter anderem /etc/shadow '
-  + '(Passwort-Hashes), SSH-Host-Keys, WLAN-, VPN- und TLS-Schlüssel. Die Datei sicher aufbewahren und nicht weitergeben.';
+export let PLAINTEXT_WARNING =
+  tr("m_11ffb2bf1171")
+  + tr("m_f3240d2a5722");
+onPanelLanguage(() => {
+  PLAINTEXT_WARNING =
+    tr("m_11ffb2bf1171")
+    + tr("m_f3240d2a5722");
+});
 
 export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }: {
   api: ConfigApi;
@@ -41,6 +48,7 @@ export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }:
   readOnly?: boolean;
   onFinished?: () => void;
 }) {
+  useLanguage();
   const [state, dispatch] = useReducer(exportReduce, undefined, () =>
     resume ? exportReduce(exportInit(), { type: 'resume', approval: resume }) : exportInit());
   const kinds = version.artifacts.map(a => a.kind).filter((k): k is ExportArtifact => k in ARTIFACT_LABEL);
@@ -87,17 +95,17 @@ export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }:
   return (
     <div className="cfg-stack">
       <div className="diag-kv">
-        <span>Version <b>{formatTime(version.createdAt)}</b></span>
+        <span>{tr("m_92b2c95e99f0")}<b>{formatTime(version.createdAt)}</b></span>
         <span>{label(REASON_LABEL, version.reason)}</span>
         <span className="diag-mono">{shortHash(version.sha256)}</span>
       </div>
-      <Notice tone="error"><strong>Achtung: Klartext.</strong> {PLAINTEXT_WARNING}</Notice>
+      <Notice tone="error"><strong>{tr("m_eec4abb62320")}</strong> {PLAINTEXT_WARNING}</Notice>
 
       {(state.step === 'idle' || (state.step === 'failed' && state.renew)) && (
         <>
           {kinds.length > 1 && (
             <fieldset className="diag-fieldset">
-              <legend>Inhalt</legend>
+              <legend>{tr("m_3cc46559245d")}</legend>
               {kinds.map(k => (
                 <label key={k} className="diag-check cfg-radio">
                   <input type="radio" name="cfg-artifact" checked={artifact === k} onChange={() => setArtifact(k)} />
@@ -106,10 +114,10 @@ export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }:
               ))}
             </fieldset>
           )}
-          <div className="cfg-steps-note">Schritt 1 von 3: Export beantragen. Danach folgen Bestätigung und Download.</div>
+          <div className="cfg-steps-note">{tr("m_7853745b257a")}</div>
           <div className="diag-actions">
             <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={readOnly} onClick={request}>
-              {state.renew ? 'Neu beantragen' : 'Export beantragen'}
+              {state.renew ? tr("m_36f8346a33eb") : tr("m_6b7ecbd986f9")}
             </button>
           </div>
         </>
@@ -122,38 +130,34 @@ export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }:
       {a && (state.step === 'requested' || state.step === 'approved') && (
         <>
           <div className="diag-kv">
-            <span>Antrag <span className="diag-mono">{shortHash(a.approvalId)}</span></span>
+            <span>{tr("m_d6f83411f84b")}<span className="diag-mono">{shortHash(a.approvalId)}</span></span>
             <span>{label(APPROVAL_STATUS_LABEL, a.status)}</span>
             <span className={expired ? 'cfg-text-critical' : ''}>
-              {expired ? 'abgelaufen' : `gültig bis ${formatTime(a.expiresAt)} (${formatRelative(a.expiresAt, now)})`}
+              {expired ? tr("m_842f207c8543") : tr("m_f969422599bb", { p0: formatTime(a.expiresAt), p1: formatRelative(a.expiresAt, now) })}
             </span>
           </div>
           <div className="cfg-steps-note">
-            {state.step === 'requested' ? 'Schritt 2 von 3: bestätigen und freigeben.' : 'Schritt 3 von 3: herunterladen.'}
+            {state.step === 'requested' ? tr("m_752b185ab1ab") : 'Schritt 3 von 3: herunterladen.'}
           </div>
           <label className="diag-check cfg-confirm">
             <input type="checkbox" checked={state.acknowledged}
               onChange={e => dispatch({ type: 'acknowledge', value: e.target.checked })} />
-            Ich habe verstanden, dass das Archiv Passwörter, Passwort-Hashes und private Schlüssel im Klartext enthält.
-          </label>
+            {tr("m_cd81b6f999ef")}</label>
           <div className="diag-actions">
             {state.step === 'requested' && (
               <button type="button" className="diag-btn diag-btn--primary cfg-btn"
                 disabled={readOnly || !canApprove(state, now)} onClick={approve}>
-                Freigeben
-              </button>
+                {tr("m_4bdc1659681c")}</button>
             )}
             {state.step === 'approved' && (
               <button type="button" className="diag-btn diag-btn--primary cfg-btn"
                 disabled={!canDownload(state, now)} onClick={download}>
-                Herunterladen
-              </button>
+                {tr("m_b3025b16bfa6")}</button>
             )}
-            <button type="button" className="diag-btn cfg-btn" onClick={reject}>Antrag verwerfen</button>
+            <button type="button" className="diag-btn cfg-btn" onClick={reject}>{tr("m_394852835fc5")}</button>
             {expired && (
               <button type="button" className="diag-btn cfg-btn" onClick={() => { dispatch({ type: 'reset' }); }}>
-                Neu beantragen
-              </button>
+                {tr("m_36f8346a33eb")}</button>
             )}
           </div>
         </>
@@ -161,8 +165,7 @@ export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }:
 
       {state.step === 'done' && (
         <Notice tone="ok">
-          Download gestartet: <span className="diag-mono">{state.filename}</span>. Die Freigabe ist damit eingelöst.
-        </Notice>
+          {tr("m_6c74b24b95d8")}<span className="diag-mono">{state.filename}</span>{tr("m_b76fb53cb181")}</Notice>
       )}
 
       {state.step === 'failed' && (
@@ -170,7 +173,7 @@ export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }:
           <ErrorBox error={state.error} />
           {!state.renew && (
             <div className="diag-actions">
-              <button type="button" className="diag-btn cfg-btn" onClick={() => dispatch({ type: 'reset' })}>Von vorn</button>
+              <button type="button" className="diag-btn cfg-btn" onClick={() => dispatch({ type: 'reset' })}>{tr("m_fd38cdf3796a")}</button>
             </div>
           )}
         </>
@@ -188,8 +191,9 @@ export function ConfigApprovalDialog(props: {
   readOnly?: boolean;
   onClose: () => void;
 }) {
+  useLanguage();
   return (
-    <ConfigModal title="Version exportieren" onClose={props.onClose}>
+    <ConfigModal title={tr("m_b32fe3c2f6c7")} onClose={props.onClose}>
       <ConfigExportFlow api={props.api} version={props.version} resume={props.resume} readOnly={props.readOnly} />
     </ConfigModal>
   );
@@ -200,6 +204,7 @@ export function ConfigModal({ title, onClose, children }: {
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -210,7 +215,7 @@ export function ConfigModal({ title, onClose, children }: {
         onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
         <div className="cfg-modal__head">
           <span className="view-title">{title}</span>
-          <button type="button" className="diag-btn cfg-btn" onClick={onClose} aria-label="Schließen">Schließen</button>
+          <button type="button" className="diag-btn cfg-btn" onClick={onClose} aria-label={tr("m_b808f6e97075")}>{tr("m_b808f6e97075")}</button>
         </div>
         <div className="cfg-modal__body">{children}</div>
       </div>

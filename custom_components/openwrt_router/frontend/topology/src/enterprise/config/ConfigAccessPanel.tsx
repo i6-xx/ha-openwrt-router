@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * ConfigAccessPanel — what the router lets the backup module do:
  * capabilities (config.*), the SSH host key pin (confirm / forget, R19) and
@@ -6,21 +8,22 @@
  * without an admin's clicks.
  */
 
-import React, { useState } from 'react';
-import type { AclOffer, Approval, ConfigApi, RouterDetail } from './configTypes';
+import { useState } from 'react';
 import {
-  APPROVAL_STATUS_LABEL,
-  CAP_LABEL,
-  CAP_REASON_TEXT,
-  SSH_PIN_LABEL,
-  formatTime,
-  isExpired,
-  label,
+	APPROVAL_STATUS_LABEL,
+	CAP_LABEL,
+	CAP_REASON_TEXT,
+	SSH_PIN_LABEL,
+	formatTime,
+	isExpired,
+	label,
 } from './configLogic.ts';
+import type { AclOffer, Approval, ConfigApi, RouterDetail } from './configTypes';
 import { Badge, ErrorBox, Notice, Spinner } from './configUi';
 
 /** Rights as a list; "n weitere Zeilen" only as a count. */
 function RightsList({ title, rights, empty }: { title: string; rights: readonly string[]; empty: string }) {
+  useLanguage();
   return (
     <>
       <div className="cfg-subtitle">{title}</div>
@@ -33,6 +36,7 @@ function RightsList({ title, rights, empty }: { title: string; rights: readonly 
 
 /** A command template as plain, selectable text (never run from here). */
 function CommandText({ title, text }: { title: string; text: string }) {
+  useLanguage();
   return (
     <>
       <div className="cfg-subtitle">{title}</div>
@@ -43,27 +47,28 @@ function CommandText({ title, text }: { title: string; text: string }) {
 
 /** R18's fixed core texts: what is written, the risk and the way back. */
 function AclOfferDetails({ offer }: { offer: AclOffer }) {
+  useLanguage();
   return (
     <div className="cfg-offer">
-      <div className="cfg-subtitle">Was auf den Router geschrieben wird</div>
-      <div className="diag-kv"><span>Zieldatei <span className="diag-mono">{offer.targetFile ?? '–'}</span></span></div>
-      <RightsList title="Hinzugefügte Rechte" rights={offer.rightsAdded} empty="keine" />
-      <RightsList title="Entfernte Rechte" rights={offer.rightsRemoved} empty="keine" />
+      <div className="cfg-subtitle">{tr("m_03f1d7bb28fc")}</div>
+      <div className="diag-kv"><span>{tr("m_59f7743b3710")}<span className="diag-mono">{offer.targetFile ?? '–'}</span></span></div>
+      <RightsList title={tr("m_0eb055c35f23")} rights={offer.rightsAdded} empty="keine" />
+      <RightsList title={tr("m_a4f6e91a379d")} rights={offer.rightsRemoved} empty="keine" />
       {offer.rightsUnlisted > 0 && (
-        <div className="cfg-hint">{offer.rightsUnlisted} weitere Zeilen (nicht einzeln aufgeführt).</div>
+        <div className="cfg-hint">{offer.rightsUnlisted}{tr("m_2cd39598a17d")}</div>
       )}
       {offer.riskText && (
-        <Notice tone="error"><strong>Risiko:</strong> <span lang="en">{offer.riskText}</span></Notice>
+        <Notice tone="error"><strong>{tr("m_13c0c9fd885b")}</strong> <span lang="en">{offer.riskText}</span></Notice>
       )}
       {offer.rollbackText && (
         <>
-          <div className="cfg-subtitle">Rückweg</div>
+          <div className="cfg-subtitle">{tr("m_c802e11c1089")}</div>
           <p className="cfg-hint" lang="en">{offer.rollbackText}</p>
         </>
       )}
-      {offer.rollbackTemplate && <CommandText title="Befehl mit gesicherter Vorgängerdatei" text={offer.rollbackTemplate} />}
-      {offer.rollbackTemplateNoPrevious && <CommandText title="Befehl ohne Vorgängerdatei" text={offer.rollbackTemplateNoPrevious} />}
-      <div className="cfg-hint">Die Befehle sind nur zum Kopieren gedacht; das Panel führt sie nicht aus.</div>
+      {offer.rollbackTemplate && <CommandText title={tr("m_8f36b0b00e63")} text={offer.rollbackTemplate} />}
+      {offer.rollbackTemplateNoPrevious && <CommandText title={tr("m_b982d09a3ff8")} text={offer.rollbackTemplateNoPrevious} />}
+      <div className="cfg-hint">{tr("m_1bc2cb64f1a7")}</div>
     </div>
   );
 }
@@ -83,6 +88,7 @@ function ApprovalAction({ api, startLabel, confirmText, executeLabel, start, res
   offerRequired?: boolean;
   onDone: () => void;
 }) {
+  useLanguage();
   const initial: Step = resume ? (resume.status === 'approved' ? 'approved' : 'requested') : 'idle';
   const [step, setStep] = useState<Step>(initial);
   const [approval, setApproval] = useState<Approval | null>(resume ?? null);
@@ -131,7 +137,7 @@ function ApprovalAction({ api, startLabel, confirmText, executeLabel, start, res
   if (step === 'idle' || step === 'failed') {
     return (
       <div className="cfg-stack">
-        <ErrorBox error={error} />
+        <ErrorBox error={translateMessage(error)} />
         <div className="diag-actions">
           <button type="button" className="diag-btn cfg-btn" disabled={readOnly} onClick={() => void request()}>{startLabel}</button>
         </div>
@@ -139,23 +145,21 @@ function ApprovalAction({ api, startLabel, confirmText, executeLabel, start, res
     );
   }
   if (step === 'requesting' || step === 'approving' || step === 'executing') {
-    return <Spinner text={step === 'executing' ? 'Wird ausgeführt …' : 'Bitte warten …'} />;
+    return <Spinner text={step === 'executing' ? tr("m_330f6060ce6c") : tr("m_ad4c7b813e8e")} />;
   }
-  if (step === 'done') return <Notice tone="ok">Erledigt.</Notice>;
+  if (step === 'done') return <Notice tone="ok">{tr("m_df7891397569")}</Notice>;
 
   return (
     <div className="cfg-stack">
       {offer && <AclOfferDetails offer={offer} />}
       {offerRequired && !offerComplete && (
         <Notice tone="warn">
-          Die Antwort des Servers enthält nicht alle Angaben zum ACL-Angebot (Zieldatei, Rechte, Risiko, Rückweg).
-          Die Freigabe ist deshalb gesperrt. Bitte die Integration aktualisieren und das Angebot neu anfordern.
-        </Notice>
+          {tr("m_f493e5aef41a")}</Notice>
       )}
       {approval && (
         <div className="diag-kv">
           <span>{label(APPROVAL_STATUS_LABEL, approval.status)}</span>
-          <span className={expired ? 'cfg-text-critical' : ''}>{expired ? 'abgelaufen' : `gültig bis ${formatTime(approval.expiresAt)}`}</span>
+          <span className={expired ? 'cfg-text-critical' : ''}>{expired ? tr("m_842f207c8543") : tr("m_9e6d60472c32", { p0: formatTime(approval.expiresAt) })}</span>
         </div>
       )}
       <label className="diag-check cfg-confirm">
@@ -166,8 +170,7 @@ function ApprovalAction({ api, startLabel, confirmText, executeLabel, start, res
         {step === 'requested' && (
           <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={!allowed}
             onClick={() => void approve()}>
-            Freigeben
-          </button>
+            {tr("m_4bdc1659681c")}</button>
         )}
         {step === 'approved' && (
           <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={!allowed}
@@ -175,8 +178,8 @@ function ApprovalAction({ api, startLabel, confirmText, executeLabel, start, res
             {executeLabel}
           </button>
         )}
-        <button type="button" className="diag-btn cfg-btn" onClick={() => void reject()}>Verwerfen</button>
-        {expired && <button type="button" className="diag-btn cfg-btn" onClick={() => void request()}>Neu beantragen</button>}
+        <button type="button" className="diag-btn cfg-btn" onClick={() => void reject()}>{tr("m_594ca889c442")}</button>
+        {expired && <button type="button" className="diag-btn cfg-btn" onClick={() => void request()}>{tr("m_36f8346a33eb")}</button>}
       </div>
     </div>
   );
@@ -193,6 +196,7 @@ export function ConfigAccessPanel({ api, detail, approvals, readOnly, enabled, r
   rightsMissing: boolean;
   onChanged: () => void;
 }) {
+  useLanguage();
   const pin = detail.sshPin;
   const pending = (action: string) =>
     approvals.find(a => a.action === action && (a.status === 'pending' || a.status === 'approved')) ?? null;
@@ -206,10 +210,10 @@ export function ConfigAccessPanel({ api, detail, approvals, readOnly, enabled, r
             <li key={name} className={`cfg-caps__item cfg-caps__item--${c.state}`}>
               <span className="cfg-caps__name">{label(CAP_LABEL, name)}</span>
               <Badge tone={c.state === 'available' ? 'ok' : c.state === 'unavailable' ? 'critical' : 'muted'}>
-                {c.state === 'available' ? 'verfügbar' : c.state === 'unavailable' ? 'nicht verfügbar' : 'unbekannt'}
+                {c.state === 'available' ? tr("m_e5a644c90c21") : c.state === 'unavailable' ? tr("m_9a98b3d0d737") : tr("m_a418e69e9fbe")}
               </Badge>
               {c.reason && c.reason !== 'ok' && <span className="diag-table__meta">{label(CAP_REASON_TEXT, c.reason)}</span>}
-              {c.missing.length > 0 && <span className="diag-table__meta diag-mono">fehlt: {c.missing.join(', ')}</span>}
+              {c.missing.length > 0 && <span className="diag-table__meta diag-mono">{tr("m_6fbfbc7c0597")}{c.missing.join(', ')}</span>}
             </li>
           ))}
         </ul>
@@ -217,16 +221,13 @@ export function ConfigAccessPanel({ api, detail, approvals, readOnly, enabled, r
 
       {pin && (
         <div className="cfg-stack">
-          <div className="cfg-subtitle">SSH-Host-Key</div>
+          <div className="cfg-subtitle">{tr("m_c06d33214d31")}</div>
           {pin.state === 'mismatch' && (
             <Notice tone="error">
-              <strong>Der Host-Key des Routers weicht vom gespeicherten ab.</strong> SSH-Zugriffe werden abgelehnt. Nur wenn der
-              Router neu installiert wurde, den gespeicherten Key vergessen und den neuen prüfen; sonst kann ein fremdes Gerät
-              antworten.
-            </Notice>
+              <strong>{tr("m_9167bdd8a150")}</strong>{tr("m_9d77cd4cfbe8")}</Notice>
           )}
           <div className="diag-kv">
-            <span>Zustand <Badge tone={pin.state === 'mismatch' ? 'critical' : pin.state === 'pending' ? 'warn' : 'muted'}>
+            <span>{tr("m_3c0937fd0ac6")}<Badge tone={pin.state === 'mismatch' ? 'critical' : pin.state === 'pending' ? 'warn' : 'muted'}>
               {label(SSH_PIN_LABEL, pin.state)}</Badge></span>
           </div>
           {pin.fingerprint && <div className="cfg-fingerprint diag-mono">{pin.fingerprint}</div>}
@@ -247,13 +248,11 @@ export function ConfigAccessPanel({ api, detail, approvals, readOnly, enabled, r
 
       {enabled && detail.acl && detail.acl.offerable.length > 0 && (
         <div className="cfg-stack">
-          <div className="cfg-subtitle">rpcd-ACL</div>
+          <div className="cfg-subtitle">{tr("m_66dfacd4e36c")}</div>
           <div className="cfg-hint">
-            {rightsMissing ? 'Für das Backup fehlen dem Router Leserechte' : 'Das Backup läuft mit den vorhandenen Rechten; optional sind Leserechte'}
-            {' '}(Stufe <span className="diag-mono">{detail.acl.offerable.join(', ')}</span>
-            {detail.acl.deployedVersion !== null && <>; verteilt ist Version {detail.acl.deployedVersion}</>}).
-            Das Angebot zeigt die Änderung; nach der Freigabe schreibt Home Assistant die ACL auf den Router und startet rpcd einmal neu.
-          </div>
+            {rightsMissing ? tr("m_a0a1f6906227") : tr("m_0e7a30b2e1e6")}
+            {' '}{tr("m_3735f81ea073")}<span className="diag-mono">{detail.acl.offerable.join(', ')}</span>
+            {detail.acl.deployedVersion !== null && <>{tr("m_174f90800122")}{detail.acl.deployedVersion}</>}{tr("m_3eafe26527ca")}</div>
           <ApprovalAction api={api} readOnly={readOnly} offerRequired onDone={onChanged}
             startLabel="ACL-Angebot anfordern" executeLabel="ACL auf den Router schreiben"
             confirmText="Ich habe Zieldatei, Rechte, Risiko und Rückweg gelesen und verstanden. Die ACL wird auf den Router geschrieben und rpcd startet einmal neu."

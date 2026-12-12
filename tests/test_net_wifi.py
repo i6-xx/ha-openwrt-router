@@ -255,7 +255,7 @@ NOISE = [
     "crond[1803]: USER root pid 9000 cmd /usr/bin/ha-collect",
 ]
 
-# Never seen live (plan P4: "nicht live gesehen")
+# Never seen live (plan P4: "not seen live")
 BACKHAUL_PSK = (
     "wpa_supplicant[812]: phy1-sta0: WPA: 4-Way Handshake failed - "
     "pre-shared key may be incorrect"

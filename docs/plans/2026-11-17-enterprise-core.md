@@ -1,3 +1,5 @@
+[Deutsch](2026-11-17-enterprise-core.md) · [English](2026-11-17-enterprise-core.en.md)
+
 # Plan: Enterprise Core (Router-Identität, Capabilities, Configuration API v1)
 
 <!-- Ablage: docs/plans/2026-11-17-enterprise-core.md · Branch claude/enterprise-core-49ade2

@@ -78,7 +78,7 @@ _DAY = 86400.0
 class RoamThresholds:
     """Thresholds for roam classification, flapping and the score."""
 
-    # RSSI change (dB) for improved/degraded. Startwert, nicht kalibriert.
+    # RSSI change (dB) for improved/degraded. Starting value, not calibrated.
     improve_db: float = 5.0
     # Interruption (s) above which a roam counts as long. Startwert.
     long_gap_s: float = 5.0
@@ -538,7 +538,7 @@ class StickyThresholds:
     # Share of the dwell time below the weak level. Startwert.
     min_weak_share: float = 0.5
     # A measured_same_client value older than this is not comparable.
-    # Startwert, nicht kalibriert (5 polls at 60 s).
+    # Starting value, not calibrated (5 polls at 60 s).
     max_measurement_age_s: float = 300.0
     # Historic values older than the hourly client history (7 days) are
     # ignored.

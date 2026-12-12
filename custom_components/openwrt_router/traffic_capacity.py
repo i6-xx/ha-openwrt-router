@@ -4,7 +4,7 @@ Reads only the history interface (``traffic_series.BucketSource``).
 
 **Data rate of a bucket** = bytes x 8 / covered seconds (the average over
 the time the bucket really measured). Buckets below half coverage are
-"lückenhaft" and are left out of every statistic here (counted as
+"incomplete" and are left out of every statistic here (counted as
 ``gappy_buckets``).
 
 **P95 definition** (:func:`p95`): nearest rank on the usable bucket rates of

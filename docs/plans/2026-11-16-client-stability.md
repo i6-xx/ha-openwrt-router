@@ -1,3 +1,5 @@
+[Deutsch](2026-11-16-client-stability.md) · [English](2026-11-16-client-stability.en.md)
+
 # Plan: Client Stability Intelligence (Erweiterung der Network Intelligence)
 
 <!-- Ablage: docs/plans/2026-11-16-client-stability.md · Branch claude/client-stability-f9a22b

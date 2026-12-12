@@ -1,13 +1,13 @@
-"""1.52.2: what the views "Zustand" and "Vergleich" of the tab "Zeitreise"
+"""1.52.2: what the views "State" and "Comparison" of the tab "Time Machine"
 get from the server for the same moment, and a disabled router.
 
 Found after 1.52.1 (the "Nachher" column of a comparison said "unbekannt"
-where "Zustand" showed a value for the same moment):
+where "State" showed a value for the same moment):
 
 * ``/compare`` builds its ``before`` and ``after`` blocks with the same
   ``state_body`` as ``/state``; the ``after`` block is ``/state`` at ``t2``.
   The panel now takes each cell of the comparison from these blocks (with
-  the views of "Zustand"); ``changes`` keeps its meaning (``unknown`` when a
+  the views of "State"); ``changes`` keeps its meaning (``unknown`` when a
   side is unknown, never counted as a change) and adds, strictly additive,
   the reason of each side (``from_reason`` / ``to_reason``) to
   ``reachable``, ``role`` and ``uplink``.

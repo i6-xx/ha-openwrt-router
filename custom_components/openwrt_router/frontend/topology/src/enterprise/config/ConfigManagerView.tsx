@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * ConfigManagerView — Enterprise sub-tab "Konfiguration" (Configuration
  * Manager, plan 8). Router overview → router detail (versions, timeline,
@@ -8,42 +10,42 @@
  * backup runs (every 5 s, at most 5 min). Nothing is stored in the browser.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import configCSS from './config.css?inline';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { clearEnterpriseEntry, peekEnterpriseEntry, type EnterpriseEntry } from '../registry';
-import type { Approval, ConfigApi, DriftState, Overview, RouterDetail, RouterSummary, Version } from './configTypes';
-import {
-  APPROVAL_ACTION_LABEL,
-  APPROVAL_STATUS_LABEL,
-  CAP_REASON_TEXT,
-  DRIFT_STATE_LABEL,
-  OPTION_HINT,
-  ROUTER_STATE_LABEL,
-  SCHEDULE_LABEL,
-  archivePath,
-  backupRightsMissing,
-  errorInfo,
-  failureText,
-  isAccessFailure,
-  isTransportFailure,
-  formatRelative,
-  formatTime,
-  isDriftOpen,
-  label,
-  lastBackupText,
-  latestVersion,
-  partialInfo,
-  routerRisk,
-  routerViewState,
-  sanitizeNote,
-} from './configLogic.ts';
-import { ConfigVersionList } from './ConfigVersionList';
+import configCSS from './config.css?inline';
+import { ConfigAccessPanel } from './ConfigAccessPanel';
+import { ConfigApprovalDialog } from './ConfigApprovalDialog';
 import { ConfigDiffView, type DiffRequest } from './ConfigDiffView';
 import { ConfigDriftPanel } from './ConfigDriftPanel';
+import {
+	APPROVAL_ACTION_LABEL,
+	APPROVAL_STATUS_LABEL,
+	CAP_REASON_TEXT,
+	DRIFT_STATE_LABEL,
+	OPTION_HINT,
+	ROUTER_STATE_LABEL,
+	SCHEDULE_LABEL,
+	archivePath,
+	backupRightsMissing,
+	errorInfo,
+	failureText,
+	formatRelative,
+	formatTime,
+	isAccessFailure,
+	isDriftOpen,
+	isTransportFailure,
+	label,
+	lastBackupText,
+	latestVersion,
+	partialInfo,
+	routerRisk,
+	routerViewState,
+	sanitizeNote,
+} from './configLogic.ts';
 import { ConfigRestoreCheck } from './ConfigRestoreCheck';
-import { ConfigApprovalDialog } from './ConfigApprovalDialog';
-import { ConfigAccessPanel } from './ConfigAccessPanel';
+import type { Approval, ConfigApi, DriftState, Overview, RouterDetail, RouterSummary, Version } from './configTypes';
 import { Badge, ErrorBox, Notice, RiskBadge, Skeleton, Spinner, useBoundedPoll } from './configUi';
+import { ConfigVersionList } from './ConfigVersionList';
 
 const STATE_TONE: Record<string, string> = {
   ok: 'ok', drift: 'critical', failed: 'critical', blocked: 'warn', partial: 'warn',
@@ -53,34 +55,36 @@ const STATE_TONE: Record<string, string> = {
 // ── Global states (403 / 410 / 503 / conflict) ───────────────────────────
 
 function GlobalError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  useLanguage();
   const info = errorInfo(error);
   if (info.kind === 'forbidden') {
-    return <Notice tone="warn"><strong>Nur für Administratoren.</strong> Der Configuration Manager ist auf Administratoren beschränkt.</Notice>;
+    return <Notice tone="warn"><strong>{tr("m_16d5bc54137c")}</strong>{tr("m_0ff8ac820b79")}</Notice>;
   }
   if (info.kind === 'gone' || info.kind === 'unavailable' || info.kind === 'network') {
     return (
       <Notice tone="warn">
-        {info.kind === 'gone' ? 'Die Integration ist nicht geladen.' : info.message}
-        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>Erneut versuchen</button>
+        {translateMessage(translateMessage(info.kind === 'gone' ? tr("m_4fe715182682") : info.message))}
+        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>{tr("m_948643cb59e8")}</button>
       </Notice>
     );
   }
-  return <ErrorBox error={error} onRetry={onRetry} />;
+  return <ErrorBox error={translateMessage(error)} onRetry={onRetry} />;
 }
 
 // ── Overview ─────────────────────────────────────────────────────────────
 
 function RouterList({ routers, now, onOpen }: { routers: RouterSummary[]; now: number; onOpen: (id: string) => void }) {
+  useLanguage();
   return (
-    <div className="cfg-routers" role="table" aria-label="Router">
+    <div className="cfg-routers" role="table" aria-label={tr("m_065d8e6c0bf7")}>
       <div className="cfg-rrow cfg-rrow--head" role="row">
-        <span role="columnheader">Router</span>
-        <span role="columnheader">Backup-Status</span>
-        <span role="columnheader">Letztes Backup</span>
-        <span role="columnheader">Versionen</span>
-        <span role="columnheader">Änderungen / Drift</span>
-        <span role="columnheader">OpenWrt</span>
-        <span role="columnheader">Risiko</span>
+        <span role="columnheader">{tr("m_065d8e6c0bf7")}</span>
+        <span role="columnheader">{tr("m_fadbb0a56802")}</span>
+        <span role="columnheader">{tr("m_71808770510e")}</span>
+        <span role="columnheader">{tr("m_ed902d245f06")}</span>
+        <span role="columnheader">{tr("m_5c78043de69c")}</span>
+        <span role="columnheader">{tr("m_23cdc738785d")}</span>
+        <span role="columnheader">{tr("m_7becb001cd70")}</span>
       </div>
       {routers.map(r => {
         const st = routerViewState(r);
@@ -95,12 +99,12 @@ function RouterList({ routers, now, onOpen }: { routers: RouterSummary[]; now: n
               )}
             </span>
             <span role="cell">
-              <span className="cfg-cell-label">Letztes Backup: </span>
+              <span className="cfg-cell-label">{tr("m_2a47096d3b6d")}</span>
               {r.lastBackupAt ? formatRelative(r.lastBackupAt, now) : '–'}
             </span>
-            <span role="cell"><span className="cfg-cell-label">Versionen: </span>{r.versions}</span>
+            <span role="cell"><span className="cfg-cell-label">{tr("m_a092334ec362")}</span>{r.versions}</span>
             <span role="cell">
-              <span className="cfg-cell-label">Drift: </span>
+              <span className="cfg-cell-label">{tr("m_68a52494ab92")}</span>
               {r.drift ? (
                 <span className={isDriftOpen(r.drift) ? 'cfg-text-critical' : ''}>
                   {label(DRIFT_STATE_LABEL, r.drift.state)}
@@ -108,7 +112,7 @@ function RouterList({ routers, now, onOpen }: { routers: RouterSummary[]; now: n
                 </span>
               ) : '–'}
             </span>
-            <span role="cell"><span className="cfg-cell-label">OpenWrt: </span>{r.openwrtVersion ?? '–'}</span>
+            <span role="cell"><span className="cfg-cell-label">{tr("m_18fb8a74c363")}</span>{r.openwrtVersion ?? '–'}</span>
             <span role="cell"><RiskBadge risk={risk === 'none' ? null : risk} /></span>
           </button>
         );
@@ -131,6 +135,7 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
   onBack: () => void;
   reloadOverview: () => Promise<void>;
 }) {
+  useLanguage();
   const rid = summary.routerId;
   const [detail, setDetail] = useState<RouterDetail | null>(null);
   const [versions, setVersions] = useState<Version[] | null>(null);
@@ -215,8 +220,8 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
   return (
     <div className="cfg-stack">
       <div className="diag-detail__bar">
-        <button type="button" className="diag-btn cfg-btn" onClick={onBack}>← Alle Router</button>
-        <button type="button" className="diag-btn cfg-btn" onClick={() => { void load(); void reloadOverview(); }}>Aktualisieren</button>
+        <button type="button" className="diag-btn cfg-btn" onClick={onBack}>{tr("m_91711420af4c")}</button>
+        <button type="button" className="diag-btn cfg-btn" onClick={() => { void load(); void reloadOverview(); }}>{tr("m_96bf0098166f")}</button>
       </div>
       <div className="diag-detail__head">
         <span className="diag-detail__title">{summary.name}</span>
@@ -227,16 +232,13 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
       {!enabled && <Notice tone="info">{OPTION_HINT}</Notice>}
       {path === 'uci_only' && (
         <Notice tone="warn">
-          <strong>Nur UCI-Snapshot.</strong> Dieser Router liefert kein Vollarchiv (weder cgi-io noch SSH). Gesichert wird
-          nur die UCI-Konfiguration; eine Wiederherstellung über LuCI oder sysupgrade ist damit nicht möglich.
-        </Notice>
+          <strong>{tr("m_ee98905c536b")}</strong>{tr("m_4f809481f1ac")}</Notice>
       )}
       {st === 'failed' && (
         <Notice tone="error">
           {failureText(summary.errorClass, summary.errorReason)}
           <button type="button" className="diag-btn cfg-btn" disabled={backupBusy || coolingDown || readOnly || !enabled} onClick={() => void backupNow()}>
-            Erneut versuchen
-          </button>
+            {tr("m_948643cb59e8")}</button>
         </Notice>
       )}
       {partial && (
@@ -245,7 +247,7 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
           {partial.reasons.length > 0 && (
             <ul className="cfg-list">{partial.reasons.map(r => <li key={r}>{r}</li>)}</ul>
           )}
-          {partial.nextSteps.map(s => <div key={s}><strong>Nächster Schritt:</strong> {s}</div>)}
+          {partial.nextSteps.map(s => <div key={s}><strong>{tr("m_6a224b133d01")}</strong> {s}</div>)}
         </Notice>
       )}
 
@@ -256,20 +258,19 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
         <Fact name="Zeitplan" value={summary.schedule
           ? `${label(SCHEDULE_LABEL, summary.schedule.mode)}${summary.schedule.time ? ` ab ${summary.schedule.time}` : ''}` : '–'} />
         <Fact name="Nächster Lauf" value={formatTime(summary.schedule?.nextRunAt ?? null)} />
-        <Fact name="Archivweg" value={path === 'archive' ? 'Vollarchiv' : path === 'uci_only' ? 'nur UCI-Snapshot' : path === 'none' ? 'keiner' : 'unbekannt'} />
+        <Fact name="Archivweg" value={path === 'archive' ? "Vollarchiv" : path === 'uci_only' ? tr("m_4bcfa57dd42d") : path === 'none' ? 'keiner' : tr("m_a418e69e9fbe")} />
       </div>
 
       <section className="cfg-section">
-        <h3 className="cfg-section__title">Backup jetzt</h3>
+        <h3 className="cfg-section__title">{tr("m_0a8398486326")}</h3>
         <div className="cfg-backup">
           <label className="diag-field diag-field--block cfg-backup__note">
-            <span className="diag-field__label">Beschreibung (optional, höchstens 200 Zeichen)</span>
-            <input value={note} maxLength={200} onChange={e => setNote(e.target.value)} placeholder="z. B. vor dem Firmware-Update" />
+            <span className="diag-field__label">{tr("m_5f088eb2fead")}</span>
+            <input value={note} maxLength={200} onChange={e => setNote(e.target.value)} placeholder={tr("m_523195afd9b1")} />
           </label>
           <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={backupBusy || running || coolingDown || readOnly || !enabled}
             onClick={() => void backupNow()}>
-            Jetzt sichern
-          </button>
+            {tr("m_f29ac12ab9fd")}</button>
         </div>
         {backupBusy && <Spinner text="Backup wird erstellt …" />}
         {waiting && <Spinner text="Auf dem Router läuft gerade ein anderer Vorgang; die Ansicht fragt alle 5 s nach (höchstens 5 min). Danach erneut sichern." />}
@@ -278,7 +279,7 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
 
       {(accessNeeded || errors.detail !== undefined) && (
         <section className="cfg-section">
-          <h3 className="cfg-section__title">Zugang</h3>
+          <h3 className="cfg-section__title">{tr("m_5184cdf332a9")}</h3>
           <ErrorBox error={errors.detail} onRetry={() => void load()} />
           {detail && <ConfigAccessPanel api={api} detail={detail} approvals={approvals} readOnly={readOnly} enabled={enabled}
             rightsMissing={backupRightsMissing(detail, summary.errorClass, summary.errorReason)}
@@ -287,7 +288,7 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
       )}
 
       <section className="cfg-section">
-        <h3 className="cfg-section__title">Drift</h3>
+        <h3 className="cfg-section__title">{tr("m_8b4c82401c9c")}</h3>
         <ErrorBox error={errors.drift} onRetry={() => void load()} />
         {drift === null && errors.drift === undefined ? <Skeleton rows={2} /> : (
           <ConfigDriftPanel api={api} routerId={rid} drift={drift} enabled={enabled} readOnly={readOnly}
@@ -298,15 +299,15 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
 
       {(exportPending.length > 0 || errors.approvals !== undefined) && (
         <section className="cfg-section">
-          <h3 className="cfg-section__title">Offene Freigaben</h3>
+          <h3 className="cfg-section__title">{tr("m_d21c316e2e86")}</h3>
           <ErrorBox error={errors.approvals} onRetry={() => void load()} />
           <ul className="cfg-list">
             {exportPending.map(a => {
               const v = versions?.find(x => x.backupId === a.subjectId);
               return (
                 <li key={a.approvalId} className="cfg-approval">
-                  <span>{label(APPROVAL_ACTION_LABEL, a.action)} · {label(APPROVAL_STATUS_LABEL, a.status)} · bis {formatTime(a.expiresAt)}</span>
-                  {v && <button type="button" className="diag-btn cfg-btn" onClick={() => setModal({ kind: 'export', version: v, resume: a })}>Fortsetzen</button>}
+                  <span>{label(APPROVAL_ACTION_LABEL, a.action)} · {label(APPROVAL_STATUS_LABEL, a.status)}{tr("m_7ff71ac5dc2d")}{formatTime(a.expiresAt)}</span>
+                  {v && <button type="button" className="diag-btn cfg-btn" onClick={() => setModal({ kind: 'export', version: v, resume: a })}>{tr("m_76f6db6d9811")}</button>}
                 </li>
               );
             })}
@@ -315,17 +316,15 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
       )}
 
       <section className="cfg-section">
-        <h3 className="cfg-section__title">Versionen</h3>
+        <h3 className="cfg-section__title">{tr("m_ed902d245f06")}</h3>
         <ErrorBox error={errors.versions} onRetry={() => void load()} />
         {versions === null && errors.versions === undefined && <Skeleton rows={4} />}
         {versions !== null && versions.length === 0 && (
           <div className="cfg-empty">
-            Noch keine Versionen gespeichert.
-            {enabled && !readOnly && (
+            {tr("m_64109d8b58f4")}{enabled && !readOnly && (
               <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={backupBusy || running}
                 onClick={() => void backupNow()}>
-                Jetzt sichern
-              </button>
+                {tr("m_f29ac12ab9fd")}</button>
             )}
           </div>
         )}
@@ -340,7 +339,7 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
 
       {versions !== null && versions.length > 0 && (
         <section className="cfg-section" id="cfg-diff">
-          <h3 className="cfg-section__title">Vergleich</h3>
+          <h3 className="cfg-section__title">{tr("m_79a63c24b8cc")}</h3>
           <ConfigDiffView api={api} routerId={rid} versions={versions} request={diffReq} />
         </section>
       )}
@@ -358,9 +357,10 @@ function RouterDetailView({ api, summary, fleetBusy, now, readOnly, onBack, relo
 }
 
 function Fact({ name, value }: { name: string; value: string }) {
+  useLanguage();
   return (
     <div className="diag-fact">
-      <span className="diag-fact__label">{name}</span>
+      <span className="diag-fact__label">{translateMessage(name)}</span>
       <span className="diag-fact__value">{value}</span>
     </div>
   );
@@ -374,6 +374,7 @@ export function entryRouter(entry: EnterpriseEntry | null): string | null {
 }
 
 export function ConfigManagerView({ api }: { api: ConfigApi }) {
+  useLanguage();
   const [overview, setOverview] = useState<Overview | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
@@ -409,34 +410,31 @@ export function ConfigManagerView({ api }: { api: ConfigApi }) {
     <div className="cfg">
       <style>{configCSS}</style>
       <div className="cfg-header">
-        <span className="view-title">Configuration Manager</span>
+        <span className="view-title">{tr("m_66fedde2e01f")}</span>
         {overview && overview.pendingApprovals > 0 && (
-          <Badge tone="warn">{overview.pendingApprovals} offene Freigabe{overview.pendingApprovals === 1 ? '' : 'n'}</Badge>
+          <Badge tone="warn">{overview.pendingApprovals}{tr("m_40337852d6b9")}{overview.pendingApprovals === 1 ? '' : 'n'}</Badge>
         )}
         {/* The router detail has its own "Aktualisieren" (detail and list);
             a second one here showed two buttons on top of each other. */}
         {!(overview && summary) && (
           <button type="button" className="diag-btn cfg-btn cfg-header__refresh" disabled={loading}
             onClick={() => { setLoading(true); void load(); }}>
-            Aktualisieren
-          </button>
+            {tr("m_96bf0098166f")}</button>
         )}
       </div>
 
       {(readOnly || conflict) && (
         <Notice tone="warn">
-          <strong>Fremdes Backup-Modul.</strong> Ein anderes Modul ist beim Enterprise Core angemeldet. Diese Ansicht ist nur
-          lesbar; Aktionen sind gesperrt.
-        </Notice>
+          <strong>{tr("m_aff6d6daf252")}</strong>{tr("m_a1048ba7ebe2")}</Notice>
       )}
       {error !== null && !conflict && (overview === null
-        ? <GlobalError error={error} onRetry={() => { setLoading(true); void load(); }} />
-        : <ErrorBox error={error} onRetry={() => void load()} />)}
+        ? <GlobalError error={translateMessage(error)} onRetry={() => { setLoading(true); void load(); }} />
+        : <ErrorBox error={translateMessage(error)} onRetry={() => void load()} />)}
 
       {loading && overview === null && <Skeleton rows={5} />}
 
       {overview && overview.routers.length === 0 && (
-        <div className="cfg-empty">Keine Router eingerichtet. Router werden über die OpenWrt-Router-Integration hinzugefügt.</div>
+        <div className="cfg-empty">{tr("m_1c4a4d5a38d9")}</div>
       )}
 
       {overview && summary && (
@@ -446,9 +444,7 @@ export function ConfigManagerView({ api }: { api: ConfigApi }) {
       {overview && !summary && overview.routers.length > 0 && (
         <>
           <div className="cfg-hint">
-            Gesichert wird die Router-Konfiguration in Home Assistant. Ein Archiv enthält alle Router-Geheimnisse im Klartext;
-            Export und Wiederherstellung brauchen eine ausdrückliche Bestätigung.
-          </div>
+            {tr("m_fd271b901d1a")}</div>
           <RouterList routers={overview.routers} now={now} onOpen={setSelected} />
         </>
       )}

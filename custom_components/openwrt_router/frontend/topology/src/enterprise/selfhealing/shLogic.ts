@@ -1,3 +1,4 @@
+import { localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * shLogic.ts — pure logic of the "Self-Healing" tab: parsers of the five
  * GET routes of heal_views.py, the error mapping, the texts of codes, the
@@ -14,15 +15,18 @@
 
 import { DASH, POLL_MIN_MS, routerLabel, shouldFetch } from '../wifi/wifiLogic.ts';
 import {
-  ACTION_TEXT, ACTOR_TEXT, APPROVAL_TEXT, CAUSE_LEVEL_TEXT, CAUSE_STATUS_TEXT, CAUSE_TEXT, CHECK_ID_TEXT, CHECK_STATUS_TEXT,
-  CHECK_TEXT, COMPONENT_TEXT, DISRUPTION_TEXT, ESCALATION_TEXT, FACT_TEXT, FAMILY_TEXT, IMPACT_TEXT, INCIDENT_TEXT,
-  MODE_TEXT, OUTCOME_TEXT, PERMISSION_TEXT, PLAYBOOK_TEXT, REASON_PATTERNS, REASON_TEXT, ROLLBACK_MECHANISM_TEXT,
-  ROLLBACK_STATUS_TEXT, ROUTE_TEXT, STATE_TEXT, VERIFICATION_TEXT,
+	ACTION_TEXT, ACTOR_TEXT, APPROVAL_TEXT, CAUSE_LEVEL_TEXT, CAUSE_STATUS_TEXT, CAUSE_TEXT, CHECK_ID_TEXT, CHECK_STATUS_TEXT,
+	CHECK_TEXT, COMPONENT_TEXT, DISRUPTION_TEXT, ESCALATION_TEXT, FACT_TEXT, FAMILY_TEXT, IMPACT_TEXT, INCIDENT_TEXT,
+	MODE_TEXT, OUTCOME_TEXT, PERMISSION_TEXT, PLAYBOOK_TEXT, REASON_PATTERNS, REASON_TEXT, ROLLBACK_MECHANISM_TEXT,
+	ROLLBACK_STATUS_TEXT, ROUTE_TEXT, STATE_TEXT, VERIFICATION_TEXT,
 } from './shTexts.ts';
 import type {
-  ActionList, ActionRow, BreakerKey, Candidate, Cause, Change, Check, Contribution, Counts, Decision, Detail, Escalation,
-  EscalationItem, Explanation, Facts, Factor, Flags, Gate, HistoryEntry, Hold, Impact, Neighbour, NeighbourReason, Opt, Overview, Plan, PlanCheck,
-  PlanPreflight, Policy, RecordDetail, Risk, RouterRow, RouterSetting, Rule, Settings,
+	ActionList, ActionRow, BreakerKey, Candidate, Cause, Change, Check, Contribution, Counts, Decision, Detail, Escalation,
+	EscalationItem, Explanation,
+	Factor,
+	Facts,
+	Flags, Gate, HistoryEntry, Hold, Impact, Neighbour, NeighbourReason, Opt, Overview, Plan, PlanCheck,
+	PlanPreflight, Policy, RecordDetail, Risk, RouterRow, RouterSetting, Rule, Settings,
 } from './shTypes';
 
 export { DASH, POLL_MIN_MS };
@@ -34,7 +38,8 @@ export const TAB_TITLE = 'Self-Healing';
 /** After Network Diagnostics (30), before WiFi Intelligence (40). */
 export const TAB_ORDER = 35;
 
-export const UNKNOWN = 'unbekannt';
+export let UNKNOWN = tr("m_a418e69e9fbe");
+onPanelLanguage(() => { UNKNOWN = tr("m_a418e69e9fbe"); });
 
 /**
  * The line at the top of the tab, in every state (also loading, error and
@@ -42,44 +47,73 @@ export const UNKNOWN = 'unbekannt';
  * unknown) says "observes only"; open says "only with an approval". No
  * version or date is promised.
  */
-export const OBSERVE_TITLE = 'Reparaturen sind in dieser Version noch nicht freigeschaltet; Self-Healing beobachtet nur.';
-export const OBSERVE_TEXT =
-  'Self-Healing zeichnet Vorfälle auf, analysiert sie und zeigt, was es vorschlagen würde und warum. '
-  + 'Es führt nichts aus, ruft keinen Router auf und ändert keine Konfiguration. Ob und wann Reparaturen freigeschaltet werden, '
-  + 'entscheidet ein späteres Update; bis dahin hat dieser Tab keine Knöpfe, die etwas ändern.';
-export const RELEASED_TITLE = 'Reparaturen nur mit ausdrücklicher Freigabe eines Administrators.';
-export const RELEASED_TEXT =
-  'Self-Healing schlägt Reparaturen vor. Eine Reparatur läuft erst, wenn ein Administrator nach der Vorabprüfung ausdrücklich freigibt; '
-  + 'automatisch läuft nichts. Einen automatischen Rollback gibt es nicht.';
+export let OBSERVE_TITLE = tr("m_7fd60df80378");
+onPanelLanguage(() => { OBSERVE_TITLE = tr("m_7fd60df80378"); });
+export let OBSERVE_TEXT =
+  tr("m_e88bf574661b")
+  + tr("m_386a69f65ace")
+  + tr("m_71bd8f642832");
+onPanelLanguage(() => {
+  OBSERVE_TEXT =
+    tr("m_e88bf574661b")
+    + tr("m_386a69f65ace")
+    + tr("m_71bd8f642832");
+});
+export let RELEASED_TITLE = tr("m_8e6aa6bf92a7");
+onPanelLanguage(() => { RELEASED_TITLE = tr("m_8e6aa6bf92a7"); });
+export let RELEASED_TEXT =
+  tr("m_6ae78a052563")
+  + tr("m_ad35d3a1b60c");
+onPanelLanguage(() => {
+  RELEASED_TEXT =
+    tr("m_6ae78a052563")
+    + tr("m_ad35d3a1b60c");
+});
 /** Administrators with an open latch but without a login session (a long-lived token): they read, they do not change. */
-export const NO_SESSION_TEXT =
-  'Ändern geht nur mit einer Anmelde-Sitzung im Browser, nicht mit einem langlebigen Zugriffstoken. Hier wird nur angezeigt.';
-export const ROLLBACK_LINE = 'Automatischer Rollback: auf dieser Plattform nicht verfügbar.';
-export const OFF_TITLE = 'Self-Healing ist ausgeschaltet.';
-export const OFF_HOW =
-  'Einstellungen → Geräte & Dienste → OpenWrt Router → einen Router → Konfigurieren → „Self-Healing für alle Router“ einschalten. Der Schalter gilt für alle Router; gespeicherte Datensätze bleiben erhalten.';
-export const NOT_RUNNING_TEXT = 'Self-Healing läuft gerade nicht (ausgeschaltet oder noch nicht gestartet).';
-export const LOADING_TEXT = 'Self-Healing wird geladen …';
-export const EMPTY_TITLE = 'Noch nichts beobachtet.';
-export const EMPTY_TEXT =
-  'Sobald Network Intelligence auf einem Router einen Wurzelvorfall meldet, legt Self-Healing hier einen Datensatz an und zeigt, was es vorschlagen würde. Bis dahin gibt es nichts zu zeigen – das ist kein Fehler.';
-export const MASKED_TEXT =
-  'Router, Vorfälle, Datensätze und Erklärungen sehen nur Administratoren. Hier stehen nur die Zahlen.';
-export const NO_CANDIDATE_TEXT =
-  'Der Server nennt keinen Kandidaten: Der Datensatz bewertet nur (nur lesend); für ihn schlägt keine Quelle eine Reparaturaktion vor.';
-export const CANDIDATE_LABEL = 'Kandidat – nicht ausgeführt';
-export const CANDIDATE_NOTE =
-  'Nur zur Erklärung: So würde die Richtlinie über diese Aktion entscheiden. Sie ist nicht die Entscheidung des Datensatzes und läuft nie von selbst.';
+export let NO_SESSION_TEXT =
+  tr("m_5adf63a4e3df");
+onPanelLanguage(() => { NO_SESSION_TEXT = tr("m_5adf63a4e3df"); });
+export let ROLLBACK_LINE = tr("m_d84de17dac30");
+onPanelLanguage(() => { ROLLBACK_LINE = tr("m_d84de17dac30"); });
+export let OFF_TITLE = tr("m_b7606a7dbe50");
+onPanelLanguage(() => { OFF_TITLE = tr("m_b7606a7dbe50"); });
+export let OFF_HOW =
+  tr("m_9c6d5c4dc6f8");
+onPanelLanguage(() => { OFF_HOW = tr("m_9c6d5c4dc6f8"); });
+export let NOT_RUNNING_TEXT = tr("m_9cfbe5c31c57");
+onPanelLanguage(() => { NOT_RUNNING_TEXT = tr("m_9cfbe5c31c57"); });
+export let LOADING_TEXT = tr("m_8d28e2e17771");
+onPanelLanguage(() => { LOADING_TEXT = tr("m_8d28e2e17771"); });
+export let EMPTY_TITLE = tr("m_2295259892cc");
+onPanelLanguage(() => { EMPTY_TITLE = tr("m_2295259892cc"); });
+export let EMPTY_TEXT =
+  tr("m_ae732be18152");
+onPanelLanguage(() => { EMPTY_TEXT = tr("m_ae732be18152"); });
+export let MASKED_TEXT =
+  tr("m_0331a1633dbc");
+onPanelLanguage(() => { MASKED_TEXT = tr("m_0331a1633dbc"); });
+export let NO_CANDIDATE_TEXT =
+  tr("m_6394c940bd9c");
+onPanelLanguage(() => { NO_CANDIDATE_TEXT = tr("m_6394c940bd9c"); });
+export let CANDIDATE_LABEL = tr("m_82f5b2f88202");
+onPanelLanguage(() => { CANDIDATE_LABEL = tr("m_82f5b2f88202"); });
+export let CANDIDATE_NOTE =
+  tr("m_40cb9889aa5e");
+onPanelLanguage(() => { CANDIDATE_NOTE = tr("m_40cb9889aa5e"); });
 /** The line under a hold whose reason speaks of an action's outcome (the tab never ran one). */
-export const HOLD_OUTCOME_NOTE =
-  'Die Sperre steht so im gespeicherten Zustand von Self-Healing und bleibt, bis ein Administrator sie aufhebt.';
+export let HOLD_OUTCOME_NOTE =
+  tr("m_fb206c6da5a1");
+onPanelLanguage(() => { HOLD_OUTCOME_NOTE = tr("m_fb206c6da5a1"); });
 /** Hold reasons that speak of an action's outcome (heal_model.HoldReason). */
 export const OUTCOME_HOLDS: readonly string[] = ['outcome_unknown', 'outcome_escalated'];
 /** Next to every mode other than "observe", while the latch is shut. */
-export const MODE_NOTE = 'Solange Reparaturen nicht freigeschaltet sind, wird trotzdem nichts ausgeführt.';
-export const ROUTERS_MISSING_TEXT =
-  'Die Router-Liste fehlt in der Antwort des Servers – welche Router Self-Healing kennt und in welchem Modus, ist unbekannt.';
-export const STALE_LABEL = 'Veraltet';
+export let MODE_NOTE = tr("m_9ba2cc9a91eb");
+onPanelLanguage(() => { MODE_NOTE = tr("m_9ba2cc9a91eb"); });
+export let ROUTERS_MISSING_TEXT =
+  tr("m_84a05a3c1609");
+onPanelLanguage(() => { ROUTERS_MISSING_TEXT = tr("m_84a05a3c1609"); });
+export let STALE_LABEL = tr("m_d9075b29ee27");
+onPanelLanguage(() => { STALE_LABEL = tr("m_d9075b29ee27"); });
 /** The overview states this tab knows; any other is shown raw. */
 export const KNOWN_STATUS: readonly string[] = ['on', 'module_disabled'];
 /** Every request of the tab ends after this (no other tab has a timeout; DECIDED: 30 s). */
@@ -91,18 +125,25 @@ export const REQUEST_TIMEOUT_MS = 30_000;
  * one, and points at the Security Center, not at a new diagnosis.
  */
 export const SECURITY_FACT = 'open_security_findings';
-export const SECURITY_UNKNOWN_TEXT =
-  'Vom Security Center liegt keine Antwort vor (ausgeschaltet, noch nicht bereit oder seine Erkennungen sind nicht lesbar). '
-  + 'Ohne die Zahl offener Sicherheitserkennungen gilt das Risiko als hoch, deshalb lässt sich dieser Kandidat nicht bewerten. '
-  + 'Eine neue Netzwerkdiagnose ändert daran nichts; erst eine Antwort des Security Centers.';
-export const BLOCKED_RISKY_UNKNOWN = 'Keine der lesenden Routen liefert diese Zahl.';
+export let SECURITY_UNKNOWN_TEXT =
+  tr("m_58ba3e3290e3")
+  + tr("m_c53458d10cc1")
+  + tr("m_6c011b15b64d");
+onPanelLanguage(() => {
+  SECURITY_UNKNOWN_TEXT =
+    tr("m_58ba3e3290e3")
+    + tr("m_c53458d10cc1")
+    + tr("m_6c011b15b64d");
+});
+export let BLOCKED_RISKY_UNKNOWN = tr("m_3a349c396283");
+onPanelLanguage(() => { BLOCKED_RISKY_UNKNOWN = tr("m_3a349c396283"); });
 
-export const RISK_TEXT: Readonly<Record<number, string>> = {
+export const RISK_TEXT: Readonly<Record<number, string>> = localized({
   0: 'Risiko 0 – nur lesend',
   1: 'Risiko 1 – niedrig',
   2: 'Risiko 2 – mittel',
   3: 'Risiko 3 – hoch',
-};
+});
 
 /** Open states of a record (everything that is not terminal). */
 export const OPEN_STATES: readonly string[] = [
@@ -126,7 +167,7 @@ export class ShApiError extends Error {
   readonly details: { field?: string; reason?: string };
 
   constructor(status: number | null, code: string, details: { field?: string; reason?: string } = {}) {
-    super(`self-healing api ${status ?? '-'} ${code || 'unknown'}`);
+    super(tr("m_628f509d0312", { p0: status ?? '-', p1: code || 'unknown' }));
     this.name = 'ShApiError';
     this.status = status;
     this.code = code;
@@ -151,56 +192,56 @@ export function invalidBody(field: string, status: number | null = null): ShApiE
 /** What a failed request means. `of`: the overview (the tab's first answer), the list or one record. */
 export function errorInfo(err: unknown, of: 'overview' | 'list' | 'record' = 'overview'): ErrorInfo {
   const failed = of === 'record'
-    ? 'Der Datensatz konnte nicht geladen werden. Was angezeigt war, ist eventuell nicht mehr aktuell.'
-    : 'Self-Healing konnte nicht geladen werden. Es wird nichts als „in Ordnung“ angezeigt, solange keine Antwort da ist.';
-  const what = of === 'record' ? 'zum Datensatz' : of === 'list' ? 'der Liste' : 'von Self-Healing';
-  if (!(err instanceof ShApiError)) return { kind: 'failed', message: failed, short: 'keine Antwort vom Server', retry: true };
+    ? tr("m_a7e280b38fcc")
+    : tr("m_fd201d9a4e20");
+  const what = of === 'record' ? tr("m_950a05a9ed30") : of === 'list' ? tr("m_a69e9ee676c9") : tr("m_779307aa22eb");
+  if (!(err instanceof ShApiError)) return { kind: 'failed', message: failed, short: tr("m_f99fda495b23"), retry: true };
   if (err.code === 'invalid_body') {
     const field = err.details.field && CODE_RE.test(err.details.field) ? err.details.field : null;
     return {
       kind: 'broken',
-      message: `Die Antwort ${what} war nicht lesbar (Status ${err.status ?? UNKNOWN}${field ? `, Teil ${field}` : ''}). Es wird nichts daraus angezeigt – auch nicht als leer oder „in Ordnung“.`,
-      short: 'Antwort nicht lesbar',
+      message: tr("m_900d7a60f4ab", { p0: what, p1: err.status ?? UNKNOWN, p2: field ? `, Teil ${field}` : '' }),
+      short: tr("m_6c20a33ce0ca"),
       retry: true,
     };
   }
   if (err.code === 'timeout') {
     return {
       kind: 'timeout',
-      message: `Keine Antwort ${what} innerhalb von ${REQUEST_TIMEOUT_MS / 1000} s. Es wird nichts als „in Ordnung“ angezeigt, solange keine Antwort da ist.`,
-      short: `keine Antwort in ${REQUEST_TIMEOUT_MS / 1000} s`,
+      message: tr("m_339ab9ae6f7f", { p0: what, p1: REQUEST_TIMEOUT_MS / 1000 }),
+      short: tr("m_7f4e1217ceee", { p0: REQUEST_TIMEOUT_MS / 1000 }),
       retry: true,
     };
   }
   switch (err.status) {
     case 401:
-      return { kind: 'forbidden', message: 'Die Anmeldung ist abgelaufen. Bitte die Seite neu laden.', short: 'Anmeldung abgelaufen', retry: false };
+      return { kind: 'forbidden', message: tr("m_d63a9bd28f9f"), short: tr("m_46c1d27befa4"), retry: false };
     case 403:
       return {
         kind: 'forbidden',
         message: of === 'overview'
-          ? 'Nur für Administratoren. Ein Administrator kann das Panel in den Optionen („Topologie-Panel allen Benutzern anzeigen“) freigeben; dann sind die Zahlen für alle sichtbar.'
-          : 'Nur für Administratoren.',
-        short: 'nur für Administratoren',
+          ? tr("m_c9aff2e859a2")
+          : tr("m_16d5bc54137c"),
+        short: tr("m_7b9d4dd364e3"),
         retry: false,
       };
     case 404:
       if (err.code === 'unknown_action') {
-        return { kind: 'missing', message: 'Diesen Datensatz gibt es nicht mehr (aufgeräumt oder der Speicher wurde neu angelegt).', short: 'Datensatz nicht mehr vorhanden', retry: false };
+        return { kind: 'missing', message: tr("m_e9e60a2fb844"), short: tr("m_12e9f68a8824"), retry: false };
       }
       // no route: the module was off when Home Assistant started (routes are registered with the first start)
-      return { kind: 'off', message: NOT_RUNNING_TEXT, short: 'Self-Healing läuft nicht', retry: true };
+      return { kind: 'off', message: NOT_RUNNING_TEXT, short: tr("m_e22e6f44f1bb"), retry: true };
     case 410:
-      return { kind: 'gone', message: 'Die Integration wurde entladen.', short: 'Integration entladen', retry: false };
+      return { kind: 'gone', message: tr("m_981b953c110d"), short: tr("m_98ccc8fc6463"), retry: false };
     case 503:
-      if (err.code === 'not_running') return { kind: 'off', message: NOT_RUNNING_TEXT, short: 'Self-Healing läuft nicht', retry: true };
-      return { kind: 'failed', message: failed, short: 'Server nicht bereit', retry: true };
+      if (err.code === 'not_running') return { kind: 'off', message: NOT_RUNNING_TEXT, short: tr("m_e22e6f44f1bb"), retry: true };
+      return { kind: 'failed', message: failed, short: tr("m_f329d5f3bdab"), retry: true };
     case 400: {
       const field = err.details.field && CODE_RE.test(err.details.field) ? err.details.field : null;
-      return { kind: 'invalid', message: `Ungültige Anfrage${field ? ` (Feld ${field})` : ''}.`, short: 'ungültige Anfrage', retry: false };
+      return { kind: 'invalid', message: tr("m_f545fee23214", { p0: field ? ` (Feld ${field})` : '' }), short: tr("m_d8069196f319"), retry: false };
     }
     default:
-      return { kind: 'failed', message: failed, short: err.status !== null ? `Fehler ${err.status}` : 'keine Antwort vom Server', retry: true };
+      return { kind: 'failed', message: failed, short: err.status !== null ? tr("m_793596fc0e46", { p0: err.status }) : tr("m_f99fda495b23"), retry: true };
   }
 }
 
@@ -212,8 +253,8 @@ export function staleText(ts: number | null | undefined, err: unknown): string {
   const why = errorInfo(err).short;
   const when = timeText(ts);
   return when === UNKNOWN
-    ? `Aktualisieren fehlgeschlagen (${why}). Die Werte unten stammen aus einer früheren Antwort (Stand unbekannt) und können veraltet sein.`
-    : `Aktualisieren fehlgeschlagen (${why}). Die Werte unten sind vom ${when} und können veraltet sein.`;
+    ? tr("m_e29829aa5a23", { p0: why })
+    : tr("m_12314de1a1a9", { p0: why, p1: when });
 }
 
 // ── Reading values (unknown stays null) ─────────────────────────────────
@@ -824,13 +865,13 @@ export const causeStatusText = (c: string | null | undefined) => label(CAUSE_STA
 /** A cause code of Network Intelligence: missing (undefined) is unknown, an explicit null says "none". */
 export function causeText(c: Opt<string>): string {
   if (c === undefined) return UNKNOWN;
-  if (!c) return 'keine Ursache gemeldet';
+  if (!c) return tr("m_bb6320c99274");
   return CAUSE_TEXT[c] ?? c;
 }
 
 /** A router by the panel's label for Core router ids ("Router 111111"), when no name is known. */
 export function routerText(id: string | null | undefined): string {
-  return id ? routerLabel(id) : 'Router unbekannt';
+  return id ? routerLabel(id) : tr("m_a19ab088e321");
 }
 
 /** A router by its name from the overview (device or entry title), else by its short label. */
@@ -842,7 +883,7 @@ export function routerName(id: string | null | undefined, ov: Overview | null | 
 export type Tone = 'info' | 'warn' | 'critical' | 'muted' | 'ok';
 
 export function riskView(cls: number | null | undefined): { label: string; tone: Tone } {
-  if (cls === null || cls === undefined || !(cls in RISK_TEXT)) return { label: 'Risiko unbekannt', tone: 'muted' };
+  if (cls === null || cls === undefined || !(cls in RISK_TEXT)) return { label: tr("m_cb4c326f7185"), tone: 'muted' };
   return { label: RISK_TEXT[cls], tone: cls === 0 ? 'info' : cls === 1 ? 'info' : cls === 2 ? 'warn' : 'critical' };
 }
 
@@ -919,42 +960,45 @@ export function whatHappensText(actionType: string | null | undefined, params: R
   switch (actionType) {
     case 'service.restart':
       return params.service
-        ? `Der Dienst „${params.service}“ wird auf dem Router neu gestartet. Er lädt dabei seine gespeicherte Konfiguration; Clients können für einige Sekunden ohne diesen Dienst sein.`
-        : 'Ein Dienst wird auf dem Router neu gestartet (welcher, nennt der Server nicht).';
+        ? tr("m_9ac654c0f692", { p0: params.service })
+        : tr("m_0ace64913ee3");
     case 'wifi.radio_restart':
-      return 'Ein Funkmodul wird neu gestartet; WLAN-Clients darauf werden kurz getrennt.';
+      return tr("m_105d08bce3de");
     case 'interface.cycle':
-      return 'Eine Schnittstelle wird ab- und wieder angeschaltet; Verbindungen darüber werden kurz getrennt.';
+      return tr("m_7593f05aa9fe");
     case 'router.reboot':
-      return 'Der Router wird neu gestartet; alles an ihm ist für einige Minuten getrennt.';
+      return tr("m_0cba49d3e9fc");
     default:
-      return `${actionText(actionType)} wird auf dem Router ausgeführt.`;
+      return tr("m_900d4cc3dd9c", { p0: actionText(actionType) });
   }
 }
 
 /** The backup line of a record: a version, the server's reason why there is none, or unknown. */
 export function backupText(versionId: Opt<string>, reason: Opt<string>): string {
   if (typeof versionId === 'string') return `Sicherung ${versionId}`;
-  if (reason === 'not_available') return 'Keine Sicherung verfügbar.';
+  if (reason === 'not_available') return tr("m_c7af5a4db281");
   if (typeof reason === 'string') return reasonText(reason);
-  if (versionId === null && reason === null) return 'Keine Sicherung verknüpft.';
-  return `${UNKNOWN} (nicht in der Antwort)`;
+  if (versionId === null && reason === null) return tr("m_480bdb8b1f60");
+  return tr("m_0826477d9f92", { p0: UNKNOWN });
 }
 
-export const NO_ROLLBACK_TEXT =
-  'Es gibt keinen Rollback: Geht etwas schief, hilft nur Handarbeit am Router. Self-Healing prüft danach nach und sperrt den Router, wenn das Ergebnis unklar ist.';
-export const ACK_LABEL = 'Die gespeicherte Konfiguration ist die laufende';
-export const ACK_HINT =
-  'Ein Neustart lädt die gespeicherte Konfiguration. Wurde am Router etwas geändert und nicht gespeichert, geht es verloren – deshalb diese Bestätigung.';
+export let NO_ROLLBACK_TEXT =
+  tr("m_a7f5de10d1dd");
+onPanelLanguage(() => { NO_ROLLBACK_TEXT = tr("m_a7f5de10d1dd"); });
+export let ACK_LABEL = tr("m_720a8e6ab30c");
+onPanelLanguage(() => { ACK_LABEL = tr("m_720a8e6ab30c"); });
+export let ACK_HINT =
+  tr("m_be6bc7de81f6");
+onPanelLanguage(() => { ACK_HINT = tr("m_be6bc7de81f6"); });
 
 /** The text of one router box in the approval dialog (docs 18.10, 18.12): one sentence per reason. */
 export function neighbourAckText(n: Neighbour): string {
-  const who = n.name !== null ? `Router „${n.name}“` : `Ein Router ohne anzeigbaren Namen (Kennung ${n.token.slice(0, 6)}…)`;
+  const who = n.name !== null ? `Router „${n.name}“` : tr("m_8fe8c6488cc5", { p0: n.token.slice(0, 6) });
   const reasons = n.reasons ?? ['dns'];
   const parts: string[] = [];
-  if (reasons.includes('placement')) parts.push('hängt nicht hinter diesem Router');
+  if (reasons.includes('placement')) parts.push(tr("m_017e764e4cba"));
   if (reasons.includes('dns')) {
-    parts.push('ist abgeschaltet oder nutzt die Adresse dieses Routers weder selbst als DNS noch verteilt er sie an seine Geräte');
+    parts.push(tr("m_a27b1724d6f2"));
   }
   return `${who} ${parts.join(', und er ')}.`;
 }
@@ -965,21 +1009,28 @@ export function neighboursTitle(list: readonly Neighbour[]): string {
   if (dns && placement) return NEIGHBOURS_BOTH_TITLE;
   return placement ? PLACEMENT_TITLE : NEIGHBOURS_TITLE;
 }
-export const NEIGHBOURS_TITLE = 'Router ohne aktuelle Daten in Home Assistant – bitte jeden einzeln bestätigen:';
-export const PLACEMENT_TITLE = 'Router, die auch hinter diesem Router hängen könnten – bitte jeden einzeln bestätigen:';
-export const NEIGHBOURS_BOTH_TITLE = 'Router, deren Lage oder Zustand du vor der Freigabe bestätigst – bitte jeden einzeln:';
-export const PLACEMENT_HINT =
-  'Die Zahl der Router hinter diesem Router ist nur ein Mindestwert: Diese Router haben keinen Platz im Router-Baum oder hängen nur abgeleitet (nicht beobachtet) darin. Hängt einer doch dahinter, verliert er während der Aktion seine Verbindung.';
-export const NEIGHBOURS_HINT =
-  'Home Assistant kennt von diesen Routern gerade nichts Aktuelles (abgeschaltet, nicht geladen oder seit mindestens 30 Minuten nicht erreichbar; dann zeigten ihre letzten Daten keine Nutzung). Nutzt einer davon das DNS dieses Routers, wäre er während des Neustarts ohne Namensauflösung.';
-export const NEIGHBOURS_UNKNOWN_TEXT =
-  'Welche Router zu bestätigen sind, ist gerade nicht lesbar. Freigeben ist erst möglich, wenn die Liste wieder lesbar ist: bitte den Dialog schließen und neu laden.';
+export let NEIGHBOURS_TITLE = tr("m_2fbff333c7de");
+onPanelLanguage(() => { NEIGHBOURS_TITLE = tr("m_2fbff333c7de"); });
+export let PLACEMENT_TITLE = tr("m_35268aa9ee73");
+onPanelLanguage(() => { PLACEMENT_TITLE = tr("m_35268aa9ee73"); });
+export let NEIGHBOURS_BOTH_TITLE = tr("m_df904526753d");
+onPanelLanguage(() => { NEIGHBOURS_BOTH_TITLE = tr("m_df904526753d"); });
+export let PLACEMENT_HINT =
+  tr("m_0079a40da347");
+onPanelLanguage(() => { PLACEMENT_HINT = tr("m_0079a40da347"); });
+export let NEIGHBOURS_HINT =
+  tr("m_4d655528383b");
+onPanelLanguage(() => { NEIGHBOURS_HINT = tr("m_4d655528383b"); });
+export let NEIGHBOURS_UNKNOWN_TEXT =
+  tr("m_707fd47dae70");
+onPanelLanguage(() => { NEIGHBOURS_UNKNOWN_TEXT = tr("m_707fd47dae70"); });
 
-export const MANUAL_TITLE = 'Wiederherstellung von Hand nötig';
+export let MANUAL_TITLE = tr("m_0f39459f40f3");
+onPanelLanguage(() => { MANUAL_TITLE = tr("m_0f39459f40f3"); });
 export function manualText(n: number): string {
   return n === 1
-    ? '1 Vorgang endete ohne sicheres Ergebnis. Self-Healing weiß nicht, ob der Router wieder in Ordnung ist: bitte den Router selbst prüfen. Er bleibt gesperrt, bis ein Administrator die Sperre aufhebt.'
-    : `${n} Vorgänge endeten ohne sicheres Ergebnis. Self-Healing weiß nicht, ob die Router wieder in Ordnung sind: bitte die Router selbst prüfen. Sie bleiben gesperrt, bis ein Administrator die Sperre aufhebt.`;
+    ? tr("m_0e58e65abd05")
+    : tr("m_1c1f89f12900", { p0: n });
 }
 
 /** Yes, no, or unknown (never "no" for a missing value). */
@@ -1019,15 +1070,15 @@ export function durationText(s: number | null | undefined): string {
   if (min < 60) return `${min} min`;
   const h = Math.floor(min / 60);
   if (h < 48) return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
-  return `${Math.round(h / 24)} Tage`;
+  return tr("m_e228684e367e", { p0: Math.round(h / 24) });
 }
 
 // ── Holds, pause, modes ──────────────────────────────────────────────────
 
 export function holdEndText(hold: Hold): string {
-  if (hold.noEnd === true) return 'ohne Ende – nur ein Administrator hebt sie auf';
-  if (hold.remainingS !== null) return `endet in ${durationText(hold.remainingS)}`;
-  return 'Ende unbekannt';
+  if (hold.noEnd === true) return tr("m_21907203db9a");
+  if (hold.remainingS !== null) return tr("m_7c443f7fe89f", { p0: durationText(hold.remainingS) });
+  return tr("m_d9983471a118");
 }
 
 /** "<reason> – <end>" of a hold. */
@@ -1039,11 +1090,11 @@ export function holdText(hold: Hold): string {
 export function modeWhy(r: RouterRow, ov: Overview): string | null {
   if (r.configuredMode === null || r.effectiveMode === null || r.configuredMode === r.effectiveMode) return null;
   const why: string[] = [];
-  if (ov.status === 'module_disabled') why.push('Modul ausgeschaltet');
-  if (r.held === true) why.push('Router gesperrt');
-  if (ov.fleet.paused === true) why.push('Flotte pausiert');
-  if (ov.fleet.held === true) why.push('Flotte gesperrt');
-  return why.length ? why.join(', ') : 'Grund vom Server nicht genannt';
+  if (ov.status === 'module_disabled') why.push(tr("m_f2a58950dd7b"));
+  if (r.held === true) why.push(tr("m_7c5f54918b02"));
+  if (ov.fleet.paused === true) why.push(tr("m_b875f894ffb8"));
+  if (ov.fleet.held === true) why.push(tr("m_2985387ef4f4"));
+  return why.length ? why.join(', ') : tr("m_7ff0ac693cfe");
 }
 
 // ── Overview tiles (from the state counts; unknown when a state is missing) ──
@@ -1067,19 +1118,19 @@ function sumOf(byState: Readonly<Record<string, number>>, states: readonly strin
 
 export function tiles(ov: Overview): Tile[] {
   const by = ov.counts.byState;
-  const missing = 'Zahl vom Server nicht geliefert';
+  const missing = tr("m_f4135b6745e5");
   const t = (id: string, lbl: string, states: readonly string[], note: string): Tile => {
     const value = sumOf(by, states);
     return { id, label: lbl, value, note: value === null ? missing : note };
   };
   return [
-    { id: 'open', label: 'Offene Datensätze', value: ov.counts.open, note: ov.counts.open === null ? missing : 'noch nicht abgeschlossen' },
-    t('active', 'Laufende Reparaturen', ['executing', 'verifying', 'rollback_pending', 'rolling_back'], 'werden ausgeführt oder nachgeprüft'),
-    t('waiting', 'Wartende Freigaben', ['waiting_approval'], 'warten auf einen Administrator'),
-    t('resolved', 'Erfolgreiche Reparaturen', ['resolved'], 'behoben und nachgeprüft'),
-    t('failed', 'Fehlgeschlagene Reparaturen', ['failed', 'escalated', 'manual_recovery_required', 'rolled_back'], 'fehlgeschlagen, eskaliert oder von Hand'),
-    t('closed', 'Ohne Aktion abgeschlossen', ['cancelled', 'rejected'], 'Vorfall vorbei oder abgelehnt'),
-    { id: 'blocked', label: 'Blockierte riskante Aktionen', value: null, note: BLOCKED_RISKY_UNKNOWN },
+    { id: 'open', label: tr("m_02348233738a"), value: ov.counts.open, note: ov.counts.open === null ? missing : tr("m_8ddcf25c255a") },
+    t('active', tr("m_e198216729c4"), ['executing', 'verifying', 'rollback_pending', 'rolling_back'], tr("m_02145040ba46")),
+    t('waiting', tr("m_f4bd236b5a9e"), ['waiting_approval'], tr("m_77c5a22e8809")),
+    t('resolved', tr("m_a205f15f328c"), ['resolved'], tr("m_b60f5e532589")),
+    t('failed', tr("m_eaec41f67df1"), ['failed', 'escalated', 'manual_recovery_required', 'rolled_back'], tr("m_bc45ef825c0a")),
+    t('closed', tr("m_58bb81e42bf9"), ['cancelled', 'rejected'], tr("m_2a54f8be6258")),
+    { id: 'blocked', label: tr("m_731e56b5e09d"), value: null, note: BLOCKED_RISKY_UNKNOWN },
   ];
 }
 
@@ -1159,7 +1210,7 @@ export function routerIdsOf(rows: readonly ActionRow[], ov: Overview | null): st
 /** "Die neuesten 200 von 340." when the server holds more than it sent (and the numbers fit together). */
 export function cutText(list: ActionList): string | null {
   if (list.total === null || list.total <= list.actions.length || listMismatch(list)) return null;
-  return `Angezeigt werden die neuesten ${list.actions.length} von ${list.total} Datensätzen.`;
+  return tr("m_92005a487670", { p0: list.actions.length, p1: list.total });
 }
 
 /** The empty state ("Noch nichts beobachtet") only for a total of 0 and no row at all. */
@@ -1178,13 +1229,13 @@ export function listNotes(list: ActionList): string[] {
   const notes: string[] = [];
   if (list.unreadable > 0) {
     notes.push(list.unreadable === 1
-      ? '1 Datensatz nicht lesbar (in der Antwort, aber ohne gültige Kennung oder Form; er wird nicht angezeigt).'
-      : `${list.unreadable} Datensätze nicht lesbar (in der Antwort, aber ohne gültige Kennung oder Form; sie werden nicht angezeigt).`);
+      ? tr("m_2fc72aaa4406")
+      : tr("m_ce2eacb03e5b", { p0: list.unreadable }));
   }
   if (list.total === null) {
-    notes.push('Die Antwort nennt keine Gesamtzahl der Datensätze – ob es weitere gibt, ist unbekannt.');
+    notes.push(tr("m_d91567bdea70"));
   } else if (listMismatch(list)) {
-    notes.push(`Die Antwort passt nicht zusammen: Der Server meldet ${list.total} Datensätze, geliefert wurden ${list.received}.`);
+    notes.push(tr("m_4ea7df4504af", { p0: list.total, p1: list.received }));
   }
   return notes;
 }

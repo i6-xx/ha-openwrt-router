@@ -1,3 +1,5 @@
+[Deutsch](2026-12-06-topology-router-card.md) · [English](2026-12-06-topology-router-card.en.md)
+
 # Plan: Router-Karte nach Bild, Kabel Buchse zu Buchse, ziehbare Router
 
 ## Status

@@ -1,3 +1,5 @@
+[Deutsch](traffic-analytics.md) · [English](traffic-analytics.en.md)
+
 # Traffic Analytics
 
 <!-- Nutzerdoku ab 1.49.0. Keine IPs, MACs, Hostnamen echter Geräte, Passwörter oder Tokens;

@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * TlSg3424Face — front panel of the TP-Link TL-SG3424 as live SVG.
  *
@@ -10,9 +12,8 @@
  * prefers-reduced-motion. Each jack is a button: tapping it selects the port.
  */
 
-import React from 'react';
-import type { SwitchPort } from '../types';
 import { LED_GLYPH, ledState, portNumber } from '../switch/switchModel';
+import type { SwitchPort } from '../types';
 import { switchActLed, switchGigLed } from './deviceModel';
 
 export interface FaceMarks {
@@ -64,6 +65,7 @@ const f = (n: number) => Number(n.toFixed(2));
 
 /** RJ45 outline as in the data sheet sketch; flip = latch on top (upper row). */
 function Rj45({ x, y, w, h, flip }: { x: number; y: number; w: number; h: number; flip: boolean }) {
+  useLanguage();
   const nh = h * 0.16, nw = w * 0.36, st = h * 0.1, sx = w * 0.07;
   const nx0 = x + (w - nw) / 2, nx1 = x + (w + nw) / 2;
   let d: string, pinsY: number;
@@ -88,8 +90,9 @@ function Rj45({ x, y, w, h, flip }: { x: number; y: number; w: number; h: number
 
 /** One LED: dark disc, plus a lit core with glow when on. */
 function Led({ x, y, state, variant, r = 2.6 }: { x: number; y: number; state: 'off' | 'on' | 'act' | 'blink'; variant?: number; r?: number }) {
+  useLanguage();
   if (state === 'off') return <circle cx={f(x)} cy={f(y)} r={r} className="sg-led-off" />;
-  const cls = state === 'act' ? `dev-led dev-led--act dev-led--act${variant ?? 0}` : state === 'blink' ? 'dev-led dev-led--blink' : 'dev-led';
+  const cls = state === 'act' ? `dev-led dev-led--act dev-led--act${variant ?? 0}` : state === 'blink' ? "dev-led dev-led--blink" : 'dev-led';
   return (
     <>
       <circle cx={f(x)} cy={f(y)} r={f(r + 0.2)} className="sg-led-base" />
@@ -102,6 +105,7 @@ function Led({ x, y, state, variant, r = 2.6 }: { x: number; y: number; state: '
 }
 
 export function TlSg3424Face({ ports, reachable, marks, selected, onSelect, describe, label }: Props) {
+  useLanguage();
   const byNumber = new Map<number, SwitchPort>();
   for (const p of ports) {
     const n = portNumber(p);
@@ -117,28 +121,28 @@ export function TlSg3424Face({ ports, reachable, marks, selected, onSelect, desc
         <rect x={1.5} y={1.5} width={DW - 3} height={DH - 3} rx={2.5} className="sg-bezel" />
         <path d="M3,4 h11 q-6,0 -6,6 v80 q0,6 6,6 h-11 z" className="sg-earshade" />
         <rect x={14} y={4} width={112} height={92} rx={7} className="sg-logoplate" />
-        <text x={33} y={27} className="sg-brand">TP-LINK</text>
-        <text x={34} y={38} className="sg-model">TL-SG3424</text>
+        <text x={33} y={27} className="sg-brand">{tr("m_9d324bca1967")}</text>
+        <text x={34} y={38} className="sg-model">{tr("m_a43203675733")}</text>
         <g transform="translate(33,62)">
           <rect x={0} y={-7.2} width={13} height={9} rx={4.5} className="sg-jsbadge" />
-          <text x={2.2} y={0} className="sg-jsjet">Jet</text>
-          <text x={14} y={0} className="sg-js">Stream</text>
+          <text x={2.2} y={0} className="sg-jsjet">{tr("m_fd2fb60fc7df")}</text>
+          <text x={14} y={0} className="sg-js">{tr("m_1eec3071dd26")}</text>
         </g>
-        <text x={33} y={75} className="sg-sub">L2 Managed Switch</text>
+        <text x={33} y={75} className="sg-sub">{tr("m_4475dee1af10")}</text>
         <path d="M126,4 h866 a4,4 0 0 1 4,4 v84 a4,4 0 0 1 -4,4 h-866 z" className="sg-panel" />
         <rect x={133} y={8} width={857} height={84} rx={2} className="sg-inset" />
 
         {/* Power / System */}
-        <text x={PWR[0]} y={PWR[1] - 6} className="sg-lbl" textAnchor="middle">Power</text>
-        <text x={SYS[0]} y={SYS[1] - 6} className="sg-lbl" textAnchor="middle">System</text>
+        <text x={PWR[0]} y={PWR[1] - 6} className="sg-lbl" textAnchor="middle">{tr("m_848e96567d6b")}</text>
+        <text x={SYS[0]} y={SYS[1] - 6} className="sg-lbl" textAnchor="middle">{tr("m_6725e7bbcd28")}</text>
         <Led x={PWR[0]} y={PWR[1]} r={2.9} state={up ? 'on' : 'off'} />
         <Led x={SYS[0]} y={SYS[1]} r={2.9} state={up ? 'blink' : 'off'} />
 
         {/* LED matrix */}
         <path d={`M${f(x0)},33 v-3 h${f((x1 - x0) / 2 - 15)} m30,0 h${f((x1 - x0) / 2 - 15)} v3`} className="sg-bracket" />
-        <text x={f((x0 + x1) / 2)} y={31.2} className="sg-lbl" textAnchor="middle">Link/Act</text>
+        <text x={f((x0 + x1) / 2)} y={31.2} className="sg-lbl" textAnchor="middle">{tr("m_d64ab72e6a1e")}</text>
         <path d={`M${f(x0)},89 v3 h${f((x1 - x0) / 2 - 17)} m34,0 h${f((x1 - x0) / 2 - 17)} v-3`} className="sg-bracket" />
-        <text x={f((x0 + x1) / 2)} y={93.2} className="sg-lbl" textAnchor="middle">1000Mbps</text>
+        <text x={f((x0 + x1) / 2)} y={93.2} className="sg-lbl" textAnchor="middle">{tr("m_5977b16096e8")}</text>
         <line x1={f(x0)} y1={61.2} x2={f(x1)} y2={61.2} className="sg-dash" />
         {PORTS.map(n => {
           const p = byNumber.get(n);
@@ -159,7 +163,7 @@ export function TlSg3424Face({ ports, reachable, marks, selected, onSelect, desc
         {/* Console */}
         <rect x={CONSOLE.x} y={CONSOLE.y} width={CONSOLE.w} height={CONSOLE.h} rx={1} className="sg-blockframe" />
         <Rj45 x={CONSOLE.x + 5} y={CONSOLE.y + 6} w={CONSOLE.w - 10} h={CONSOLE.h - 11} flip={false} />
-        <text x={CONSOLE.x + CONSOLE.w / 2} y={CONSOLE.y + CONSOLE.h + 7} className="sg-lbl" textAnchor="middle">Console</text>
+        <text x={CONSOLE.x + CONSOLE.w / 2} y={CONSOLE.y + CONSOLE.h + 7} className="sg-lbl" textAnchor="middle">{tr("m_29a40861bafe")}</text>
 
         {/* Port blocks */}
         {BLOCKS_X.map(bx => (
@@ -175,7 +179,7 @@ export function TlSg3424Face({ ports, reachable, marks, selected, onSelect, desc
           const glyph = p ? LED_GLYPH[state] : '';
           const conflict = !!m && m.conflicts.length > 0;
           const isSel = p != null && selected === p.ifIndex;
-          const text = p ? describe(p.ifIndex) ?? `Port ${n}` : `Port ${n} · keine Daten`;
+          const text = p ? describe(p.ifIndex) ?? `Port ${n}` : tr("m_235b837add66", { p0: n });
           const markGlyphs = [
             m?.gateway ? { g: '▲', c: 'gw' } : null,
             m && m.routers.length > 0 ? { g: '▼', c: 'router' } : null,
@@ -222,7 +226,7 @@ export function TlSg3424Face({ ports, reachable, marks, selected, onSelect, desc
               <rect x={f(x + 0.6)} y={SFP.y} width={f(SFP.w - 1.2)} height={SFP.h} className="sg-sfp" />
               <rect x={x + 3} y={SFP.y + 3} width={SFP.w - 6} height={SFP.h - 6} className="sg-sfpin" />
               <rect x={x + 5} y={SFP.y + SFP.h - 6.5} width={SFP.w - 10} height={2} className="sg-sfpspring" />
-              <text x={f(x + SFP.w / 2)} y={SFP.y - 5} className="sg-num" textAnchor="middle">{21 + i}F</text>
+              <text x={f(x + SFP.w / 2)} y={SFP.y - 5} className="sg-num" textAnchor="middle">{21 + i}{tr("m_f67ab10ad4e4")}</text>
             </g>
           );
         })}

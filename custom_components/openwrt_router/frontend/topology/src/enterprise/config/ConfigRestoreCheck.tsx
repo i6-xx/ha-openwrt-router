@@ -1,3 +1,5 @@
+import { localized, t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * ConfigRestoreCheck — restore assistant (plan 7.7). Version → compatibility
  * (R12) → preview → explicit confirmation → export + manual instructions +
@@ -5,35 +7,35 @@
  * route, and this view has no button that would call one.
  */
 
-import React, { useEffect, useReducer, useState } from 'react';
-import type { ConfigApi, Version } from './configTypes';
-import {
-  FINDING_TEXT,
-  REASON_LABEL,
-  VERIFY_CHECKLIST,
-  WARNING_TEXT,
-  formatTime,
-  label,
-  restoreCanProceed,
-  restoreImpact,
-  restoreInit,
-  restoreKeyText,
-  restoreReduce,
-  restorableVersions,
-  stepText,
-  type RestoreWizardStep,
-} from './configLogic.ts';
-import { ConfigDiffList } from './ConfigDiffView';
+import { useEffect, useReducer, useState } from 'react';
 import { ConfigExportFlow, ConfigModal } from './ConfigApprovalDialog';
+import { ConfigDiffList } from './ConfigDiffView';
+import {
+	FINDING_TEXT,
+	REASON_LABEL,
+	VERIFY_CHECKLIST,
+	WARNING_TEXT,
+	formatTime,
+	label,
+	restorableVersions,
+	restoreCanProceed,
+	restoreImpact,
+	restoreInit,
+	restoreKeyText,
+	restoreReduce,
+	stepText,
+	type RestoreWizardStep,
+} from './configLogic.ts';
+import type { ConfigApi, Version } from './configTypes';
 import { Badge, ErrorBox, Notice, RiskBadge, Skeleton } from './configUi';
 
-const STEPS: Array<{ id: RestoreWizardStep | 'select'; title: string }> = [
+const STEPS: Array<{ id: RestoreWizardStep | 'select'; title: string }> = localized([
   { id: 'select', title: 'Version' },
   { id: 'compat', title: 'Kompatibilität' },
   { id: 'preview', title: 'Vorschau' },
   { id: 'confirm', title: 'Bestätigung' },
   { id: 'guide', title: 'Export & Anleitung' },
-];
+]);
 
 export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName, readOnly, onClose }: {
   api: ConfigApi;
@@ -43,6 +45,7 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
   readOnly?: boolean;
   onClose: () => void;
 }) {
+  useLanguage();
   const candidates = restorableVersions(versions);
   const [s, dispatch] = useReducer(restoreReduce, initialBackupId, restoreInit);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
@@ -62,26 +65,24 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
   const impact = s.plan ? restoreImpact(s.plan) : null;
 
   return (
-    <ConfigModal title={`Wiederherstellung vorbereiten – ${routerName}`} onClose={onClose}>
+    <ConfigModal title={tr("m_dd36400964e2", { p0: routerName })} onClose={onClose}>
       <div className="cfg-stack">
         <Notice tone="error">
-          <strong>Nicht automatisch reversibel.</strong> Diese Ansicht führt nichts auf dem Router aus. Sie prüft die
-          Version, zeigt die Folgen und liefert das Archiv mit einer Anleitung; einspielen musst du es selbst.
-        </Notice>
-        <ol className="cfg-stepper" aria-label="Schritte">
-          {STEPS.map((x, i) => (
+          <strong>{tr("m_c49ac161cdc9")}</strong>{tr("m_d35a20625c3e")}</Notice>
+        <ol className="cfg-stepper" aria-label={tr("m_4ca5384a22e0")}>
+          {translateMessage(STEPS.map((x, i) => (
             <li key={x.id} className={`cfg-stepper__item${i === current ? ' active' : ''}${i < current ? ' done' : ''}`}
               aria-current={i === current ? 'step' : undefined}>
               <span className="cfg-stepper__num">{i + 1}</span>
-              <span className="cfg-stepper__label">{x.title}</span>
+              <span className="cfg-stepper__label">{translateMessage(x.title)}</span>
             </li>
-          ))}
+          )))}
         </ol>
 
         {s.step === 'compat' && (
           <>
             <label className="diag-field diag-field--block">
-              <span className="diag-field__label">Version</span>
+              <span className="diag-field__label">{tr("m_dd167905de0d")}</span>
               <select value={s.backupId} onChange={e => dispatch({ type: 'select', backupId: e.target.value })}>
                 {candidates.map(v => (
                   <option key={v.backupId} value={v.backupId}>
@@ -96,10 +97,10 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
             {s.plan && impact && (
               <>
                 {s.plan.compatible
-                  ? <Notice tone="ok">Die Version passt grundsätzlich zu diesem Router.</Notice>
-                  : <Notice tone="error"><strong>Nicht kompatibel.</strong> Die Wiederherstellung ist blockiert; bitte abbrechen.</Notice>}
-                <FindingList title="Blockierend" tone="critical" codes={impact.blocking.map(f => f.code)} />
-                <FindingList title="Hinweise" tone="warn" codes={impact.warnings.map(f => f.code)} />
+                  ? <Notice tone="ok">{tr("m_ce8bdbc317d5")}</Notice>
+                  : <Notice tone="error"><strong>{tr("m_98d2e9b5cd5d")}</strong>{tr("m_31f6e409a49b")}</Notice>}
+                <FindingList title={tr("m_e4b022fbf754")} tone="critical" codes={impact.blocking.map(f => f.code)} />
+                <FindingList title={tr("m_b791a5686bab")} tone="warn" codes={impact.warnings.map(f => f.code)} />
               </>
             )}
           </>
@@ -108,11 +109,11 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
         {s.step === 'preview' && s.plan && impact && (
           <>
             <div className="diag-facts">
-              <Fact label="Neustart nötig" value={impact.reboot ? 'Ja' : 'Nein'} tone={impact.reboot ? 'warn' : undefined} />
-              <Fact label="Verbindungsabbruch möglich" value={impact.connectionRisk ? 'Ja' : 'Unwahrscheinlich'}
+              <Fact label={tr("m_d5e65cbec286")} value={impact.reboot ? "Ja" : "Nein"} tone={impact.reboot ? 'warn' : undefined} />
+              <Fact label={tr("m_83e84ba0378b")} value={impact.connectionRisk ? "Ja" : "Unwahrscheinlich"}
                 tone={impact.connectionRisk ? 'critical' : undefined} />
-              <Fact label="Betroffene Bereiche" value={String(impact.areas.length)} />
-              <Fact label="Kritische Änderungen" value={String(impact.critical.length)}
+              <Fact label={tr("m_4ca1446a1b5b")} value={String(impact.areas.length)} />
+              <Fact label={tr("m_7b8eedbfedf9")} value={String(impact.critical.length)}
                 tone={impact.critical.length ? 'critical' : undefined} />
             </div>
             {impact.areas.length > 0 && (
@@ -122,7 +123,7 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
                     <span>{a.label}</span>
                     <span className="diag-muted">{a.count}</span>
                     <RiskBadge risk={a.maxRisk} />
-                    {a.critical && <Badge tone="critical">kritisch</Badge>}
+                    {a.critical && <Badge tone="critical">{tr("m_2afafbd0be5f")}</Badge>}
                   </li>
                 ))}
               </ul>
@@ -132,11 +133,11 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
                 {s.plan.warnings.map(w => <li key={w}>{WARNING_TEXT[w] ?? restoreKeyText(w)}</li>)}
               </ul>
             )}
-            <div className="cfg-subtitle">Geplante Schritte</div>
+            <div className="cfg-subtitle">{tr("m_047591571115")}</div>
             <ol className="cfg-list">
               {s.plan.steps.map(st => <li key={`${st.order}-${st.action}`}>{stepText(st)}</li>)}
             </ol>
-            <div className="cfg-subtitle">Geplante Änderungen gegenüber dem aktuellen Stand</div>
+            <div className="cfg-subtitle">{tr("m_e405b0cb508e")}</div>
             <ConfigDiffList changes={s.plan.changes} />
           </>
         )}
@@ -144,32 +145,30 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
         {s.step === 'confirm' && impact && (
           <>
             <ul className="cfg-list cfg-list--warn">
-              <li>Die Wiederherstellung ist <strong>nicht automatisch reversibel</strong>.</li>
-              {impact.reboot && <li>Der Router startet neu; WLAN und Netzwerk fallen kurz aus.</li>}
+              <li>{tr("m_60dbb912572d")}<strong>{tr("m_6205ceddf406")}</strong>.</li>
+              {impact.reboot && <li>{tr("m_41ce4bb40237")}</li>}
               {impact.connectionRisk && (
-                <li>Die Verbindung zu Home Assistant kann abbrechen. Konsole oder Failsafe-Modus bereithalten.</li>
+                <li>{tr("m_eb81e180d3a0")}</li>
               )}
-              <li>Passwörter, SSH-Schlüssel und Zertifikate werden auf den Stand der Version zurückgesetzt.</li>
+              <li>{tr("m_88f96d6508e1")}</li>
             </ul>
             <label className="diag-check cfg-confirm">
               <input type="checkbox" checked={s.understood}
                 onChange={e => dispatch({ type: 'understood', value: e.target.checked })} />
-              Ich habe verstanden: Die Wiederherstellung ist nicht automatisch reversibel, kann die Verbindung
-              unterbrechen und wird von mir selbst von Hand ausgeführt.
-            </label>
+              {tr("m_d1c45ab6338f")}</label>
           </>
         )}
 
         {s.step === 'guide' && s.plan && version && (
           <>
-            <div className="cfg-subtitle">1. Archiv exportieren</div>
+            <div className="cfg-subtitle">{tr("m_70afc7f7c42b")}</div>
             <ConfigExportFlow api={api} version={version} readOnly={readOnly} />
-            <div className="cfg-subtitle">2. Von Hand wiederherstellen</div>
+            <div className="cfg-subtitle">{tr("m_65c06143f6b3")}</div>
             <ol className="cfg-list">
               {s.plan.steps.map(st => <li key={`${st.order}-${st.action}`}>{stepText(st)}</li>)}
               {s.plan.instructions.map(k => <li key={k}>{restoreKeyText(k)}</li>)}
             </ol>
-            <div className="cfg-subtitle">3. Danach prüfen</div>
+            <div className="cfg-subtitle">{tr("m_0059c880da71")}</div>
             <ul className="cfg-checklist">
               {VERIFY_CHECKLIST.map((item, i) => (
                 <li key={item}>
@@ -186,16 +185,15 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
 
         <div className="diag-actions cfg-wizard__nav">
           {current > 1 && (
-            <button type="button" className="diag-btn cfg-btn" onClick={() => dispatch({ type: 'back' })}>Zurück</button>
+            <button type="button" className="diag-btn cfg-btn" onClick={() => dispatch({ type: 'back' })}>{tr("m_548611ce58f7")}</button>
           )}
           {s.step !== 'guide' && (
             <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={!restoreCanProceed(s)}
               onClick={() => dispatch({ type: 'next' })}>
-              Weiter
-            </button>
+              {tr("m_1e14bdf34c3b")}</button>
           )}
           <button type="button" className="diag-btn cfg-btn" onClick={onClose}>
-            {s.step === 'guide' ? 'Fertig' : 'Abbrechen'}
+            {s.step === 'guide' ? tr("m_25d52d7e8665") : tr("m_f7ff1178af20")}
           </button>
         </div>
       </div>
@@ -204,6 +202,7 @@ export function ConfigRestoreCheck({ api, versions, initialBackupId, routerName,
 }
 
 function FindingList({ title, tone, codes }: { title: string; tone: 'critical' | 'warn'; codes: string[] }) {
+  useLanguage();
   if (codes.length === 0) return null;
   return (
     <div>
@@ -216,9 +215,10 @@ function FindingList({ title, tone, codes }: { title: string; tone: 'critical' |
 }
 
 function Fact({ label: name, value, tone }: { label: string; value: string; tone?: 'warn' | 'critical' }) {
+  useLanguage();
   return (
     <div className="diag-fact">
-      <span className="diag-fact__label">{name}</span>
+      <span className="diag-fact__label">{translateMessage(name)}</span>
       <span className={`diag-fact__value${tone ? ` cfg-text-${tone}` : ''}`}>{value}</span>
     </div>
   );

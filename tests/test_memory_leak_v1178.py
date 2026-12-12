@@ -1,19 +1,19 @@
-"""Memory-Leak Diagnose für v1.17.8.
+"""Memory-Leak Diagnosis for v1.17.8.
 
-Hintergrund: Nutzer meldete wiederholten HA-Crash ("HA war wieder down").
-Verdacht: Speicherleck im Topology-Pfad. Dieser Test ruft den Hot Path
-(`_detect_inter_router_edges`) und einen Multi-Router-Mesh-Setup wiederholt
-auf und überwacht Heap (tracemalloc) + RSS (psutil).
+Background: Users reported repeated HA crash ("HA was down again").
+Suspicion: storage leak in the topology path. This Test Calls for the Hot Path
+(`_detect_inter_router_edges`) and a multi-router mesh setup repeated
+Heap (tracemalloc) + RSS (psutil)
 
-Zwei Szenarien:
-  1. **Pure aggregator loop:** 500× `_detect_inter_router_edges` mit 5 Routern
-     (Gateway + 2 wired AP + 1 Repeater + 1 mesh_member + 1 Default-Hostname).
-  2. **Client-dedup hot path:** 500× `_deduplicate_clients` mit 200 Clients
-     auf 4 APs (Roaming-Szenario).
+Two scenarios:
+  1. **Pure aggregator loop:** 500x `_detect_inter_router_edges` with 5 routers
+     (Gateway + 2 wired AP + 1 repeater + 1 mesh_member + 1 default hostname).
+  2. **Client-dedup hot path:** 500x `_deduplicate_clients` with 200 clients
+     on 4 APs (roaming scenario).
 
-Schwellen:
-  - Heap-Wachstum < 2 MB nach 500 Iterationen
-  - RSS-Wachstum < 5 MB (RSS schwankt fragmentations-bedingt)
+Thresholds:
+  Heap growth < 2 MB after 500 iterations
+  - RSS growth < 5 MB (RSS fluctuates due to fragmentation)
 """
 from __future__ import annotations
 

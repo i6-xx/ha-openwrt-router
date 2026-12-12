@@ -1241,7 +1241,7 @@ async def test_p3_3_an_odd_or_missing_explanation_stays_null(
     world: World,
 ) -> None:
     """main sent ``explanation: null`` for both; the tab then reads
-    'keine Erklärung vom Server'. The loop block lives beside it."""
+    'no explanation from the server'. The loop block lives beside it."""
     engine = await world.start()
     world.open("inc-1")
     record = world.of("inc-1")

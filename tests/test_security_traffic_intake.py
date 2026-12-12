@@ -115,7 +115,7 @@ async def test_an_indicator_is_a_timeline_note_never_an_incident(
     assert note["evidence_ref"] == REF
     assert note["type"] == "unusual_traffic_volume"
     assert note["severity"] == "info" and note["category"] == "system"
-    assert "Angriff" in note["text"]  # "kein Beleg für einen Angriff"
+    assert "Angriff" in note["text"]  # "No evidence of an attack"
     # no traffic pseudonym is kept, no incident, no trust indicator
     assert CLI not in repr(center.timeline) and PID not in repr(center.timeline)
     assert note["client_ref"] is None and note["has_client"] is False

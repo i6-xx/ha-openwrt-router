@@ -104,7 +104,7 @@ test('every code in the recorded route answers is shown in German (no raw code o
 test('incident and cause texts are the panel\'s own (utils/intel.ts), so both say the same', () => {
   const intel = readFileSync(join(here, '../../utils/intel.ts'), 'utf8');
   const table = name => {
-    const m = new RegExp(`const ${name}: Record<string, string> = \\{([\\s\\S]*?)\\n\\};`).exec(intel);
+    const m = new RegExp(`const ${name}: Record<string, string> = (?:localized\\()?\\{([\\s\\S]*?)\\n\\}\\)?;`).exec(intel);
     assert.ok(m, name);
     const out = {};
     for (const x of m[1].matchAll(/^\s+([a-z0-9_]+): '((?:[^'\\]|\\.)*)',/gm)) out[x[1]] = x[2];

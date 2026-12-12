@@ -1,3 +1,5 @@
+[Deutsch](2026-12-06-self-healing-c2-schreibweg.md) · [English](2026-12-06-self-healing-c2-schreibweg.en.md)
+
 # Plan: Self-Healing Paket C2 – der Schreibweg
 
 <!-- Ablage: docs/plans/2026-12-06-self-healing-c2-schreibweg.md · eigener Doku-PR nach der

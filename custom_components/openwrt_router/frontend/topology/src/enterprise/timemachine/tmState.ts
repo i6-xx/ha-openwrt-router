@@ -1,3 +1,4 @@
+import { localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * tmState.ts — pure logic of the views "Zustand" and "Vergleich" of the
  * "Zeitreise" tab, of its export and of its jumps into other Enterprise tabs
@@ -23,65 +24,91 @@
 import { num } from '../../utils/format.ts';
 import { fmtRate, scrub } from '../traffic/trafficLogic.ts';
 import {
-  CLIENT_RE, CUSTOM_WINDOW, ROUTER_ID_RE, TAB_ID, bandText, clientLabel, cursorOf, isoUtc, parseMark, refOf,
-  routerOptionLabel, startText,
+	CLIENT_RE, CUSTOM_WINDOW, ROUTER_ID_RE, TAB_ID, bandText, clientLabel, cursorOf, isoUtc, parseMark, refOf,
+	routerOptionLabel, startText,
 } from './tmLogic.ts';
 import {
-  DISABLED_SUMMARY_EVENTS, DISABLED_SUMMARY_MANY, DISABLED_SUMMARY_ONE, DISABLED_SUMMARY_SAME,
-  EXPORT_UNAVAILABLE_TEXT, GLOBAL_REASON_TEXT, JUMP_KIND_TAB, JUMP_OBJECT, JUMP_REF_TAB, JUMP_TAB_TEXT, PART_STATE_TEXT, RADIO_BAND_TEXT,
-  RADIO_NOT_SEEN, RADIO_STATE_TEXT, ROLE_TEXT, SOURCE_TEXT, STATE_REASON_TEXT, TITLE_TEXT,
+	DISABLED_SUMMARY_EVENTS, DISABLED_SUMMARY_MANY, DISABLED_SUMMARY_ONE, DISABLED_SUMMARY_SAME,
+	EXPORT_UNAVAILABLE_TEXT, GLOBAL_REASON_TEXT, JUMP_KIND_TAB, JUMP_OBJECT, JUMP_REF_TAB, JUMP_TAB_TEXT, PART_STATE_TEXT, RADIO_BAND_TEXT,
+	RADIO_NOT_SEEN, RADIO_STATE_TEXT, ROLE_TEXT, SOURCE_TEXT, STATE_REASON_TEXT, TITLE_TEXT,
 } from './tmTexts.ts';
 import type {
-  Change, ClientItem, ClientsPart, CompareAnswer, CompareQuery, ConfigItem, IncidentItem, JumpTarget, Known, Mark,
-  OtherSources, Part, RadioChange, RadioItem, RouterChange, RouterState, Severity, StateAnswer, StateQuery, TrafficWan, UplinkValue,
-  UtilizationRadio,
+	Change, ClientItem, ClientsPart, CompareAnswer, CompareQuery, ConfigItem, IncidentItem, JumpTarget, Known, Mark,
+	OtherSources, Part, RadioChange, RadioItem, RouterChange, RouterState, Severity, StateAnswer, StateQuery, TrafficWan, UplinkValue,
+	UtilizationRadio,
 } from './tmTypes';
 
 export { CUSTOM_WINDOW };
 
 // ── Texts ────────────────────────────────────────────────────────────────
 
-export const STATE_VIEW_TITLE = 'Zustand';
-export const COMPARE_VIEW_TITLE = 'Vergleich';
-export const STATE_LOADING_TEXT = 'Zustand wird geladen …';
-export const COMPARE_LOADING_TEXT = 'Vergleich wird geladen …';
-export const UNKNOWN = 'unbekannt';
-export const UNKNOWN_TITLE = 'Für diesen Zeitpunkt ist kein Zustand bekannt.';
-export const DERIVED_TITLE = 'Aus aufgezeichneten Ereignissen erschlossen, nicht direkt gemessen.';
-export const STATE_UNAVAILABLE_TEXT = 'Der Zustand ist noch nicht verfügbar.';
-export const NOTHING_CHANGED = 'Zwischen diesen Zeitpunkten hat sich nichts geändert.';
-export const SAME_BUT_EVENTS = 'Die Zustände zu beiden Zeitpunkten sind gleich; dazwischen gab es Ereignisse.';
+export let STATE_VIEW_TITLE = tr("m_630d1a734a83");
+onPanelLanguage(() => { STATE_VIEW_TITLE = tr("m_630d1a734a83"); });
+export let COMPARE_VIEW_TITLE = tr("m_79a63c24b8cc");
+onPanelLanguage(() => { COMPARE_VIEW_TITLE = tr("m_79a63c24b8cc"); });
+export let STATE_LOADING_TEXT = tr("m_77950f7eb81f");
+onPanelLanguage(() => { STATE_LOADING_TEXT = tr("m_77950f7eb81f"); });
+export let COMPARE_LOADING_TEXT = tr("m_8950a2842fbc");
+onPanelLanguage(() => { COMPARE_LOADING_TEXT = tr("m_8950a2842fbc"); });
+export let UNKNOWN = tr("m_a418e69e9fbe");
+onPanelLanguage(() => { UNKNOWN = tr("m_a418e69e9fbe"); });
+export let UNKNOWN_TITLE = tr("m_958fcf40320f");
+onPanelLanguage(() => { UNKNOWN_TITLE = tr("m_958fcf40320f"); });
+export let DERIVED_TITLE = tr("m_170212743179");
+onPanelLanguage(() => { DERIVED_TITLE = tr("m_170212743179"); });
+export let STATE_UNAVAILABLE_TEXT = tr("m_d347843cea4a");
+onPanelLanguage(() => { STATE_UNAVAILABLE_TEXT = tr("m_d347843cea4a"); });
+export let NOTHING_CHANGED = tr("m_2d52b32932e7");
+onPanelLanguage(() => { NOTHING_CHANGED = tr("m_2d52b32932e7"); });
+export let SAME_BUT_EVENTS = tr("m_441870ab5a68");
+onPanelLanguage(() => { SAME_BUT_EVENTS = tr("m_441870ab5a68"); });
 /** Other sources of the window could not be read (or the server sent none): nothing is "unchanged". */
-export const OTHER_UNKNOWN_ONE = 'Ob dazwischen etwas geschah, ist unbekannt: Eine Quelle ließ sich nicht lesen.';
-export const OTHER_UNKNOWN_MANY = 'Ob dazwischen etwas geschah, ist unbekannt: Mehrere Quellen ließen sich nicht lesen.';
-export const OTHER_UNKNOWN_NONE = 'Ob dazwischen etwas geschah, ist unbekannt: Die anderen Module wurden nicht gelesen.';
+export let OTHER_UNKNOWN_ONE = tr("m_256494df0948");
+onPanelLanguage(() => { OTHER_UNKNOWN_ONE = tr("m_256494df0948"); });
+export let OTHER_UNKNOWN_MANY = tr("m_fc6e46bbe853");
+onPanelLanguage(() => { OTHER_UNKNOWN_MANY = tr("m_fc6e46bbe853"); });
+export let OTHER_UNKNOWN_NONE = tr("m_cdfdc4aa1c1e");
+onPanelLanguage(() => { OTHER_UNKNOWN_NONE = tr("m_cdfdc4aa1c1e"); });
 /** A part of the state the server could not read (traffic, utilization, versions, incidents). */
-export const PART_UNREADABLE_TEXT = 'Konnte nicht gelesen werden.';
+export let PART_UNREADABLE_TEXT = tr("m_412736bfc97a");
+onPanelLanguage(() => { PART_UNREADABLE_TEXT = tr("m_412736bfc97a"); });
 /** Radios `partial` with reason not_observed (one stayed off across a restart). */
-export const RADIOS_NOT_OBSERVED_TEXT = 'Nicht alle Funkmodule sind bekannt: Eines blieb über einen Neustart aus.';
+export let RADIOS_NOT_OBSERVED_TEXT = tr("m_1a1edb2e2e87");
+onPanelLanguage(() => { RADIOS_NOT_OBSERVED_TEXT = tr("m_1a1edb2e2e87"); });
 /** Field errors and notes of a local time on a clock change (Europe/Berlin and the like). */
-export const LOCAL_GAP_TEXT = 'Diese Uhrzeit gibt es wegen der Zeitumstellung nicht.';
-export const LOCAL_TWICE_TEXT = 'Diese Uhrzeit gibt es wegen der Zeitumstellung zweimal; gezeigt wird die erste.';
-export const COMPARE_PICK_TEXT = '„Von“ und „Bis“ wählen.';
-export const STATE_PICK_TEXT = 'Einen Zeitpunkt wählen.';
-export const EXPORT_CONFIRM_TEXT =
-  'Der Export enthält die Marken des gewählten Zeitfensters ohne Namen und ohne Client-Verläufe. Er wird im Audit-Protokoll vermerkt.';
+export let LOCAL_GAP_TEXT = tr("m_4b189ae485c5");
+onPanelLanguage(() => { LOCAL_GAP_TEXT = tr("m_4b189ae485c5"); });
+export let LOCAL_TWICE_TEXT = tr("m_2aa88005a9fd");
+onPanelLanguage(() => { LOCAL_TWICE_TEXT = tr("m_2aa88005a9fd"); });
+export let COMPARE_PICK_TEXT = tr("m_767062d6cab2");
+onPanelLanguage(() => { COMPARE_PICK_TEXT = tr("m_767062d6cab2"); });
+export let STATE_PICK_TEXT = tr("m_b15d4a2c34ab");
+onPanelLanguage(() => { STATE_PICK_TEXT = tr("m_b15d4a2c34ab"); });
+export let EXPORT_CONFIRM_TEXT =
+  tr("m_037e37bc05eb");
+onPanelLanguage(() => { EXPORT_CONFIRM_TEXT = tr("m_037e37bc05eb"); });
 export const EXPORT_FILENAME = 'openwrt-router-time-machine.json';
 
 /** "4 Client-Einträge sind nicht enthalten." after an export (omitted_client_marks, the whole window); null at 0. */
 export function exportOmittedText(n: number | null): string | null {
   if (n === null || !(n > 0)) return null;
-  return n === 1 ? '1 Client-Eintrag ist nicht enthalten.' : `${num(n)} Client-Einträge sind nicht enthalten.`;
+  return n === 1 ? tr("m_8f2f9f9dea2a") : tr("m_00724cb83155", { p0: num(n) });
 }
 
 /** An export answer without a mark (browser check before the merge): no file is saved, this says so. */
-export const EXPORT_EMPTY_TITLE = 'Nichts zu exportieren, es wurde keine Datei gespeichert.';
+export let EXPORT_EMPTY_TITLE = tr("m_d8707f3e3edc");
+onPanelLanguage(() => { EXPORT_EMPTY_TITLE = tr("m_d8707f3e3edc"); });
 /** The same on a later page of a cut export (the pages before it stay saved). */
-export const EXPORT_EMPTY_MORE = 'Keine weiteren Marken, es wurde keine weitere Datei gespeichert.';
-export const EXPORT_OFF_TEXT = 'Die Zeitreise ist ausgeschaltet.';
-export const EXPORT_UNAVAILABLE_OTHER = 'Die Zeitreise ist gerade nicht verfügbar.';
-export const EXPORT_NO_MARKS_TEXT = 'Im gewählten Zeitfenster gibt es mit den gewählten Filtern keine exportierbaren Marken.';
-export const EXPORT_PARTIAL_TEXT = 'Mindestens eine Quelle ließ sich nicht lesen.';
+export let EXPORT_EMPTY_MORE = tr("m_18ec256c4ca3");
+onPanelLanguage(() => { EXPORT_EMPTY_MORE = tr("m_18ec256c4ca3"); });
+export let EXPORT_OFF_TEXT = tr("m_05fb541ce3c6");
+onPanelLanguage(() => { EXPORT_OFF_TEXT = tr("m_05fb541ce3c6"); });
+export let EXPORT_UNAVAILABLE_OTHER = tr("m_da8f6b73b4dd");
+onPanelLanguage(() => { EXPORT_UNAVAILABLE_OTHER = tr("m_da8f6b73b4dd"); });
+export let EXPORT_NO_MARKS_TEXT = tr("m_26a2f9a77b59");
+onPanelLanguage(() => { EXPORT_NO_MARKS_TEXT = tr("m_26a2f9a77b59"); });
+export let EXPORT_PARTIAL_TEXT = tr("m_fba945558768");
+onPanelLanguage(() => { EXPORT_PARTIAL_TEXT = tr("m_fba945558768"); });
 
 /**
  * Null when an export answer has something to save (a mark or an interval
@@ -101,7 +128,7 @@ export function exportEmptyText(file: { status: string; reason: string | null; m
     why.push(EXPORT_NO_MARKS_TEXT);
     if (file.status === 'partial') why.push(EXPORT_PARTIAL_TEXT);
     const n = file.omittedClientMarks;
-    if (n > 0) why.push(n === 1 ? '1 Client-Eintrag wird nie exportiert.' : `${num(n)} Client-Einträge werden nie exportiert.`);
+    if (n > 0) why.push(n === 1 ? tr("m_b03187accb3e") : tr("m_47e1778a772d", { p0: num(n) }));
   }
   return [page > 1 ? EXPORT_EMPTY_MORE : EXPORT_EMPTY_TITLE, ...why].join(' ');
 }
@@ -155,21 +182,29 @@ export function dialogFocus(wasOpen: boolean, open: boolean): 'cancel' | 'trigge
   if (wasOpen && !open) return 'trigger';
   return null;
 }
-export const SECTION_INTERVALS = 'Laufende Ausfälle und Lücken';
-export const SECTION_INCIDENTS = 'Offene Vorfälle';
-export const SECTION_TRAFFIC = 'Verkehr und Funkauslastung (Stundenwerte)';
-export const SECTION_CONFIG = 'Konfigurationsversionen';
-export const SECTION_CLIENTS = 'Verbundene Clients';
-export const SECTION_EVENTS = 'Ereignisse dazwischen';
-export const SECTION_COMPARE_INCIDENTS = 'Vorfälle';
-export const SECTION_COMPARE_CONFIG = 'Konfigurationsänderungen';
+export let SECTION_INTERVALS = tr("m_c6755926bd4c");
+onPanelLanguage(() => { SECTION_INTERVALS = tr("m_c6755926bd4c"); });
+export let SECTION_INCIDENTS = tr("m_11d8f0edb4db");
+onPanelLanguage(() => { SECTION_INCIDENTS = tr("m_11d8f0edb4db"); });
+export let SECTION_TRAFFIC = tr("m_c11bac5785cb");
+onPanelLanguage(() => { SECTION_TRAFFIC = tr("m_c11bac5785cb"); });
+export let SECTION_CONFIG = tr("m_0a03cb241251");
+onPanelLanguage(() => { SECTION_CONFIG = tr("m_0a03cb241251"); });
+export let SECTION_CLIENTS = tr("m_584ea06a05c2");
+onPanelLanguage(() => { SECTION_CLIENTS = tr("m_584ea06a05c2"); });
+export let SECTION_EVENTS = tr("m_c183ae5fa8ed");
+onPanelLanguage(() => { SECTION_EVENTS = tr("m_c183ae5fa8ed"); });
+export let SECTION_COMPARE_INCIDENTS = tr("m_b85e5603fbe9");
+onPanelLanguage(() => { SECTION_COMPARE_INCIDENTS = tr("m_b85e5603fbe9"); });
+export let SECTION_COMPARE_CONFIG = tr("m_a8b597743598");
+onPanelLanguage(() => { SECTION_COMPARE_CONFIG = tr("m_a8b597743598"); });
 
 /** Quick picks of the comparison (seconds before now). */
-export const COMPARE_PICKS: readonly { id: string; label: string; seconds: number }[] = [
+export const COMPARE_PICKS: readonly { id: string; label: string; seconds: number }[] = localized([
   { id: '1h', label: 'letzte Stunde', seconds: 3600 },
   { id: '24h', label: 'letzte 24 Stunden', seconds: 86_400 },
   { id: '7d', label: 'letzte 7 Tage', seconds: 7 * 86_400 },
-];
+]);
 /** Steps of the moment buttons ("−1 h", "−24 h"). */
 export const STATE_STEPS: readonly { id: string; label: string; seconds: number }[] = [
   { id: '1h', label: '−1 h', seconds: 3600 },
@@ -732,11 +767,11 @@ export interface ValueView {
 }
 
 export function stateReasonText(reason: string | null): string {
-  return reason ? STATE_REASON_TEXT[reason] ?? 'Grund unbekannt' : 'Grund unbekannt';
+  return reason ? STATE_REASON_TEXT[reason] ?? tr("m_f3799af91224") : tr("m_f3799af91224");
 }
 
 export function globalReasonText(reason: string | null): string {
-  return reason ? GLOBAL_REASON_TEXT[reason] ?? 'Der Grund ist unbekannt.' : 'Der Grund ist unbekannt.';
+  return reason ? GLOBAL_REASON_TEXT[reason] ?? tr("m_ff7c91208fdd") : tr("m_ff7c91208fdd");
 }
 
 export function partStateText(p: Part): string {
@@ -758,7 +793,7 @@ export function partStateText(p: Part): string {
  */
 export function radiosView(radios: Part & { items: RadioItem[] }): { whole: boolean; reason: string | null; note: string | null } {
   const whole = radios.state === 'unknown' || radios.state === 'off' || radios.state === 'unreadable' || !radios.items.length;
-  const reason = whole ? (radios.reason ? stateReasonText(radios.reason) : 'keine Funkdaten') : null;
+  const reason = whole ? (radios.reason ? stateReasonText(radios.reason) : tr("m_1f3e2e77b972")) : null;
   if (radios.state !== 'partial') return { whole, reason, note: null };
   if (radios.reason === 'not_observed') return { whole, reason: whole ? null : reason, note: RADIOS_NOT_OBSERVED_TEXT };
   const said = new Set(whole
@@ -776,12 +811,12 @@ function unknownView(reason: string | null): ValueView {
 export function reachableView(k: Known<boolean>): ValueView {
   if (k.reason || k.value === null) return unknownView(k.reason);
   if (k.value) return { text: 'erreichbar', unknown: false, reason: null, derived: k.derived, tone: null };
-  const text = k.cause === 'lan_down' ? 'nicht erreichbar (LAN)' : 'nicht erreichbar';
+  const text = k.cause === 'lan_down' ? tr("m_82a7b2201636") : tr("m_b129faf4197e");
   return { text, unknown: false, reason: null, derived: k.derived, tone: 'warn' };
 }
 
 export function roleText(role: string | null): string {
-  return role ? ROLE_TEXT[role] ?? 'Rolle unbekannt' : UNKNOWN;
+  return role ? ROLE_TEXT[role] ?? tr("m_f3630d230e3e") : UNKNOWN;
 }
 
 export function roleView(k: Known<string>): ValueView {
@@ -789,12 +824,13 @@ export function roleView(k: Known<string>): ValueView {
   return { text: roleText(k.value), unknown: false, reason: null, derived: k.derived, tone: null };
 }
 
-export const NO_UPLINK = 'kein vorgeschalteter Router';
+export let NO_UPLINK = tr("m_52b0a26e8f2b");
+onPanelLanguage(() => { NO_UPLINK = tr("m_52b0a26e8f2b"); });
 
 export function uplinkText(u: UplinkValue | null): string {
   if (!u) return NO_UPLINK;
-  if (u.routerId) return `über ${routerOptionLabel(u.routerId, u.routerName)}`;
-  return u.routerName ? `über ${scrub(u.routerName)}` : 'über einen unbekannten Router';
+  if (u.routerId) return tr("m_6127ff3d13dd", { p0: routerOptionLabel(u.routerId, u.routerName) });
+  return u.routerName ? tr("m_6127ff3d13dd", { p0: scrub(u.routerName) }) : tr("m_65595f552095");
 }
 
 /** A known uplink of null means: directly at the gateway (or the gateway itself). */
@@ -804,14 +840,14 @@ export function uplinkView(k: Known<UplinkValue>): ValueView {
 }
 
 export function radioBandText(band: string | null): string {
-  return band ? RADIO_BAND_TEXT[band] ?? 'Band unbekannt' : 'Band unbekannt';
+  return band ? RADIO_BAND_TEXT[band] ?? tr("m_4caf48fbaf74") : tr("m_4caf48fbaf74");
 }
 
 /** "Kanal 44 · 80 MHz · an" of one radio (width null: "Breite unbekannt"). */
 export function radioValueText(r: { channel: number | null; width: number | null; state: string }): string {
   const parts = [
-    r.channel !== null ? `Kanal ${num(r.channel)}` : 'Kanal unbekannt',
-    r.width !== null ? `${num(r.width)} MHz` : 'Breite unbekannt',
+    r.channel !== null ? `Kanal ${num(r.channel)}` : tr("m_f9b8f3415d05"),
+    r.width !== null ? `${num(r.width)} MHz` : tr("m_3bb6b9f6e13e"),
     RADIO_STATE_TEXT[r.state] ?? UNKNOWN,
   ];
   return parts.join(' · ');
@@ -825,20 +861,20 @@ export function radioView(r: RadioItem, derived: boolean): ValueView {
 /** One router's name: the server's name, else "Router ·" and the id's end (never built from anything else). */
 export function routerName(r: { routerId: string | null; routerName: string | null }): string {
   if (r.routerId) return routerOptionLabel(r.routerId, r.routerName);
-  return r.routerName ? scrub(r.routerName) : 'ohne Router';
+  return r.routerName ? scrub(r.routerName) : tr("m_272a53a03f65");
 }
 
 /** "seit 21.11.2026, 13:03" of a client session or an incident (local time). */
 export function sinceText(ts: number | null): string {
-  return ts === null ? 'seit unbekannt' : `seit ${startText(ts)}`;
+  return ts === null ? tr("m_dba06566b8af") : `seit ${startText(ts)}`;
 }
 
 export function clientRowText(c: ClientItem): { label: string; band: string } {
-  return { label: clientLabel(c.client, c.clientName), band: bandText(c.band) ?? 'Band unbekannt' };
+  return { label: clientLabel(c.client, c.clientName), band: bandText(c.band) ?? tr("m_4caf48fbaf74") };
 }
 
 export function hourText(hour: number | null): string {
-  if (hour === null) return 'Stunde unbekannt';
+  if (hour === null) return tr("m_b14d8e9472f2");
   const a = new Date(hour * 1000);
   const b = new Date((hour + 3600) * 1000);
   return `${pad(a.getHours())}:00–${pad(b.getHours())}:00`;
@@ -846,22 +882,22 @@ export function hourText(hour: number | null): string {
 
 /** "Empfangen Ø 1,2 Mbit/s · Gesendet Ø 300 kbit/s" of one WAN point, "—" for what is unknown. */
 export function wanText(w: TrafficWan): string {
-  if (w.state !== 'available') return 'keine Messwerte in dieser Stunde';
+  if (w.state !== 'available') return tr("m_bf9e64f215f0");
   return `Empfangen Ø ${fmtRate(w.avgRxBps)} · Gesendet Ø ${fmtRate(w.avgTxBps)}`;
 }
 
 export function utilizationText(u: UtilizationRadio): string {
   const band = radioBandText(u.band);
   if (u.state !== 'measured' || u.mean === null) return `${band}: —`;
-  return `${band}: Ø ${num(u.mean)} %${u.maximum !== null ? ` · höchstens ${num(u.maximum)} %` : ''}`;
+  return `${band}: Ø ${num(u.mean)} %${u.maximum !== null ? tr("m_be35dc2dc00f", { p0: num(u.maximum) }) : ''}`;
 }
 
 export function incidentTitle(i: IncidentItem): string {
-  return (i.type && TITLE_TEXT[`ni_incidents.${i.type}`]) || 'Vorfall';
+  return (i.type && TITLE_TEXT[`ni_incidents.${i.type}`]) || tr("m_61de719e9047");
 }
 
 export function configTitle(c: ConfigItem): string {
-  return (c.code && TITLE_TEXT[`config_versions.${c.code}`]) || 'Konfigurationsversion';
+  return (c.code && TITLE_TEXT[`config_versions.${c.code}`]) || tr("m_9c82706beb5a");
 }
 
 export function isoOrDash(ts: number | null): string {
@@ -905,7 +941,7 @@ function sideReason(side: StateAnswer | null): string | null {
 }
 
 function boolText(v: boolean | null): string {
-  return v === null ? UNKNOWN : v ? 'erreichbar' : 'nicht erreichbar';
+  return v === null ? UNKNOWN : v ? 'erreichbar' : tr("m_b129faf4197e");
 }
 
 /** One router in one block of the comparison (null: no block, or the router is not in it). */
@@ -940,7 +976,7 @@ function radioRows(r: RouterChange, a: CompareAnswer, rb: RouterState | null, ra
     return r.radios.map(x => {
       if (x.key === null) {
         const why = unknownCell(stateReasonText(x.reason));
-        return row('radios', 'Funk', why, why, 'unknown');
+        return row('radios', tr("m_2fba55be8ef4"), why, why, 'unknown');
       }
       const known = (v: NonNullable<RadioChange['from']>): Cell => ({ text: radioValueText(v), reason: null, unknown: false });
       const why = (side: StateAnswer | null) => unknownCell(x.reason ? stateReasonText(x.reason) : sideReason(side));
@@ -954,7 +990,7 @@ function radioRows(r: RouterChange, a: CompareAnswer, rb: RouterState | null, ra
   // has no reason of its own, the card says the note; review 1.52.2: never a cell without one)
   const whyWhole = (v: { reason: string | null; note: string | null }) => unknownCell(v.reason ?? v.note);
   if (vb.whole && va.whole) {
-    return [row('radios', 'Funk', whyWhole(vb), whyWhole(va), 'unknown')];
+    return [row('radios', tr("m_2fba55be8ef4"), whyWhole(vb), whyWhole(va), 'unknown')];
   }
   const items = (side: RouterState, whole: boolean) => (whole ? [] : side.radios.items);
   const keys = [...new Set([...items(rb, vb.whole), ...items(ra, va.whole)].map(i => i.key))].sort();
@@ -993,14 +1029,14 @@ export function compareRows(r: RouterChange, a: CompareAnswer, isAdmin: boolean)
   const [reachB, reachA] = pair(r.reachable, x => reachableView(x.reachable), boolText);
   const reachState = !reachB.unknown && !reachA.unknown && reachB.text !== reachA.text ? 'changed' : r.reachable.state;
   const rows: CompareRow[] = [
-    row('reachable', 'Erreichbar', reachB, reachA, reachState),
-    row('role', 'Rolle', ...pair(r.role, x => roleView(x.role), v => roleText(v)), r.role.state),
-    row('uplink', 'Uplink', ...pair(r.uplink, x => uplinkView(x.uplink), v => uplinkText(v)), r.uplink.state),
+    row('reachable', tr("m_5fcc9844e7d7"), reachB, reachA, reachState),
+    row('role', tr("m_0038a9cf8661"), ...pair(r.role, x => roleView(x.role), v => roleText(v)), r.role.state),
+    row('uplink', tr("m_e9413f86c25a"), ...pair(r.uplink, x => uplinkView(x.uplink), v => uplinkText(v)), r.uplink.state),
     ...radioRows(r, a, rb, ra),
   ];
   if (isAdmin && r.clients) {
     rows.push({
-      key: 'clients', label: 'Clients', before: num(r.clients.from), after: num(r.clients.to),
+      key: 'clients', label: tr("m_65a7256542c3"), before: num(r.clients.from), after: num(r.clients.to),
       state: r.clients.delta === 0 ? 'same' : 'changed', beforeReason: null, afterReason: null,
     });
   }
@@ -1063,14 +1099,14 @@ export function disabledNow(r: RouterChange, a: CompareAnswer): boolean {
 export function disabledText(n: number): string | null {
   if (!(n > 0)) return null;
   return n === 1
-    ? '1 Router ist deaktiviert und nicht aufgeführt; zu beiden Zeitpunkten ist von ihm nichts bekannt.'
-    : `${num(n)} Router sind deaktiviert und nicht aufgeführt; zu beiden Zeitpunkten ist von ihnen nichts bekannt.`;
+    ? tr("m_8ae67aa9bb1a")
+    : tr("m_4c969b2a312e", { p0: num(n) });
 }
 
 /** "von 2 auf 1 (−1)" of the client count. */
 export function deltaText(c: { from: number; to: number; delta: number }): string {
   const d = c.delta === 0 ? '±0' : c.delta > 0 ? `+${num(c.delta)}` : `−${num(-c.delta)}`;
-  return `von ${num(c.from)} auf ${num(c.to)} (${d})`;
+  return tr("m_21f0327293be", { p0: num(c.from), p1: num(c.to), p2: d });
 }
 
 /**
@@ -1085,12 +1121,12 @@ export function compareSummary(a: CompareAnswer, isAdmin: boolean): string {
   const unknown = rows.filter(r => r.state === 'unknown').length;
   const bothKnown = !!a.before?.known && !!a.after?.known;
   if (!bothKnown) {
-    const which = !a.before?.known && !a.after?.known ? 'beiden Zeitpunkten' : a.before?.known ? '„Bis“' : '„Von“';
-    return `Für ${which} ist kein Zustand bekannt; Änderungen, die davon abhängen, sind unbekannt.`;
+    const which = !a.before?.known && !a.after?.known ? tr("m_7e67ccae181e") : a.before?.known ? '„Bis“' : '„Von“';
+    return tr("m_5e21f68ecbff", { p0: which });
   }
-  if (changed > 0) return `${num(changed)} ${changed === 1 ? 'Merkmal hat' : 'Merkmale haben'} sich geändert.`;
+  if (changed > 0) return tr("m_d1aac3304982", { p0: num(changed), p1: changed === 1 ? tr("m_22c5a4637ff9") : tr("m_d616e473b93c") });
   if (unknown > 0) {
-    return `Keine bekannte Änderung; ${num(unknown)} ${unknown === 1 ? 'Merkmal ist' : 'Merkmale sind'} zu einem der Zeitpunkte unbekannt.`;
+    return tr("m_19a9aea74f65", { p0: num(unknown), p1: unknown === 1 ? tr("m_7ae8d324f804") : tr("m_8a7ae86bf334") });
   }
   const other = a.otherSources;
   const happened = a.marks.count > 0 || a.incidents.opened.length > 0 || a.incidents.resolved.length > 0
@@ -1118,9 +1154,9 @@ export function disabledSummaryText(n: number, events: boolean): string | null {
 export function otherUnknownText(o: OtherSources | null): string {
   const ids = o?.unreadable ?? [];
   if (o === null || (o.state !== 'unreadable' && !ids.length)) return OTHER_UNKNOWN_NONE;
-  const names = ids.map(id => SOURCE_TEXT[id] ?? 'unbekannte Quelle');
+  const names = ids.map(id => SOURCE_TEXT[id] ?? tr("m_a4459aa1929f"));
   const head = ids.length > 1 ? OTHER_UNKNOWN_MANY : OTHER_UNKNOWN_ONE;
-  return names.length ? `${head} Nicht gelesen: ${names.join(', ')}.` : head;
+  return names.length ? tr("m_edd127bc4a71", { p0: head, p1: names.join(', ') }) : head;
 }
 
 /**
@@ -1132,7 +1168,7 @@ export function otherSourcesText(o: OtherSources | null): string | null {
   if (o === null || o.state !== 'ok') return otherUnknownText(o);
   if (o.count <= 0) return null;
   const n = `${o.truncated ? 'mindestens ' : ''}${num(o.count)}`;
-  return `Dazu ${n} ${o.count === 1 && !o.truncated ? 'Eintrag' : 'Einträge'} aus anderen Modulen.`;
+  return tr("m_f6831e98af19", { p0: n, p1: o.count === 1 && !o.truncated ? 'Eintrag' : tr("m_b46a6b65c674") });
 }
 
 // ── Jumps (§23) ──────────────────────────────────────────────────────────
@@ -1163,7 +1199,7 @@ export function shownTarget(t: JumpTarget | null, canOpen: (tab: string) => bool
 }
 
 export function jumpLabel(tab: string): string {
-  return `Im Tab ${JUMP_TAB_TEXT[tab] ?? tab} öffnen`;
+  return tr("m_3cf23f0cb924", { p0: JUMP_TAB_TEXT[tab] ?? tab });
 }
 
 /** A client pseudonym `tmc_…` (the only value the client filter sends). */

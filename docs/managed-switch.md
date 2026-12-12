@@ -1,3 +1,5 @@
+[Deutsch](managed-switch.md) · [English](managed-switch.en.md)
+
 # Verwalteter Switch (SNMP v2c, nur lesend, ab 1.54.0)
 
 Die Integration kann neben OpenWrt-Routern einen verwalteten Switch einbinden, der SNMP v2c

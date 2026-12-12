@@ -1,3 +1,5 @@
+[Deutsch](acl-tiers.md) · [English](acl-tiers.en.md)
+
 # Gestufte rpcd-ACL (ACL v9, nur als Angebot) und SSH-Host-Key-Pinning
 
 Stand: 2026-11-18. Code: `custom_components/openwrt_router/acl_provisioning.py`

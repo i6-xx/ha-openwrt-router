@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { t as tr } from './i18n/index.ts';
 import { AccessPoint, Client } from './types';
 
 const GHOST_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -118,8 +119,8 @@ export function useGhostDevices(
 
 export function formatLastSeen(lastSeenMs: number): string {
   const diffSec = Math.floor((Date.now() - lastSeenMs) / 1000);
-  if (diffSec < 60)  return `vor ${diffSec}s`;
+  if (diffSec < 60)  return tr('time.ago_seconds', { count: diffSec });
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60)  return `vor ${diffMin}m`;
-  return `vor ${Math.floor(diffMin / 60)}h`;
+  if (diffMin < 60)  return tr('time.ago_minutes', { count: diffMin });
+  return tr('time.ago_hours', { count: Math.floor(diffMin / 60) });
 }

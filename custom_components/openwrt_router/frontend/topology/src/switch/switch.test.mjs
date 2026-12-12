@@ -5,6 +5,7 @@
 // switchFixture.json (made and checked by tests/test_switch_panel_fixture_v1540.py,
 // documentation addresses only).
 import { test, before } from 'node:test';
+import { setLanguagePreference } from '../i18n/index.ts';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -737,6 +738,19 @@ test('P3-13: "Richtung Gateway" only once in a port text', () => {
   const mark = { gateway: true, routers: [], conflicts: [] };
   assert.deepEqual(portExtras({ ifIndex: 2, routers: [], uplink: true }, mark), [], 'MAC table already says "Uplink (Richtung Gateway)"');
   assert.deepEqual(portExtras({ ifIndex: 2, routers: [] }, mark), ['Richtung Gateway']);
-  assert.deepEqual(portExtras({ ifIndex: 2, routers: [] }, { ...mark, gateway: false, conflicts: [{}, {}] }), ['2 Widerspruch']);
+  assert.deepEqual(portExtras({ ifIndex: 2, routers: [] }, { ...mark, gateway: false, conflicts: [{}, {}] }), ['2 Widersprüche']);
   assert.deepEqual(portExtras({ ifIndex: 2, routers: [] }, undefined), []);
+});
+
+
+test('port conflict counts use English singular and plural without changing port identifiers', () => {
+  setLanguagePreference('en');
+  try {
+    const p = { ifIndex: 2, routers: [] };
+    assert.deepEqual(portExtras(p, { gateway: false, routers: [], conflicts: [{}] }), ['1 conflict']);
+    assert.deepEqual(portExtras(p, { gateway: false, routers: [], conflicts: [{}, {}] }), ['2 conflicts']);
+    assert.equal(p.ifIndex, 2);
+  } finally {
+    setLanguagePreference('auto');
+  }
 });
