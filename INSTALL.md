@@ -1,3 +1,5 @@
+[Deutsch](INSTALL.md) · [English](INSTALL.en.md)
+
 # Installation — OpenWrt Router Integration
 
 ## Voraussetzungen

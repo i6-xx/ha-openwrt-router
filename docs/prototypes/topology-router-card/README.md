@@ -1,3 +1,5 @@
+[Deutsch](README.md) · [English](README.en.md)
+
 # Prototyp: Router-Karte und ziehbare Topologie (2026-12-06)
 
 Zwei Varianten als Entscheidungsgrundlage, **nicht** ins Panel eingebaut (kein Bundle,

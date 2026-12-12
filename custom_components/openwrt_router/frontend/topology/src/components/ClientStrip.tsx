@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * ClientStrip — Compact row of client dots below each AP/Gateway node.
  *
@@ -6,17 +8,17 @@
  * Clicking opens the detail panel (via onSelect callback).
  */
 
-import React, { useState } from 'react';
-import { Client, DeviceCategory } from '../types';
-import {
-  IconSmartphone,
-  IconLaptop,
-  IconIoT,
-  IconGuest,
-  IconOther,
-} from './Icons';
+import { useState } from 'react';
 import { signalQualityText } from '../layout';
+import { Client, DeviceCategory } from '../types';
 import { STALE_HINT } from '../utils/hints';
+import {
+	IconGuest,
+	IconIoT,
+	IconLaptop,
+	IconOther,
+	IconSmartphone,
+} from './Icons';
 
 const MAX_VISIBLE = 8;
 
@@ -30,6 +32,7 @@ interface Props {
 }
 
 export function ClientStrip({ clients, dimmed, onSelectClient, vlanMode, searchHits }: Props) {
+  useLanguage();
   const visible  = clients.slice(0, MAX_VISIBLE);
   const overflow = clients.length - MAX_VISIBLE;
 
@@ -67,6 +70,7 @@ interface DotProps {
 }
 
 function ClientDot({ client, onSelect, vlanMode, hit }: DotProps) {
+  useLanguage();
   const [showTooltip, setShowTooltip] = useState(false);
   const q = signalQualityText(client.signal);
 
@@ -83,7 +87,7 @@ function ClientDot({ client, onSelect, vlanMode, hit }: DotProps) {
         <div className="client-tooltip">
           <div className="client-tooltip__name">{client.name}</div>
           <div className="client-tooltip__meta">
-            {client.ip} · {client.band} · {client.signal} dBm ({q})
+            {client.ip} · {client.band} · {client.signal}{tr("m_2cb5ad2e8289")}{q})
           </div>
           {client.stale && <div className="client-tooltip__stale">⚠ {STALE_HINT}</div>}
         </div>
@@ -93,6 +97,7 @@ function ClientDot({ client, onSelect, vlanMode, hit }: DotProps) {
 }
 
 function CategoryIcon({ category }: { category: DeviceCategory }) {
+  useLanguage();
   switch (category) {
     case 'smartphone': return <IconSmartphone size={12} />;
     case 'laptop':     return <IconLaptop size={12} />;

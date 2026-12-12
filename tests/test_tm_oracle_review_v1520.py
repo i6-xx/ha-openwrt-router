@@ -4,7 +4,7 @@ Three routers live through 400 poll rounds of a seeded random world: channel,
 width and radio changes, new radios, uplink and role changes, failing polls
 with and without a reported outage, restarts (clean and unclean), flushes,
 and per mode: ``base``; ``evict`` (an infrastructure quota of 25 marks);
-``clear`` ("Verlauf löschen" at random moments); ``remove`` (a router removed
+``clear`` ("Clear history" at random moments); ``remove`` (a router removed
 from HA and added again); ``jumpfwd`` (the wall clock jumps ahead).
 
 The truth is what the polls saw (the inputs), never the engine's state. Every
@@ -398,7 +398,7 @@ async def test_state_oracle_is_the_truth_or_unknown(disks, mode, seed):
 # Features: ``jumpback``, ``jumpfwd``, ``restartany`` (restarts also while a
 # router fails), ``candfail`` (a router fails with a topology change),
 # ``fleet`` (all three may fail: a LAN outage), ``clear`` / ``clearout``
-# ("Verlauf löschen" at 1 % / 3 % of the rounds), ``evict`` / ``evictopen``
+# ("Delete history" at 1% / 3% of the rounds), ``evict`` / ``evictopen``
 # (infrastructure quota 25 / 2), ``radiooff`` (2.4 GHz off more often),
 # ``eval`` (the fleet tracker re-evaluates at once after a router is back, as
 # its settle timer does). Left out of the port: the reviewer's debug output

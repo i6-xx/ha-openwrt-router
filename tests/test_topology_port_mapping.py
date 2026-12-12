@@ -341,7 +341,7 @@ class TestFleetWideIdentity:
     """A dumb AP runs no DHCP server, so it cannot name its own wired devices.
 
     Before the fleet-identity fallback every device behind an AP port rendered
-    as "Unbekannt" even though the gateway held the lease all along.
+    as "Unknown" even though the gateway held the lease all along.
     """
 
     _PORTS = [{"name": "lan1", "up": True, "speed_mbps": 1000, "duplex": "full"}]

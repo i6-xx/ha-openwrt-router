@@ -1,3 +1,5 @@
+[Deutsch](network-diagnostics.md) · [English](network-diagnostics.en.md)
+
 # Netzwerkdiagnose (Network Diagnostics)
 
 <!-- Nutzer- und Entwicklerdoku ab 1.47.0. Keine IPs, MACs, Hostnamen echter Geräte,

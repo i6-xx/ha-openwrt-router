@@ -1,3 +1,5 @@
+[Deutsch](CLAUDE.md) · [English](CLAUDE.en.md)
+
 # ha-openwrt-router — Claude Code Context
 
 ## Projekt

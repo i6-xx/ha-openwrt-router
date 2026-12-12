@@ -176,7 +176,7 @@ def build_port_connections(
         identity_leases: Fleet-wide DHCP leases used ONLY to put a name and IP
             on a MAC this router already sees in its own FDB. A dumb AP runs no
             DHCP server, so without this every wired device behind it stays
-            "Unbekannt". Deliberately not a device source: these entries never
+            "Unknown". Deliberately not a device source: these entries never
             create ports entries or unassigned devices of their own.
         identity_arp: Fleet-wide ARP table, same rules as identity_leases.
         include_debug: Attach a per-port debug trace explaining the mapping.

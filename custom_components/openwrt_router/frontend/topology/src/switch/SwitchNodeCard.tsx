@@ -1,3 +1,5 @@
+import { getLocale, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * SwitchNodeCard — a switch in the topology (switch package 6).
  *
@@ -21,28 +23,28 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import type { AccessPoint, SwitchNode } from '../types';
-import {
-  LED_GLYPH,
-  LED_TEXT,
-  conflictText,
-  fdbStatusText,
-  portAssignments,
-  hintText,
-  ledState,
-  portMarks,
-  portNumber,
-  portSummary,
-  speedShort,
-  switchConflictTexts,
-  uplinkSummary,
-  portExtras,
-  UPLINK_UNKNOWN,
-  type LedState,
-} from './switchModel';
-import { TlSg3424Face } from '../devices/TlSg3424Face';
 import { isTlSg3424, rateText, switchThroughputBps } from '../devices/deviceModel';
 import { Sparkline, useSeries } from '../devices/Sparkline';
+import { TlSg3424Face } from '../devices/TlSg3424Face';
+import type { AccessPoint, SwitchNode } from '../types';
+import {
+	conflictText,
+	fdbStatusText,
+	hintText,
+	LED_GLYPH,
+	LED_TEXT,
+	ledState,
+	portAssignments,
+	portExtras,
+	portMarks,
+	portNumber,
+	portSummary,
+	speedShort,
+	switchConflictTexts,
+	UPLINK_UNKNOWN,
+	uplinkSummary,
+	type LedState,
+} from './switchModel';
 
 interface Props {
   sw: SwitchNode;
@@ -58,6 +60,7 @@ interface Props {
 const BLOCK = 12;
 
 export function SwitchNodeCard({ sw, gatewayId, accessPoints, routerName, dimmed, onHover, onDoubleClick }: Props) {
+  useLanguage();
   if (!sw.managed) return <InferredSwitchCard sw={sw} dimmed={dimmed} onHover={onHover} />;
   return (
     <ManagedSwitchCard
@@ -73,29 +76,31 @@ export function SwitchNodeCard({ sw, gatewayId, accessPoints, routerName, dimmed
 }
 
 function InferredSwitchCard({ sw, dimmed, onHover }: Pick<Props, 'sw' | 'dimmed' | 'onHover'>) {
-  const where = sw.gatewayPort ? `hinter ${sw.gatewayPort.toUpperCase()}` : 'Anschluss unbekannt';
+  useLanguage();
+  const where = sw.gatewayPort ? `hinter ${sw.gatewayPort.toUpperCase()}` : tr("m_d88e14d2fc33");
   return (
     <div
       className={`switch-node${dimmed ? ' dimmed' : ''}`}
-      title={`Vermuteter Switch ${where}: ${sw.apCount} Router teilen sich diesen Gateway-Port. Nicht gemessen.`}
+      title={tr("m_60b6f0857e18", { p0: where, p1: sw.apCount })}
       onMouseEnter={() => onHover?.(sw.id)}
       onMouseLeave={() => onHover?.(null)}
     >
       <div className="switch-node__icon" aria-hidden="true">⊕</div>
       <div className="switch-node__label">{sw.label}</div>
-      <div className="switch-node__hint">? vermutet · {where}</div>
+      <div className="switch-node__hint">{tr("m_6021e10f2e93")}{where}</div>
     </div>
   );
 }
 
 function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, onHover, onDoubleClick }: Props) {
+  useLanguage();
   const [selected, setSelected] = useState<number | null>(null);
   const ports = sw.ports ?? [];
-  const marks = useMemo(() => portMarks(sw, gatewayId, accessPoints), [sw, gatewayId, accessPoints]);
-  const conflicts = useMemo(() => switchConflictTexts(sw, accessPoints), [sw, accessPoints]);
+  const marks = useMemo(() => portMarks(sw, gatewayId, accessPoints), [sw, gatewayId, accessPoints, getLocale()]);
+  const conflicts = useMemo(() => switchConflictTexts(sw, accessPoints), [sw, accessPoints, getLocale()]);
   const hints = useMemo(() => [...new Set((sw.hints ?? []).map(h => hintText(h, routerName)))], [sw, routerName]);
   const fdbState = fdbStatusText(sw);
-  const assignments = useMemo(() => portAssignments(sw, gatewayId, routerName), [sw, gatewayId, routerName]);
+  const assignments = useMemo(() => portAssignments(sw, gatewayId, routerName), [sw, gatewayId, routerName, getLocale()]);
   const reachable = sw.reachable !== false;
   const up = ports.filter(p => ledState(p, sw.reachable) === 'up').length;
 
@@ -122,7 +127,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
   return (
     <div
       className={[
-        'node-card switch-card',
+        "node-card switch-card",
         reachable ? 'switch-card--reachable' : 'switch-card--offline',
         dimmed ? 'dimmed' : '',
       ].filter(Boolean).join(' ')}
@@ -140,7 +145,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
         </div>
         <span className={`switch-card__state switch-card__state--${reachable ? 'online' : 'offline'}`}>
           <span className="switch-card__state-icon" aria-hidden="true">{reachable ? '●' : '○'}</span>
-          {reachable ? `${up}/${ports.length} Link` : 'nicht erreichbar'}
+          {reachable ? `${up}/${ports.length} Link` : tr("m_b129faf4197e")}
         </span>
       </div>
 
@@ -149,7 +154,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
       </div>
 
       {ports.length === 0 ? (
-        <div className="switch-card__empty">Keine Ports gemeldet.</div>
+        <div className="switch-card__empty">{tr("m_293473d062a7")}</div>
       ) : device ? (
         <TlSg3424Face
           ports={ports}
@@ -161,7 +166,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
           label={sw.label}
         />
       ) : (
-        <div className="switch-face" role="group" aria-label="Ports">
+        <div className="switch-face" role="group" aria-label={tr("m_de5648dd8c8e")}>
           {ports.map((p, i) => {
             const state: LedState = ledState(p, sw.reachable);
             const m = marks.get(p.ifIndex);
@@ -208,13 +213,12 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
       )}
 
       {reachable && throughput != null && (
-        <div className="dev-metrics" aria-label="Last des Switches">
+        <div className="dev-metrics" aria-label={tr("m_6ef7a58dd54d")}>
           <div className="dev-metric">
-            <span className="dev-metric__label" title="Summe RX + TX aller Ports, aus den SNMP-Zählern des Switches. CPU-Werte liefert diese Firmware nicht.">
-              Last
-            </span>
+            <span className="dev-metric__label" title={tr("m_f501f7fba326")}>
+              {tr("m_eb970eb0951c")}</span>
             <span className="dev-metric__value">{rateText(throughput)}</span>
-            <Sparkline values={series} className="dev-spark--load" label={`Durchsatz-Verlauf, zuletzt ${rateText(throughput)}`} />
+            <Sparkline values={series} className="dev-spark--load" label={tr("m_84d638a40c2d", { p0: rateText(throughput) })} />
           </div>
         </div>
       )}
@@ -233,7 +237,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
       {/* 1.57.2: what sits on which port, always visible (phones have no tooltips) */}
       {assignments.length > 0 && (
         <div className="switch-card__assign">
-          <div className="switch-card__assign-title">Port-Belegung</div>
+          <div className="switch-card__assign-title">{tr("m_5ed64b95aa91")}</div>
           <ul className="switch-card__assign-list" aria-label="Port-Belegung">
             {assignments.map(row => (
               <li
@@ -248,7 +252,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
                   type="button"
                   className="sw-assign__port"
                   aria-pressed={selected === row.ifIndex}
-                  aria-label={`Port ${row.port} auswählen`}
+                  aria-label={tr("m_c3a549288617", { p0: row.port })}
                   onClick={e => {
                     e.stopPropagation();
                     setSelected(s => (s === row.ifIndex ? null : row.ifIndex));
@@ -257,7 +261,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
                   {row.port}
                 </button>
                 <span className="sw-assign__text">
-                  {[...(row.uplink ? ['Uplink (Richtung Gateway)'] : []), ...row.items].join(' · ')}
+                  {[...(row.uplink ? [tr("m_2030f47acd47")] : []), ...row.items].join(' · ')}
                 </span>
               </li>
             ))}
@@ -266,7 +270,7 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
       )}
 
       {(hints.length > 0 || fdbState) && selected == null && (
-        <ul className="switch-card__hints" role="note" aria-label="Hinweise zur MAC-Tabelle">
+        <ul className="switch-card__hints" role="note" aria-label={tr("m_d60015e8fe0e")}>
           {fdbState && <li>{fdbState}</li>}
           {hints.map(t => <li key={t}>{t}</li>)}
         </ul>
@@ -275,15 +279,15 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
       {conflicts.length > 0 && selected == null && (
         <div className="switch-card__warn" role="note">
           <span className="switch-card__warn-icon" aria-hidden="true">!</span>
-          {conflicts.length === 1 ? conflicts[0] : `${conflicts.length} Widersprüche – Port antippen für Details`}
+          {conflicts.length === 1 ? conflicts[0] : tr("m_69e34cecebf2", { p0: conflicts.length })}
         </div>
       )}
 
       <div className="switch-card__legend" aria-hidden="true">
         {device ? (
           <>
-            <span><i className="dev-legend-led" />Link/Act (flackert bei Verkehr)</span>
-            <span><i className="dev-legend-led" />1000Mbps</span>
+            <span><i className="dev-legend-led" />{tr("m_0ffea0cfdca6")}</span>
+            <span><i className="dev-legend-led" />{tr("m_5977b16096e8")}</span>
           </>
         ) : (
           <>
@@ -293,8 +297,8 @@ function ManagedSwitchCard({ sw, gatewayId, accessPoints, routerName, dimmed, on
         )}
         <span><i className="sw-legend-icon sw-legend-icon--off">×</i>{LED_TEXT.off}</span>
         <span><i className="sw-legend-icon sw-legend-icon--unknown">?</i>{LED_TEXT.unknown}</span>
-        <span><b className="sw-port__mark-icon sw-port__mark-icon--gw">▲</b>Gateway</span>
-        <span><b className="sw-port__mark-icon sw-port__mark-icon--router">▼</b>Router</span>
+        <span><b className="sw-port__mark-icon sw-port__mark-icon--gw">▲</b>{tr("m_41ed52921661")}</span>
+        <span><b className="sw-port__mark-icon sw-port__mark-icon--router">▼</b>{tr("m_065d8e6c0bf7")}</span>
       </div>
       {speedLegend(ports.map(p => (ledState(p, sw.reachable) === 'up' ? speedShort(p.speedMbps) : '')))}
     </div>
@@ -307,10 +311,11 @@ function speedLegend(speeds: string[]): React.ReactNode {
   for (const s of speeds) if (s) count.set(s, (count.get(s) ?? 0) + 1);
   if (count.size === 0) return null;
   const text = [...count.entries()].map(([s, n]) => `${s}: ${n}`).join(' · ');
-  return <div className="switch-card__speeds">Geschwindigkeit {text}</div>;
+  return <div className="switch-card__speeds">{tr("m_c018c9dba39a")}{text}</div>;
 }
 
 function SwitchIcon() {
+  useLanguage();
   return (
     <svg className="switch-card__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <rect x="2" y="7" width="20" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />

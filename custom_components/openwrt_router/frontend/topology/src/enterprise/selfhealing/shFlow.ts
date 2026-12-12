@@ -1,3 +1,4 @@
+import { subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * shFlow.ts — the confirmation flow of the Self-Healing tab (no React, no
  * network of its own). Every change goes the same way:
@@ -163,28 +164,29 @@ export function mustCloseDialog(s: FlowState, allowed: boolean): boolean {
 }
 
 /** An approval not sent because its record changed (or vanished) since the dialog opened. */
-export const NOT_SENT_CHANGED = 'Nicht gesendet: der Vorgang hat sich seit dem Öffnen des Dialogs geändert. Bitte den Dialog schließen und den Eintrag neu prüfen.';
+export let NOT_SENT_CHANGED = tr("m_3434b42bfb2c");
+onPanelLanguage(() => { NOT_SENT_CHANGED = tr("m_3434b42bfb2c"); });
 
 /** What a failed request means, in a sentence (the server's message is never shown). */
 export function failureText(err: unknown): string {
   if (!(err instanceof ShApiError)) {
-    return 'Keine Antwort vom Server. Ob der Schritt ausgeführt wurde, ist unklar; die Anzeige wird neu geladen.';
+    return tr("m_07ea78823d10");
   }
-  if (err.code === 'not_sent') return 'Nicht gesendet: die Angaben sind unvollständig oder nicht bestätigt.';
-  if (err.code === 'not_connected') return 'Nicht gesendet: keine Anmeldung bei Home Assistant.';
-  if (err.code === 'timeout') return 'Keine Antwort in 30 s. Ob der Schritt ausgeführt wurde, ist unklar; die Anzeige wird neu geladen.';
+  if (err.code === 'not_sent') return tr("m_e1b8ebe1b1a2");
+  if (err.code === 'not_connected') return tr("m_dcc2b7f5f749");
+  if (err.code === 'timeout') return tr("m_9c41f262f0bd");
   if (err.status === 409 && err.details.reason) return `Abgelehnt: ${routeText(err.details.reason)}`;
   if (err.status === 429) return routeText(err.details.reason ?? (err.code || 'rate_limited'));
   if (err.status === 400) {
     const what = [err.details.field, err.details.reason ? routeText(err.details.reason) : null].filter(Boolean).join(': ');
-    return `Die Anfrage war nicht gültig${what ? ` (${what})` : ''}.`;
+    return tr("m_916f566a52d4", { p0: what ? ` (${what})` : '' });
   }
   if (err.code) return routeText(err.code);
-  return err.status !== null ? `Fehler ${err.status}.` : 'Fehler ohne Antwort.';
+  return err.status !== null ? tr("m_de030f2fb630", { p0: err.status }) : tr("m_35448b0515ab");
 }
 
 function successText(r: WriteResult): FlowMessage {
-  return { ok: r.ok, text: r.ok ? routeText(r.code) : `Nicht ausgeführt: ${routeText(r.code)}`, reason: r.ok ? null : r.code };
+  return { ok: r.ok, text: r.ok ? routeText(r.code) : tr("m_fc91da33c4ed", { p0: routeText(r.code) }), reason: r.ok ? null : r.code };
 }
 
 /** The machine-readable reason of a failed request (null: none to name). */

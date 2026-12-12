@@ -1,3 +1,5 @@
+import { getLocale, localized, t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * SecurityCenterView — Enterprise sub-tab "Security Center".
  *
@@ -10,33 +12,34 @@
  * gets the switch. Unknown values are shown as unknown, never as healthy.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { clearEnterpriseEntry, peekEnterpriseEntry, type EnterpriseEntry } from '../registry';
+import { useEffect, useMemo, useState } from 'react';
 import configCSS from '../config/config.css?inline';
+import { clearEnterpriseEntry, peekEnterpriseEntry, type EnterpriseEntry } from '../registry';
 import securityCSS from './security.css?inline';
-import type { SecurityApi } from './securityTypes';
-import { DEFAULT_FILTERS, errorInfo, notReadyText, routerIds, type TimelineFilters } from './securityLogic.ts';
-import { ErrorBox, Notice, Skeleton, useAction, useResource } from './securityUi';
-import { SecurityOverview } from './SecurityOverview';
-import { SecurityTimeline } from './SecurityTimeline';
+import { SecurityDetections } from './SecurityDetections';
 import { SecurityDevices } from './SecurityDevices';
 import { SecurityIncident } from './SecurityIncident';
-import { SecurityDetections } from './SecurityDetections';
+import { DEFAULT_FILTERS, errorInfo, notReadyText, routerIds, type TimelineFilters } from './securityLogic.ts';
+import { SecurityOverview } from './SecurityOverview';
 import { SecuritySettings } from './SecuritySettings';
+import { SecurityTimeline } from './SecurityTimeline';
+import type { SecurityApi } from './securityTypes';
+import { ErrorBox, Notice, Skeleton, useAction, useResource } from './securityUi';
 
 type Section = 'overview' | 'timeline' | 'devices' | 'detections' | 'settings';
 
-const SECTIONS: Array<{ id: Section; title: string }> = [
+const SECTIONS: Array<{ id: Section; title: string }> = localized([
   { id: 'overview', title: 'Übersicht' },
   { id: 'timeline', title: 'Zeitleiste' },
   { id: 'devices', title: 'Geräte' },
   { id: 'detections', title: 'Erkennungen' },
   { id: 'settings', title: 'Einstellungen' },
-];
+]);
 
 // ── Off state ────────────────────────────────────────────────────────────
 
 function OffState({ admin, api, onEnabled }: { admin: boolean; api: SecurityApi; onEnabled: () => void }) {
+  useLanguage();
   const action = useAction();
   const enable = async () => {
     const ok = await action.run(async () => { await api.updateSettings({ enabled: true }); });
@@ -44,28 +47,23 @@ function OffState({ admin, api, onEnabled }: { admin: boolean; api: SecurityApi;
   };
   return (
     <section className="cfg-section sec-off" aria-labelledby="sec-off-title">
-      <div className="cfg-section__title" id="sec-off-title">Das Security Center ist ausgeschaltet</div>
+      <div className="cfg-section__title" id="sec-off-title">{tr("m_e808ce83dcd6")}</div>
       <p>
-        Das Security Center wertet Daten aus, die diese Integration überwiegend ohnehin von den Routern liest
-        (WLAN-Ereignisse, Konfigurationsänderungen, Geräteliste). Daraus entstehen Hinweise, zum Beispiel auf auffällig viele
-        Anmeldefehler oder neue Geräte. Optional kann es Syslog-Zeilen der Router auswerten.
-      </p>
+        {tr("m_be5bd9c3756c")}</p>
       <p>
-        Es beobachtet nur: keine Sperren, keine Scans, keine Änderungen an den Routern. Hinweise sind Indikatoren und
-        Hypothesen, keine Beweise. Solange es aus ist, wird nichts ausgewertet und keine Bewertung berechnet.
-      </p>
+        {tr("m_8edddbf9740f")}</p>
       {admin ? (
         <>
           <div className="sec-actions">
             <button type="button" className="diag-btn diag-btn--primary cfg-btn" disabled={action.busy} onClick={() => void enable()}>
-              {action.busy ? 'Schaltet ein…' : 'Security Center einschalten'}
+              {action.busy ? tr("m_0543950daad3") : tr("m_2a0c9be64778")}
             </button>
           </div>
           {action.error !== null && <ErrorBox error={action.error} />}
-          <div className="cfg-hint">Den Log-Pfad stellen Sie danach unter „Einstellungen“ ein. Standardmäßig ist alles zurückhaltend eingestellt.</div>
+          <div className="cfg-hint">{tr("m_89a5cb97756f")}</div>
         </>
       ) : (
-        <Notice tone="info">Nur ein Administrator kann das Security Center einschalten.</Notice>
+        <Notice tone="info">{tr("m_37f5aad492b8")}</Notice>
       )}
     </section>
   );
@@ -79,6 +77,7 @@ export function entryIncident(entry: EnterpriseEntry | null): string | null {
 }
 
 export function SecurityCenterView({ api, isAdmin }: { api: SecurityApi; isAdmin: () => boolean }) {
+  useLanguage();
   const admin = isAdmin();
   const [rev, setRev] = useState(0);
   const [section, setSection] = useState<Section>('overview');
@@ -88,7 +87,7 @@ export function SecurityCenterView({ api, isAdmin }: { api: SecurityApi; isAdmin
   const [filters, setFilters] = useState<TimelineFilters>(DEFAULT_FILTERS);
   const base = useResource(() => api.overview(), true, rev);
   const overview = base.data;
-  const now = useMemo(() => Date.now(), [base.data]);
+  const now = useMemo(() => Date.now(), [base.data, getLocale()]);
   const refresh = () => setRev(r => r + 1);
 
   const kind = base.error !== null ? errorInfo(base.error).kind : null;
@@ -102,9 +101,7 @@ export function SecurityCenterView({ api, isAdmin }: { api: SecurityApi; isAdmin
       if (kind === 'forbidden') {
         return (
           <Notice tone="warn">
-            <strong>Kein Zugriff.</strong> Das Security Center ist Administratoren vorbehalten, solange die Topologie
-            nicht in den Optionen der Integration für alle Benutzer freigegeben ist.
-          </Notice>
+            <strong>{tr("m_a8e485552ef3")}</strong>{tr("m_21122bab77b1")}</Notice>
         );
       }
       return <ErrorBox error={base.error} onRetry={refresh} />;
@@ -120,12 +117,11 @@ export function SecurityCenterView({ api, isAdmin }: { api: SecurityApi; isAdmin
       <>
         {!overview.active && (
           <Notice tone="warn">
-            Das Security Center ist eingeschaltet, aber noch nicht aktiv. Angaben können fehlen oder unvollständig sein.
-          </Notice>
+            {tr("m_7ce4ac6b8c4d")}</Notice>
         )}
         {overview.active && !overview.ready && (
           <Notice tone="warn">
-            <strong>Nicht bereit.</strong> {notReadyText(overview.notReadyReason)}
+            <strong>{tr("m_677f36d49dae")}</strong> {notReadyText(overview.notReadyReason)}
           </Notice>
         )}
         {section === 'overview' && <SecurityOverview overview={overview} now={now} onOpenIncident={setIncidentId} />}
@@ -148,22 +144,19 @@ export function SecurityCenterView({ api, isAdmin }: { api: SecurityApi; isAdmin
       <style>{configCSS}</style>
       <style>{securityCSS}</style>
       <div className="cfg-header">
-        <span className="view-title">Security Center</span>
+        <span className="view-title">{tr("m_10d6e2392b1c")}</span>
         <button type="button" className="diag-btn cfg-btn cfg-header__refresh" disabled={base.loading}
           onClick={refresh}>
-          Aktualisieren
-        </button>
+          {tr("m_96bf0098166f")}</button>
       </div>
       <div className="cfg-hint">
-        Das Security Center beobachtet nur: es sperrt nichts und startet keine Scans. Alle Angaben sind Hinweise und
-        Indikatoren, keine Beweise.
-      </div>
+        {tr("m_becfa2a25034")}</div>
 
       {overview !== null && base.error !== null && <ErrorBox error={base.error} onRetry={refresh} />}
 
-      {overview !== null && !off && incidentId === null && (
-        <nav className="sec-nav" aria-label="Bereiche des Security Centers">
-          {SECTIONS.map(s => (
+      {translateMessage(overview !== null && !off && incidentId === null && (
+        <nav className="sec-nav" aria-label={tr("m_ebeada8040f3")}>
+          {translateMessage(SECTIONS.map(s => (
             <button
               key={s.id}
               type="button"
@@ -171,11 +164,11 @@ export function SecurityCenterView({ api, isAdmin }: { api: SecurityApi; isAdmin
               aria-current={section === s.id ? 'page' : undefined}
               onClick={() => setSection(s.id)}
             >
-              {s.title}
+              {translateMessage(s.title)}
             </button>
-          ))}
+          )))}
         </nav>
-      )}
+      ))}
 
       {body}
     </div>

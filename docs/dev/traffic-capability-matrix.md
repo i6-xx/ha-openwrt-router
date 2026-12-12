@@ -1,3 +1,5 @@
+[Deutsch](traffic-capability-matrix.md) · [English](traffic-capability-matrix.en.md)
+
 # Traffic Analytics — Data Source Capability Matrix (Phase A)
 
 <!-- Entwicklerdoku, Stand Phase A (2026-11-20), Basis main v1.46.0.

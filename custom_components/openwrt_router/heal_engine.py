@@ -2064,7 +2064,7 @@ class Plan:
             "blocked_by": [b for b in self.blockers if b in EXECUTION_STOPPERS],
             "explanation": explanation if isinstance(explanation, dict) else None,
             # package I, beside the explanation: a plan without one keeps
-            # ``explanation: null`` (the tab: "keine Erklärung vom Server")
+            # ``explanation: null`` (the tab: "no explanation from the server")
             "loop": dict(self.loop) if self.loop is not None else None,
             "preflight": dict(self.preflight) if self.preflight is not None else None,
         }

@@ -1,3 +1,4 @@
+import { localized } from "./i18n/index.ts";
 /**
  * layout.ts — Dynamic edge computation from DOM bounding boxes.
  *
@@ -12,9 +13,9 @@
  */
 
 import type {
-  TopologyData,
-  EdgeLayout,
-  EdgeKind,
+	EdgeKind,
+	EdgeLayout,
+	TopologyData,
 } from './types';
 
 // ── Constants ─────────────────────────────────────────────────────────────
@@ -339,12 +340,12 @@ export function signalQuality(dbm: number): 'excellent' | 'good' | 'fair' | 'poo
 }
 
 /** German word for a signal quality (detail panel, client tooltip). */
-export const SIGNAL_QUALITY_TEXT: Record<ReturnType<typeof signalQuality>, string> = {
+export const SIGNAL_QUALITY_TEXT: Record<ReturnType<typeof signalQuality>, string> = localized({
   excellent: 'sehr gut',
   good: 'gut',
   fair: 'mäßig',
   poor: 'schlecht',
-};
+});
 
 export function signalQualityText(dbm: number): string {
   return SIGNAL_QUALITY_TEXT[signalQuality(dbm)];

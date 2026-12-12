@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * SpeedChart — Canvas-based line chart for the 1h CPU/RAM history.
  *
@@ -7,7 +9,7 @@
  *   height   — canvas height in px (default 120)
  */
 
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { CpuHistoryPoint } from '../types';
 
 interface Props {
@@ -69,7 +71,7 @@ function drawChart(canvas: HTMLCanvasElement, history: CpuHistoryPoint[]): void 
     ctx.fillStyle = COLOR_LABEL;
     ctx.font = `11px ${FAMILY}`;
     ctx.textAlign = 'center';
-    ctx.fillText('Noch keine Daten', W / 2, H / 2);
+    ctx.fillText(tr("m_e2e261acc7bb"), W / 2, H / 2);
     return;
   }
 
@@ -166,6 +168,7 @@ function drawChart(canvas: HTMLCanvasElement, history: CpuHistoryPoint[]): void 
 }
 
 export function SpeedChart({ history, width = 320, height = 120 }: Props) {
+  useLanguage();
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

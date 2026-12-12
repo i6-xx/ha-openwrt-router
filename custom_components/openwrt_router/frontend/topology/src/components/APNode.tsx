@@ -1,9 +1,10 @@
 import React from 'react';
-import { AccessPoint, Client, PortStat } from '../types';
-import { computeHealth } from './GatewayNode';
-import { useStatusFlash } from '../useStatusFlash';
+import { useLanguage } from "../i18n/react.ts";
 import { RouterCard } from '../routercard/RouterCard';
 import { apCardModel } from '../routercard/routerCardModel';
+import { AccessPoint, Client, PortStat } from '../types';
+import { useStatusFlash } from '../useStatusFlash';
+import { computeHealth } from './GatewayNode';
 
 interface Props {
   ap: AccessPoint;
@@ -51,6 +52,7 @@ export function APNode({
   ap, clients, selected, dimmed, expanded, onSelect, onHover, onContextMenu, onDoubleClick, onToggleExpand,
   heatmap, vlanMode, healthMode, onSelectPort, onOpenDiagnose, highlightedPorts, onTopology, onDragStart, onDragKey,
 }: Props) {
+  useLanguage();
   const flashing = useStatusFlash(ap.status);
   const avg = ap.status !== 'offline' ? avgSignalDbm(clients) : null;
   const hmLevel = heatmap ? heatmapLevel(avg, ap.backhaulSignal, ap.status === 'offline') : undefined;

@@ -1,13 +1,15 @@
+import { getLocale, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * ClientsView — searchable, filterable list of all WiFi clients.
  * Click any row to open the DetailPanel for that client.
  */
 
-import React, { useState, useMemo } from 'react';
-import { TopologyData, Client, AccessPoint } from '../types';
-import { StatusDot } from './StatusDot';
+import { useMemo, useState } from 'react';
+import { Client, TopologyData } from '../types';
+import { IconGuest, IconIoT, IconLaptop, IconOther, IconSearch, IconSmartphone } from './Icons';
 import { SignalBar } from './SignalBar';
-import { IconSearch, IconSmartphone, IconLaptop, IconIoT, IconGuest, IconOther } from './Icons';
+import { StatusDot } from './StatusDot';
 
 interface Props {
   data: TopologyData;
@@ -18,6 +20,7 @@ type BandFilter  = 'all' | '2.4' | '5' | '6';
 type StatusFilter = 'all' | 'online' | 'offline';
 
 function CategoryIcon({ category }: { category: Client['category'] }) {
+  useLanguage();
   const s = 13;
   switch (category) {
     case 'smartphone': return <IconSmartphone size={s} />;
@@ -29,6 +32,7 @@ function CategoryIcon({ category }: { category: Client['category'] }) {
 }
 
 export function ClientsView({ data, onSelectClient }: Props) {
+  useLanguage();
   const [search,     setSearch]     = useState('');
   const [bandFilter, setBandFilter] = useState<BandFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -63,7 +67,7 @@ export function ClientsView({ data, onSelectClient }: Props) {
       }
       return true;
     });
-  }, [data.clients, bandFilter, statusFilter, search]);
+  }, [data.clients, bandFilter, statusFilter, search, getLocale()]);
 
   const bands = useMemo(() => {
     const set = new Set<string>();
@@ -80,7 +84,7 @@ export function ClientsView({ data, onSelectClient }: Props) {
     <div className="topo-view">
       {/* Header + search */}
       <div className="view-header">
-        <span className="view-title">Clients</span>
+        <span className="view-title">{tr("m_65a7256542c3")}</span>
         <span className="view-count">{filtered.length} / {data.clients.length}</span>
       </div>
 
@@ -89,7 +93,7 @@ export function ClientsView({ data, onSelectClient }: Props) {
         <IconSearch size={13} />
         <input
           type="text"
-          placeholder="Name, IP, MAC, Hersteller…"
+          placeholder={tr("m_2f23bd76f3cb")}
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
@@ -105,7 +109,7 @@ export function ClientsView({ data, onSelectClient }: Props) {
               className={`filter-btn${bandFilter === b ? ' active' : ''}`}
               onClick={() => setBandFilter(b)}
             >
-              {b === 'all' ? 'Alle Bänder' : `${b} GHz`}
+              {b === 'all' ? tr("m_ec8e59a7c043") : `${b} GHz`}
             </button>
           ))}
         <span className="view-filters__sep" />
@@ -115,14 +119,14 @@ export function ClientsView({ data, onSelectClient }: Props) {
             className={`filter-btn${statusFilter === s ? ' active' : ''}`}
             onClick={() => setStatusFilter(s)}
           >
-            {s === 'all' ? 'Alle Status' : s === 'online' ? 'Online' : 'Offline'}
+            {s === 'all' ? tr("m_23ee74c4a81b") : s === 'online' ? tr("m_0d21bd52022c") : tr("m_a1794783aab7")}
           </button>
         ))}
       </div>
 
       {/* Client list */}
       {filtered.length === 0 ? (
-        <div className="view-empty">Keine Clients gefunden</div>
+        <div className="view-empty">{tr("m_c418e05aa6a1")}</div>
       ) : (
         <div className="client-list">
           {filtered.map(client => (
@@ -146,6 +150,7 @@ interface ClientRowProps {
 }
 
 function ClientRow({ client, apName, onClick }: ClientRowProps) {
+  useLanguage();
   return (
     <div className="client-row" onClick={onClick}>
       <div className="client-row__icon">
@@ -160,7 +165,7 @@ function ClientRow({ client, apName, onClick }: ClientRowProps) {
       </div>
       <div className="client-row__signal">
         <SignalBar dbm={client.signal} />
-        <span className="client-row__dbm">{client.signal} dBm</span>
+        <span className="client-row__dbm">{client.signal}{tr("m_7d97ab01faba")}</span>
       </div>
       <span className="client-row__band">{client.band}</span>
       <span className="client-row__ap">{apName}</span>

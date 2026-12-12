@@ -281,7 +281,7 @@ def _summary(raw: Any) -> dict[str, float] | None:
 class DiagnosticsAdapter:
     """Reads latency and packet loss per router from Network Diagnostics.
 
-    Ausgerichtet an main 1.48.0 (geprüft gegen den gemergten Code):
+    Aligned with main 1.48.0 (checked against the merged code):
     ``hass.data[const.DATA_NET_DIAGNOSTICS]`` holds a
     ``diag_runtime.NetDiagnostics`` whose ``history_view()`` returns
     ``{"state": "off"|"not_ready"|"ready", "reasons": [...],

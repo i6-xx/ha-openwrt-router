@@ -340,9 +340,11 @@ test('P2-2: the record changed while the dialog is open: the dialog says so and 
 });
 
 test('P3-4: the first focus of the dialog is "Abbrechen", never the confirm button', () => {
-  const tsx = readFileSync(join(here, 'SelfHealingView.tsx'), 'utf8');
+  const catalog = JSON.parse(readFileSync(join(here, '../../../../locales/de.json'), 'utf8'));
+  const tsx = readFileSync(join(here, 'SelfHealingView.tsx'), 'utf8')
+    .replace(/\{tr\("([^"]+)"\)\}/g, (_, key) => catalog[key]);
   assert.match(tsx, /\(cancel\.current \?\? el\)\?\.focus\(\);/);
-  assert.match(tsx, /<button type="button" ref=\{cancel\}[^\n]*\n\s*Abbrechen\n/);
+  assert.match(tsx, /<button type="button" ref=\{cancel\}[^\n]*>\s*Abbrechen\s*<\/button>/);
   assert.doesNotMatch(tsx, /autoFocus/);
 });
 

@@ -1,3 +1,4 @@
+import { getLocale, localized, t as tr } from "../../i18n/index.ts";
 /**
  * trafficTopology.ts — Traffic Analytics values on the topology.
  *
@@ -79,17 +80,17 @@ export function parseUplinkTraffic(attrs: unknown): UplinkTraffic | undefined {
   return { fromPort: rate(t.from_port), fromReason: s(t.from_port_reason), toPort: rate(t.to_port), toReason: s(t.to_port_reason) };
 }
 
-const REASON: Record<string, string> = {
+const REASON: Record<string, string> = localized({
   router_not_measured: 'Router nicht erfasst',
   port_not_measured: 'Port nicht erfasst',
   link_speed_unknown: 'Link-Geschwindigkeit unbekannt',
   no_rate_yet: 'noch keine Rate',
-};
-const reason = (r: string | null): string => (r ? REASON[r] ?? 'nicht erfasst' : 'nicht erfasst');
+});
+const reason = (r: string | null): string => (r ? REASON[r] ?? tr("m_cd7831e632ce") : tr("m_cd7831e632ce"));
 
-const COVERAGE: Record<string, string> = {
+const COVERAGE: Record<string, string> = localized({
   full: 'vollständig', partial: 'teilweise', estimated: 'geschätzt', unavailable: 'nicht verfügbar', unknown: 'unbekannt',
-};
+});
 
 /** "12,0 Mbit/s ↓ · 1,0 Mbit/s ↑" or "rx … · tx …" when the direction is not nameable. */
 export function rateText(r: TopoRate): string {
@@ -99,7 +100,7 @@ export function rateText(r: TopoRate): string {
 
 function portText(r: TopoRate): string {
   const load = r.utilizationPct !== null
-    ? ` · ${r.utilizationPct.toLocaleString('de-DE', { maximumFractionDigits: 1 })} % Last`
+    ? ` · ${r.utilizationPct.toLocaleString(getLocale(), { maximumFractionDigits: 1 })} % Last`
     : r.utilizationReason ? ` · Last ${DASH} ${reason(r.utilizationReason)}` : '';
   return `${rateText(r)}${load}`;
 }
@@ -113,12 +114,12 @@ export interface Row { label: string; value: string }
  */
 export function routerTrafficRows(t: RouterTraffic | undefined, keepPort?: (name: string) => boolean): Row[] {
   if (!t) return [];
-  if (t.state !== 'available') return [{ label: 'Traffic', value: `${DASH} ${reason(t.reason)}` }];
+  if (t.state !== 'available') return [{ label: tr("m_4876efb7ff7c"), value: `${DASH} ${reason(t.reason)}` }];
   const rows: Row[] = [];
   rows.push({
     label: 'WAN',
     value: t.wan ? `${rateText(t.wan)}${t.wan.coverage ? ` (Abdeckung ${COVERAGE[t.wan.coverage] ?? t.wan.coverage})` : ''}`
-      : t.wanPoints > 1 ? `${t.wanPoints} WAN-Messpunkte (siehe Traffic Analytics)` : `${DASH} kein WAN-Messpunkt`,
+      : t.wanPoints > 1 ? tr("m_e15912eba603", { p0: t.wanPoints }) : tr("m_fe996a2a096f", { p0: DASH }),
   });
   for (const [name, r] of Object.entries(t.ports)) {
     if (keepPort && !keepPort(name)) continue;
@@ -131,7 +132,7 @@ export function routerTrafficRows(t: RouterTraffic | undefined, keepPort?: (name
 export function uplinkTrafficRows(t: UplinkTraffic | undefined): Row[] {
   if (!t) return [];
   return [
-    { label: 'Traffic oben', value: t.fromPort ? portText(t.fromPort) : `${DASH} ${reason(t.fromReason)}` },
-    { label: 'Traffic unten', value: t.toPort ? portText(t.toPort) : `${DASH} ${reason(t.toReason)}` },
+    { label: tr("m_aba34d436aa9"), value: t.fromPort ? portText(t.fromPort) : `${DASH} ${reason(t.fromReason)}` },
+    { label: tr("m_85f770070809"), value: t.toPort ? portText(t.toPort) : `${DASH} ${reason(t.toReason)}` },
   ];
 }

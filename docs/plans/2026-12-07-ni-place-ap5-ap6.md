@@ -1,3 +1,5 @@
+[Deutsch](2026-12-07-ni-place-ap5-ap6.md) · [English](2026-12-07-ni-place-ap5-ap6.en.md)
+
 # Plan: ap5 und ap6 im Router-Baum von Network Intelligence einhängen
 
 ## Status

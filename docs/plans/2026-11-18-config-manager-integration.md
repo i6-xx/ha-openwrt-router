@@ -1,3 +1,5 @@
+[Deutsch](2026-11-18-config-manager-integration.md) · [English](2026-11-18-config-manager-integration.en.md)
+
 # Plan: Configuration Manager an den Enterprise Core anbinden (1.45.0)
 
 <!-- Keine IPs, MACs, Hostnamen, Passwörter oder Tokens. Belege als Datei:Zeile auf Stand 47b05a9.

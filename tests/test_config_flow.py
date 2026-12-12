@@ -380,7 +380,11 @@ class TestNoSwitchOrFritzboxSteps:
 
     def test_flow_has_no_switch_or_fritzbox_steps(self):
         flow = _make_flow()
-        for step in ("async_step_devices", "async_step_fritzbox", "async_step_switch_dev"):
+        for step in (
+            "async_step_devices",
+            "async_step_fritzbox",
+            "async_step_switch_dev",
+        ):
             assert not hasattr(flow, step), f"{step} should have been removed"
 
     @pytest.mark.asyncio
@@ -806,7 +810,7 @@ class TestChecklistStep:
         assert result["type"] == "form"
         assert result["errors"] == {}
         assert result["description_placeholders"]["status"].startswith(
-            "✅ **ACL erfolgreich deployt**"
+            "✅ **ACL deployed successfully**"
         )
         assert len(factory.instances) == 2
         recheck = factory.instances[1]
@@ -875,7 +879,7 @@ class TestChecklistStep:
 
         assert result["errors"] == {}
         assert result["description_placeholders"]["status"].startswith(
-            "✅ **ACL erfolgreich deployt**"
+            "✅ **ACL deployed successfully**"
         )
 
     @pytest.mark.asyncio
@@ -936,7 +940,9 @@ class TestValidateInputClosesApi:
             api.test_connection = AsyncMock(side_effect=OpenWrtAuthError("bad"))
             api.async_close = AsyncMock()
             with pytest.raises(OpenWrtAuthError):
-                await flow._validate_input("192.168.1.1", 80, "root", "pw", PROTOCOL_HTTP)
+                await flow._validate_input(
+                    "192.168.1.1", 80, "root", "pw", PROTOCOL_HTTP
+                )
         api.async_close.assert_awaited_once()
 
 
@@ -998,7 +1004,9 @@ class TestReauthStepsWithResponseError:
         with patch.object(
             flow, "_validate_input", side_effect=OpenWrtResponseError("HTTP 502")
         ):
-            result = await flow.async_step_reauth_confirm(user_input={"password": "new"})
+            result = await flow.async_step_reauth_confirm(
+                user_input={"password": "new"}
+            )
         assert result["type"] == "form"
         assert result["errors"]["base"] == ERROR_CANNOT_CONNECT
 

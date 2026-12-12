@@ -1,5 +1,5 @@
-import React from 'react';
 import { TopologyView } from './TopologyView';
+import { useLanguage } from "./i18n/react.ts";
 import { MOCK_DATA } from './mockData';
 
 /**
@@ -10,5 +10,6 @@ import { MOCK_DATA } from './mockData';
  * /api/openwrt_topology/snapshot endpoint instead of MOCK_DATA.
  */
 export function App() {
+  useLanguage();
   return <TopologyView data={MOCK_DATA} />;
 }

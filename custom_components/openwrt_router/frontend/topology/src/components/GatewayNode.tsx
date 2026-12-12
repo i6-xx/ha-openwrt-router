@@ -1,8 +1,9 @@
 import React from 'react';
-import { Gateway, PortStat } from '../types';
-import { useStatusFlash } from '../useStatusFlash';
+import { useLanguage } from "../i18n/react.ts";
 import { RouterCard } from '../routercard/RouterCard';
 import { gatewayCardModel } from '../routercard/routerCardModel';
+import { Gateway, PortStat } from '../types';
+import { useStatusFlash } from '../useStatusFlash';
 
 interface Props {
   gateway: Gateway;
@@ -42,6 +43,7 @@ export function GatewayNode({
   gateway, selected, dimmed, onSelect, onHover, onContextMenu, onDoubleClick, clientCount,
   vlanMode, healthMode, onSelectPort, onOpenDiagnose, highlightedPorts, onTopology, onDragStart, onDragKey,
 }: Props) {
+  useLanguage();
   const flashing = useStatusFlash(gateway.status);
   const health = healthMode ? computeHealth(gateway.cpuLoad, gateway.memUsage) : undefined;
   // Gateway hosts all VLANs — no single "primary", use the first VLAN for the accent

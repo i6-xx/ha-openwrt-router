@@ -1,4 +1,5 @@
-import React from 'react';
+import { localized, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 import { IconGlobe } from './Icons';
 
 interface Props {
@@ -20,13 +21,13 @@ export function internetState(pingMs: number | null | undefined): InternetState 
   return 'slow';
 }
 
-const STATE_TITLE: Record<InternetState, string> = {
+const STATE_TITLE: Record<InternetState, string> = localized({
   ok:      'Internet erreichbar',
   fair:    'Internet erreichbar, erhöhte Latenz',
   slow:    'Internet erreichbar, hohe Latenz',
   offline: 'Internet nicht erreichbar (kein Ping)',
   unknown: 'Noch keine Messung',
-};
+});
 
 function pingClass(ms: number): string {
   if (ms < 20)  return 'ping-excellent';
@@ -36,6 +37,7 @@ function pingClass(ms: number): string {
 }
 
 export function InternetNode({ pingMs }: Props) {
+  useLanguage();
   const state = internetState(pingMs);
   const hasPing = pingMs != null && pingMs > 0;
 
@@ -44,12 +46,12 @@ export function InternetNode({ pingMs }: Props) {
       <div className="internet-node__circle">
         <IconGlobe size={24} />
       </div>
-      <span className="internet-node__label">Internet</span>
+      <span className="internet-node__label">{tr("m_57e8a431deec")}</span>
       {hasPing && (
-        <span className={`internet-node__ping ${pingClass(pingMs!)}`}>{pingMs} ms</span>
+        <span className={`internet-node__ping ${pingClass(pingMs!)}`}>{pingMs}{tr("m_20249a0dcc95")}</span>
       )}
       {state === 'offline' && (
-        <span className="internet-node__ping ping-poor">offline</span>
+        <span className="internet-node__ping ping-poor">{tr("m_8e2c7ac50813")}</span>
       )}
     </div>
   );

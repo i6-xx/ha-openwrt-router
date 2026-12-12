@@ -1,3 +1,5 @@
+[Deutsch](2026-11-17-config-manager.md) · [English](2026-11-17-config-manager.en.md)
+
 # Plan: Configuration Manager (Enterprise, Phase 1)
 
 <!-- Ablage: docs/plans/2026-11-17-config-manager.md. Keine IPs, MACs, Hostnamen echter Geräte,

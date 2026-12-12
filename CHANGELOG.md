@@ -1,3 +1,5 @@
+[Deutsch](CHANGELOG.md) · [English](CHANGELOG.en.md)
+
 # Changelog
 
 All notable changes to the OpenWrt Router integration will be documented in this file.

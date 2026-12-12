@@ -1,3 +1,4 @@
+import { localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * tmTexts.ts — German texts of the "Zeitreise" tab (Network Time Machine).
  *
@@ -18,7 +19,7 @@
  * `  'key': 'text',` (one per line, single quotes): the Python test reads it.
  */
 
-export const TITLE_TEXT: Record<string, string> = {
+export const TITLE_TEXT: Record<string, string> = localized({
   // Audit-Protokoll des Enterprise Core: Kerntypen und Modultypen
   'core_audit.config_manager.backup_blocked': 'Sicherung der Konfiguration blockiert',
   'core_audit.configuration.backup_created': 'Konfiguration gesichert',
@@ -336,10 +337,10 @@ export const TITLE_TEXT: Record<string, string> = {
   'tm_index.tm_store_recovered': 'Verlauf neu begonnen (Datei beschädigt)',
   'tm_index.uplink_changed': 'Uplink gewechselt',
   'tm_index.uplink_changed.uplink_lost': 'Uplink verloren',
-};
+});
 
 /** Display names of the sources (tm_sources.ALL_SOURCE_IDS). */
-export const SOURCE_TEXT: Record<string, string> = {
+export const SOURCE_TEXT: Record<string, string> = localized({
   'core_audit': 'Audit',
   'config_versions': 'Konfiguration',
   'ni_events': 'Netzwerk-Ereignisse',
@@ -348,18 +349,18 @@ export const SOURCE_TEXT: Record<string, string> = {
   'tm_index': 'Eigener Verlauf',
   'tm_refs': 'Verweise',
   'tm_clients': 'Client-Verläufe',
-};
+});
 
 /** State of a source (shown as text, never as colour alone). */
-export const STATE_TEXT: Record<string, string> = {
+export const STATE_TEXT: Record<string, string> = localized({
   'ok': 'gelesen',
   'empty': 'leer',
   'off': 'aus',
   'unreadable': 'Quelle nicht lesbar',
-};
+});
 
 /** Why a source is off or unreadable (tm_sources.REASONS). */
-export const REASON_TEXT: Record<string, string> = {
+export const REASON_TEXT: Record<string, string> = localized({
   'admin_only': 'nur für Administratoren',
   'module_off': 'Modul aus',
   'not_running': 'Modul nicht eingerichtet',
@@ -368,7 +369,7 @@ export const REASON_TEXT: Record<string, string> = {
   'error': 'Fehler',
   'bad_format': 'unerwartetes Format',
   'clients_off': 'in den Optionen einschalten',
-};
+});
 
 /**
  * Why the client sessions are not available (status "unavailable" of
@@ -376,10 +377,10 @@ export const REASON_TEXT: Record<string, string> = {
  * tests/test_tm_panel_texts_v1510.py). Whole sentences after "Client-Sitzungen
  * sind noch nicht verfügbar.".
  */
-export const UNAVAILABLE_TEXT: Record<string, string> = {
+export const UNAVAILABLE_TEXT: Record<string, string> = localized({
   'not_running': 'Die Aufzeichnung läuft gerade nicht.',
   'not_loaded': 'Der gespeicherte Verlauf wird noch geladen.',
-};
+});
 
 /**
  * Why an export has nothing in it (status "unavailable" of GET …/export, the
@@ -388,13 +389,13 @@ export const UNAVAILABLE_TEXT: Record<string, string> = {
  * exportieren, es wurde keine Datei gespeichert." (browser check before the
  * merge: no file is saved for such an answer).
  */
-export const EXPORT_UNAVAILABLE_TEXT: Record<string, string> = {
+export const EXPORT_UNAVAILABLE_TEXT: Record<string, string> = localized({
   'not_running': 'Die Zeitreise läuft gerade nicht.',
   'not_loaded': 'Der gespeicherte Verlauf wird noch geladen; bitte gleich noch einmal versuchen.',
-};
+});
 
 /** Groups of the kinds (tm_sources.KIND_GROUP values). */
-export const GROUP_TEXT: Record<string, string> = {
+export const GROUP_TEXT: Record<string, string> = localized({
   'infrastructure': 'Infrastruktur',
   'radio': 'Funk',
   'topology': 'Topologie',
@@ -404,20 +405,20 @@ export const GROUP_TEXT: Record<string, string> = {
   'administration': 'Verwaltung',
   'clients': 'Clients',
   'time_machine': 'Zeitreise',
-};
+});
 
-export const SEVERITY_TEXT: Record<string, string> = {
+export const SEVERITY_TEXT: Record<string, string> = localized({
   'info': 'Info',
   'warning': 'Warnung',
   'critical': 'Kritisch',
-};
+});
 
 /**
  * Numbers of `params` in plain words: `{n}` is the German number. Only these
  * keys are shown, in this order; unknown keys are left out. PARAM_ONE holds
  * the singular where it differs.
  */
-export const PARAM_TEXT: Record<string, string> = {
+export const PARAM_TEXT: Record<string, string> = localized({
   'occurrences': '{n} Vorkommen',
   'reopen_count': '{n}-mal wieder geöffnet',
   'repeat_count': '{n}-mal wiederholt',
@@ -458,9 +459,9 @@ export const PARAM_TEXT: Record<string, string> = {
   'gone': 'zuletzt getrennt',
   // 1.52.0: epoch of the first sighting of a new uplink or role ({t} its time)
   'since': 'zuerst gesehen {t}',
-};
+});
 
-export const PARAM_ONE: Record<string, string> = {
+export const PARAM_ONE: Record<string, string> = localized({
   'changes': '1 Änderung',
   'critical_count': '1 kritische Änderung',
   'unknown_count': '1 unbekannte Änderung',
@@ -472,7 +473,7 @@ export const PARAM_ONE: Record<string, string> = {
   'gaps': '1 Lücke',
   'blips': '1 kurzer Aussetzer',
   'deleted': '1 gelöscht',
-};
+});
 
 // ── 1.52.0: state at a moment, comparison, jumps ─────────────────────────
 
@@ -482,21 +483,21 @@ export const PARAM_ONE: Record<string, string> = {
  * "Für diesen Zeitpunkt ist kein Zustand bekannt.". Checked against the
  * backend by tests/test_tm_panel_texts_v1520.py.
  */
-export const GLOBAL_REASON_TEXT: Record<string, string> = {
+export const GLOBAL_REASON_TEXT: Record<string, string> = localized({
   'ha_gap': 'Home Assistant lief zu dieser Zeit nicht.',
   'observation_gap': 'Die Router wurden zu dieser Zeit nicht beobachtet.',
   'not_recorded': 'Zu dieser Zeit wurde noch nicht aufgezeichnet.',
   'beyond_retention': 'Der Zeitpunkt liegt außerhalb der Aufbewahrung von 14 Tagen.',
   'evicted': 'Die Aufzeichnung zu dieser Zeit wurde verdrängt.',
   'clock_shift': 'Die Uhr von Home Assistant ist zurückgesprungen; diese Zeit kommt im Verlauf doppelt vor.',
-};
+});
 
 /**
  * Why one value or part is unknown or incomplete (`reason` next to a value,
  * a radio, a part or an incident; tm_state.UNKNOWN_REASONS and the part
  * reasons). Shown muted after "unbekannt" (or "aus", "unvollständig").
  */
-export const STATE_REASON_TEXT: Record<string, string> = {
+export const STATE_REASON_TEXT: Record<string, string> = localized({
   'beyond_retention': 'außerhalb der Aufbewahrung',
   'not_recorded': 'nicht aufgezeichnet',
   'ha_gap': 'Home Assistant lief nicht',
@@ -522,55 +523,62 @@ export const STATE_REASON_TEXT: Record<string, string> = {
   'timeout': 'Zeitüberschreitung',
   'error': 'Fehler',
   'bad_format': 'unerwartetes Format',
-};
+});
 
 /** State of a part of the state (shown as a word, never as colour alone). */
-export const PART_STATE_TEXT: Record<string, string> = {
+export const PART_STATE_TEXT: Record<string, string> = localized({
   'ok': 'gelesen',
   'partial': 'unvollständig',
   'unknown': 'unbekannt',
   'off': 'aus',
   'unreadable': 'nicht lesbar',
-};
+});
 
 /**
  * 1.52.2: the config entry of a router now (`entry` of a router in /state and
  * in the blocks of /compare, tm_sources.ENTRY_*; checked by
  * tests/test_tm_panel_texts_v1520.py).
  */
-export const ENTRY_TEXT: Record<string, string> = {
+export const ENTRY_TEXT: Record<string, string> = localized({
   'enabled': 'aktiv',
   'disabled': 'deaktiviert',
-};
+});
 
 /** 1.52.2: a disabled router with nothing known at the moment (one line instead of four unknown rows). */
-export const DISABLED_NOTE = 'in Home Assistant ausgeschaltet, zu diesem Zeitpunkt nichts bekannt';
+export let DISABLED_NOTE = tr("m_717ac78c476c");
+onPanelLanguage(() => { DISABLED_NOTE = tr("m_717ac78c476c"); });
 /** 1.52.2: a disabled router whose values of the moment are known (it was enabled then). */
-export const DISABLED_NOW = 'derzeit deaktiviert';
+export let DISABLED_NOW = tr("m_b13e726502a0");
+onPanelLanguage(() => { DISABLED_NOW = tr("m_b13e726502a0"); });
 /** 1.52.2: a radio of the comparison that one side's complete list does not have. */
-export const RADIO_NOT_SEEN = 'zu diesem Zeitpunkt nicht gesehen';
+export let RADIO_NOT_SEEN = tr("m_6c704a95e96c");
+onPanelLanguage(() => { RADIO_NOT_SEEN = tr("m_6c704a95e96c"); });
 /**
  * 1.52.2 (review): the summary of "Vergleich" when disabled routers are not
  * listed and nothing else is known to differ. It never says "nothing changed"
  * about routers nothing is known of: first the hidden ones, then the rest.
  */
-export const DISABLED_SUMMARY_ONE = 'Über 1 deaktivierten Router ist nichts bekannt';
-export const DISABLED_SUMMARY_MANY = 'Über {n} deaktivierte Router ist nichts bekannt';
-export const DISABLED_SUMMARY_SAME = 'sonst hat sich zwischen diesen Zeitpunkten nichts geändert.';
-export const DISABLED_SUMMARY_EVENTS = 'sonst sind die Zustände zu beiden Zeitpunkten gleich, und dazwischen gab es Ereignisse.';
+export let DISABLED_SUMMARY_ONE = tr("m_1ba8aafaba6a");
+onPanelLanguage(() => { DISABLED_SUMMARY_ONE = tr("m_1ba8aafaba6a"); });
+export let DISABLED_SUMMARY_MANY = tr("m_84761ce3ce9a");
+onPanelLanguage(() => { DISABLED_SUMMARY_MANY = tr("m_84761ce3ce9a"); });
+export let DISABLED_SUMMARY_SAME = tr("m_33a8d5d8b6bb");
+onPanelLanguage(() => { DISABLED_SUMMARY_SAME = tr("m_33a8d5d8b6bb"); });
+export let DISABLED_SUMMARY_EVENTS = tr("m_7887a36d2549");
+onPanelLanguage(() => { DISABLED_SUMMARY_EVENTS = tr("m_7887a36d2549"); });
 
 /** Role of a router in the mesh (`role.value`). */
-export const ROLE_TEXT: Record<string, string> = {
+export const ROLE_TEXT: Record<string, string> = localized({
   'gateway': 'Gateway',
   'node': 'Mesh-Knoten',
-};
+});
 
 /** Radio state at a moment (`radios.items[].state`). */
-export const RADIO_STATE_TEXT: Record<string, string> = {
+export const RADIO_STATE_TEXT: Record<string, string> = localized({
   'up': 'an',
   'down': 'aus',
   'unknown': 'unbekannt',
-};
+});
 
 /** Band names of the radios (`band` of a radio item and of the utilization, channel_plan.BAND_*). */
 export const RADIO_BAND_TEXT: Record<string, string> = {
@@ -580,14 +588,14 @@ export const RADIO_BAND_TEXT: Record<string, string> = {
 };
 
 /** Names of the Enterprise tabs a jump opens (the panel's tab ids, tm_sources.TAB_*). */
-export const JUMP_TAB_TEXT: Record<string, string> = {
+export const JUMP_TAB_TEXT: Record<string, string> = localized({
   'config': 'Konfiguration',
   'security': 'Security Center',
   'diagnostics': 'Netzwerkdiagnose',
   'wifi': 'WiFi Intelligence',
   'traffic': 'Traffic Analytics',
   'timemachine': 'Zeitreise',
-};
+});
 
 /**
  * `<ref.module>.<ref.type>` of a mark -> tab id, `by_kind` (JUMP_KIND_TAB)

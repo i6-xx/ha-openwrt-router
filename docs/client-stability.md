@@ -1,3 +1,5 @@
+[Deutsch](client-stability.md) · [English](client-stability.en.md)
+
 # Client Stability (1.43.1)
 
 This builds on [Network Intelligence](network-intelligence.md). It keeps a long-term history

@@ -1,11 +1,13 @@
-import React from 'react';
-import { FilterType } from '../types';
+import { localized, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 import { GroupBy } from '../TopologyView';
-import { IconSearch, IconFitView, IconTraffic, IconVlan } from './Icons';
+import { FilterType } from '../types';
 import { countLabel } from '../utils/format';
+import { IconFitView, IconSearch, IconTraffic, IconVlan } from './Icons';
 
 // Simple heatmap icon (signal waves)
 function IconHeatmap({ size = 15 }: { size?: number }) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
       <circle cx="8" cy="10" r="2" />
@@ -49,6 +51,7 @@ interface Props {
 
 // Motion icon (a dot with speed lines); struck through while motion is off
 function IconMotion({ size = 15, off }: { size?: number; off?: boolean }) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
       <circle cx="10.5" cy="8" r="2.5" />
@@ -58,12 +61,12 @@ function IconMotion({ size = 15, off }: { size?: number; off?: boolean }) {
   );
 }
 
-const FILTERS: { key: FilterType; label: string }[] = [
+const FILTERS: { key: FilterType; label: string }[] = localized([
   { key: 'all',      label: 'Alle' },
   { key: 'aps',      label: 'APs' },
   { key: 'clients',  label: 'Clients' },
   { key: 'warnings', label: 'Warnungen' },
-];
+]);
 
 export function StatusBar({
   filter,
@@ -94,9 +97,10 @@ export function StatusBar({
   motionOff = false,
   onToggleMotion,
 }: Props) {
+  useLanguage();
   const allOnline = onlineNodes === totalNodes;
   const healthClass = warningCount === 0 ? 'health-ok' : warningCount <= 2 ? 'health-warn' : 'health-crit';
-  const healthLabel = warningCount === 0 ? 'OK' : countLabel(warningCount, 'Problem', 'Probleme');
+  const healthLabel = warningCount === 0 ? 'OK' : countLabel(warningCount, tr("m_a1c5ae7bcb34"), tr("m_e9f99fdf5a56"));
 
   return (
     <div className="status-bar">
@@ -111,14 +115,14 @@ export function StatusBar({
       {/* ── Stats ──────────────────────────────────────────────── */}
       <div className="status-bar__stats">
         <span className="status-bar__stat">
-          Nodes&nbsp;<strong className={allOnline ? '' : 'warn'}>{onlineNodes}/{totalNodes}</strong>
+          {tr("m_d5b5f1e5ce8f")}<strong className={allOnline ? '' : 'warn'}>{onlineNodes}/{totalNodes}</strong>
         </span>
         <span className="status-bar__stat">
-          Clients&nbsp;<strong>{totalClients}</strong>
+          {tr("m_4b35589f957d")}<strong>{totalClients}</strong>
         </span>
         {pingMs != null && pingMs > 0 && (
           <span className="status-bar__stat status-bar__stat--ping">
-            Ping&nbsp;<strong>{pingMs}&nbsp;ms</strong>
+            {tr("m_34d1a5b8611c")}<strong>{pingMs}{tr("m_5cdf9f307e32")}</strong>
           </span>
         )}
       </div>
@@ -151,7 +155,7 @@ export function StatusBar({
             <IconSearch size={13} />
             <input
               type="text"
-              placeholder="Gerät suchen…"
+              placeholder={tr("m_b33c9718840a")}
               value={searchQuery}
               onChange={e => onSearchChange(e.target.value)}
             />
@@ -163,7 +167,7 @@ export function StatusBar({
             aria-pressed={healthMode}
             aria-label="Health-Modus"
             onClick={onToggleHealth}
-            title={healthMode ? 'Health-Modus ausschalten' : 'Health-Modus einschalten'}
+            title={healthMode ? tr("m_e4f39915e6e2") : tr("m_aeb106434e2a")}
           >
             <span style={{ fontSize: 13, lineHeight: 1 }}>♥</span>
           </button>
@@ -174,7 +178,7 @@ export function StatusBar({
             aria-pressed={heatmapMode}
             aria-label="WLAN-Heatmap"
             onClick={onToggleHeatmap}
-            title={heatmapMode ? 'Heatmap ausschalten' : 'WLAN Heatmap einschalten'}
+            title={heatmapMode ? tr("m_7c7b02a0d9f4") : tr("m_6c770d2cf3d3")}
           >
             <IconHeatmap size={15} />
           </button>
@@ -183,9 +187,9 @@ export function StatusBar({
           <button
             className={`status-bar__action${ghostMode ? ' active' : ''}`}
             aria-pressed={ghostMode}
-            aria-label="Ghost-Modus (verschwundene Geräte)"
+            aria-label={tr("m_cd45e1bc7a06")}
             onClick={onToggleGhost}
-            title={ghostMode ? 'Ghost-Modus ausschalten' : 'Verschwundene Geräte anzeigen'}
+            title={ghostMode ? tr("m_c9d4b6d7486e") : tr("m_296483bb9f97")}
           >
             <span style={{ fontSize: 13, lineHeight: 1 }}>👻</span>
           </button>
@@ -196,7 +200,7 @@ export function StatusBar({
             aria-pressed={vlanMode}
             aria-label="VLAN-Overlay"
             onClick={onToggleVlan}
-            title={vlanMode ? 'VLAN-Overlay ausschalten' : 'VLAN-Overlay einschalten'}
+            title={vlanMode ? tr("m_4b40d88a527a") : tr("m_0e1523771a9f")}
           >
             <IconVlan size={15} />
           </button>
@@ -207,7 +211,7 @@ export function StatusBar({
             aria-pressed={trafficMode}
             aria-label="Traffic-Overlay"
             onClick={onToggleTraffic}
-            title={trafficMode ? 'Traffic-Overlay ausschalten' : 'Traffic-Overlay einschalten'}
+            title={trafficMode ? tr("m_8106696e4f79") : tr("m_9b6ef83d516c")}
           >
             <IconTraffic size={15} />
           </button>
@@ -217,12 +221,12 @@ export function StatusBar({
             className={`status-bar__select${groupBy !== 'none' ? ' active' : ''}`}
             value={groupBy}
             onChange={e => onGroupByChange(e.target.value as GroupBy)}
-            title="APs gruppieren"
+            title={tr("m_c6ed90f0fbc7")}
           >
-            <option value="none">Gruppe: Aus</option>
-            <option value="type">Nach Typ</option>
-            <option value="vlan">Nach VLAN</option>
-            <option value="status">Nach Status</option>
+            <option value="none">{tr("m_0a294912b091")}</option>
+            <option value="type">{tr("m_b7e0bd1982b8")}</option>
+            <option value="vlan">{tr("m_b606168b9808")}</option>
+            <option value="status">{tr("m_b82ec62f4ee0")}</option>
           </select>
 
           {/* ── Motion on/off (router LEDs, cable trails …) ───────── */}
@@ -231,8 +235,8 @@ export function StatusBar({
               className={`status-bar__action${motionOff ? ' active' : ''}`}
               onClick={onToggleMotion}
               aria-pressed={motionOff}
-              title={motionOff ? 'Bewegung einschalten' : 'Bewegung ausschalten'}
-              aria-label={motionOff ? 'Bewegung einschalten' : 'Bewegung ausschalten'}
+              title={motionOff ? tr("m_7d4dc78be5ac") : tr("m_b270c5ac5483")}
+              aria-label={motionOff ? tr("m_7d4dc78be5ac") : tr("m_b270c5ac5483")}
             >
               <IconMotion size={15} off={motionOff} />
             </button>
@@ -243,18 +247,17 @@ export function StatusBar({
             <button
               className="status-bar__action status-bar__reset"
               onClick={onResetLayout}
-              title="Verschobene Router wieder an ihren Platz stellen"
+              title={tr("m_befb61116e62")}
             >
-              Anordnung zurücksetzen
-            </button>
+              {tr("m_3e326fa8328b")}</button>
           )}
 
           {/* ── Fit-view button ──────────────────────────────────── */}
           <button
             className="status-bar__action"
             onClick={onFitView}
-            title="Ansicht anpassen"
-            aria-label="Ansicht anpassen"
+            title={tr("m_584818116a49")}
+            aria-label={tr("m_584818116a49")}
           >
             <IconFitView size={15} />
           </button>

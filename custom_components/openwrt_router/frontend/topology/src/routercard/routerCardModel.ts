@@ -1,3 +1,4 @@
+import { getLocale, localized, t as tr } from "../i18n/index.ts";
 /**
  * routerCardModel.ts — pure data for the router card (gateway and access points).
  *
@@ -7,8 +8,8 @@
  * report is not drawn, a port without link stays dark. No React, no DOM.
  */
 
-import type { AccessPoint, Gateway, NodeStatus, PortStat } from '../types';
 import { historySeries } from '../devices/deviceModel';
+import type { AccessPoint, Gateway, NodeStatus, PortStat } from '../types';
 import { NO_VALUE } from '../utils/format';
 
 /** Missing value: the panel's dash (utils/format NO_VALUE). */
@@ -55,7 +56,7 @@ export interface RouterCardModel {
   clients: number | null;
 }
 
-const STATUS_TEXT: Record<NodeStatus, string> = { online: 'Online', warning: 'Warnung', offline: 'Offline' };
+const STATUS_TEXT: Record<NodeStatus, string> = localized({ online: 'Online', warning: 'Warnung', offline: 'Offline' });
 
 function text(v: string | null | undefined): string {
   return v != null && String(v).trim() !== '' ? String(v) : DASH;
@@ -69,7 +70,7 @@ function finite(v: number | null | undefined): number | null {
 export function portSpeedText(mbps: number | null | undefined): string {
   const v = finite(mbps);
   if (v == null || v <= 0) return DASH;
-  if (v >= 1000) return `${String(Math.round(v / 100) / 10).replace('.', ',')} Gbit/s`;
+  if (v >= 1000) return `${(Math.round(v / 100) / 10).toLocaleString(getLocale(), { maximumFractionDigits: 1 })} Gbit/s`;
   return `${Math.round(v)} Mbit/s`;
 }
 
@@ -95,7 +96,7 @@ export function portVlanText(p: PortStat): string {
   const ids = portVlanIds(p);
   if (ids.length > TILE_VLANS) return `${ids.slice(0, TILE_VLANS).join(' · ')} +${ids.length - TILE_VLANS}`;
   if (ids.length > 0) return ids.join(' · ');
-  return portRole(p) === 'wan' ? 'Internet' : DASH;
+  return portRole(p) === 'wan' ? tr("m_57e8a431deec") : DASH;
 }
 
 /** Every VLAN of a port, for the tile's tooltip. */

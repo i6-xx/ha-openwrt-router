@@ -1,3 +1,5 @@
+[Deutsch](2026-12-01-switch-warnungen.md) · [English](2026-12-01-switch-warnungen.en.md)
+
 # Plan: Switch-Warnungen (1.55.0, Teil Managed Switch)
 
 <!-- Keine IPs, MACs, Hostnamen echter Geräte, keine Community. -->

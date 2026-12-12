@@ -2,7 +2,7 @@
 
 K  a LAN outage starts when the last router failed, not at the first single
    outage (also for a backdated mark of 1.51.0);
-E  "Verlauf löschen" keeps the radios off it deletes the marks of;
+E  "Clear history" keeps the radios off it deletes the marks of;
 L  after a restart a router is reachable only from its first successful poll;
 G  a capped client that is gone ends the partial client list;
 A  a jump back of the wall clock leaves only the doubly occupied time unknown.
@@ -166,7 +166,7 @@ async def test_k_a_router_reported_before_the_lan_outage_ends_its_outage(
         assert _reach(s, back - 30)[R2] is False
 
 
-# --- E: "Verlauf löschen" while a radio is off ----------------------------------------------
+# --- E: "Delete history" while a radio is off ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 BOTH = {"r1": [iface("phy1", 36), iface("phy0", 6, "2.4g", "HT20")]}
 FIVE = {"r1": [iface("phy1", 36)]}

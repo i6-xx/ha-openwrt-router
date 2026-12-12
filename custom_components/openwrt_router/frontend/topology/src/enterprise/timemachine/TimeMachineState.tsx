@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * TimeMachineState — the views "Zustand" and "Vergleich" of the "Zeitreise"
  * tab (Network Time Machine, Phases D–F, 1.52.0, read only).
@@ -19,28 +21,31 @@
 
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
-  CLIENTS_OFF_HOW, CLIENTS_OFF_TITLE, POLL_MIN_MS, aroundWindow, customWindow, groupText, rememberRouters, severityView,
-  shouldFetch, startText, unavailableText, type RouterNames,
+	CLIENTS_OFF_HOW, CLIENTS_OFF_TITLE, POLL_MIN_MS, aroundWindow, customWindow,
+	errorInfo,
+	groupText, rememberRouters, severityView,
+	shouldFetch, startText, unavailableText, type RouterNames,
 } from './tmLogic.ts';
 import {
-  COMPARE_INIT, COMPARE_LOADING_TEXT, COMPARE_PICKS, COMPARE_PICK_TEXT, SECTION_CLIENTS, SECTION_COMPARE_CONFIG,
-  SECTION_COMPARE_INCIDENTS, SECTION_CONFIG, SECTION_EVENTS, SECTION_INCIDENTS, SECTION_INTERVALS, SECTION_TRAFFIC,
-  STATE_INIT, STATE_LOADING_TEXT, STATE_PICK_TEXT, STATE_STEPS, STATE_UNAVAILABLE_TEXT, UNKNOWN, UNKNOWN_TITLE,
-  clientRowText, compareLoadStep, compareReducer, compareRouters, compareRows, compareSummary, configTitle, deltaText, disabledNow, disabledText,
-  disabledView, fromLocalInput, globalReasonText,
-  hourText, incidentTitle, moreClientsQuery, otherSourcesText, parseLocalInput, partStateText, radioBandText, radioView,
-  radiosView, reachableView, roleView, routerName, sinceText, stateLoadStep, stateReasonText, stateReducer, toLocalInput, uplinkView,
-  loadDelay, utilizationText, waitingBody, wanText,
-  type CompareView, type StateView, type ValueView,
+	COMPARE_INIT, COMPARE_LOADING_TEXT, COMPARE_PICKS, COMPARE_PICK_TEXT, SECTION_CLIENTS, SECTION_COMPARE_CONFIG,
+	SECTION_COMPARE_INCIDENTS, SECTION_CONFIG, SECTION_EVENTS, SECTION_INCIDENTS, SECTION_INTERVALS, SECTION_TRAFFIC,
+	STATE_INIT, STATE_LOADING_TEXT, STATE_PICK_TEXT, STATE_STEPS, STATE_UNAVAILABLE_TEXT, UNKNOWN, UNKNOWN_TITLE,
+	clientRowText, compareLoadStep, compareReducer, compareRouters, compareRows, compareSummary, configTitle, deltaText, disabledNow, disabledText,
+	disabledView, fromLocalInput, globalReasonText,
+	hourText, incidentTitle,
+	loadDelay,
+	moreClientsQuery, otherSourcesText, parseLocalInput, partStateText, radioBandText, radioView,
+	radiosView, reachableView, roleView, routerName, sinceText, stateLoadStep, stateReasonText, stateReducer, toLocalInput, uplinkView,
+	utilizationText, waitingBody, wanText,
+	type CompareView, type StateView, type ValueView,
 } from './tmState.ts';
 import { DISABLED_NOTE, DISABLED_NOW, ENTRY_TEXT } from './tmTexts.ts';
 import type {
-  CompareAnswer, ConfigItem, CustomWindow, IncidentItem, Part, RouterChange, RouterState, StateAnswer, TmApi,
+	CompareAnswer, ConfigItem, CustomWindow, IncidentItem, Part, RouterChange, RouterState, StateAnswer, TmApi,
 } from './tmTypes';
 import {
-  Chip, ClientLabel, DerivedBadge, ErrorBox, Frame, JumpButton, MarkRow, OffBox, RouterSelect, Spinner, pageVisible,
+	Chip, ClientLabel, DerivedBadge, ErrorBox, Frame, JumpButton, MarkRow, OffBox, RouterSelect, Spinner, pageVisible,
 } from './tmUi';
-import { errorInfo } from './tmLogic.ts';
 
 const CHECK_MS = Math.min(15_000, POLL_MIN_MS);
 
@@ -48,6 +53,7 @@ const CHECK_MS = Math.min(15_000, POLL_MIN_MS);
 
 /** A value in words: "unbekannt" muted with its reason, "nicht erreichbar" as a warning in words. */
 export function Value({ v }: { v: ValueView }) {
+  useLanguage();
   if (v.unknown) {
     return (
       <span className="tm-value tm-value--unknown">
@@ -57,12 +63,13 @@ export function Value({ v }: { v: ValueView }) {
   }
   return (
     <span className={`tm-value${v.tone === 'warn' ? ' tm-value--warn' : ''}`}>
-      {v.text}{v.derived && <> <DerivedBadge /></>}
+      {translateMessage(v.text)}{v.derived && <> <DerivedBadge /></>}
     </span>
   );
 }
 
 function PartNote({ p }: { p: Part }) {
+  useLanguage();
   return <span className="tm-value tm-value--unknown">{partStateText(p)}</span>;
 }
 
@@ -71,6 +78,7 @@ function PartNote({ p }: { p: Part }) {
  * skips is an error, the hour it repeats a note (the first one is shown).
  */
 export function LocalNote({ value }: { value: string }) {
+  useLanguage();
   const p = parseLocalInput(value);
   if (p.error) return <span className="tm-field__error" role="alert">{p.error}</span>;
   if (p.note) return <span className="tm-field__note cfg-hint">{p.note}</span>;
@@ -79,9 +87,10 @@ export function LocalNote({ value }: { value: string }) {
 
 /** The error of a field, right under it (400 of the server in plain words). */
 function FieldError({ error, fields }: { error: unknown; fields: readonly string[] }) {
+  useLanguage();
   const info = error !== null ? errorInfo(error, 'state') : null;
   if (!info || !info.field || !fields.includes(info.field)) return null;
-  return <span className="tm-field__error" role="alert">{info.message}</span>;
+  return <span className="tm-field__error" role="alert">{translateMessage(info.message)}</span>;
 }
 
 function fieldError(error: unknown, of: 'state' | 'compare', fields: readonly string[]): boolean {
@@ -90,6 +99,7 @@ function fieldError(error: unknown, of: 'state' | 'compare', fields: readonly st
 }
 
 function Section({ title, children, className = '' }: { title: string; children: React.ReactNode; className?: string }) {
+  useLanguage();
   return (
     <section className={`tm-section ${className}`.trim()} aria-label={title}>
       <h3 className="cfg-subtitle tm-section__title">{title}</h3>
@@ -99,11 +109,13 @@ function Section({ title, children, className = '' }: { title: string; children:
 }
 
 function Name({ r }: { r: { routerId: string | null; routerName: string | null } }) {
+  useLanguage();
   const name = routerName(r);
   return <span className="tm-name" title={name}>{name}</span>;
 }
 
 function IncidentRow({ i, what }: { i: IncidentItem; what?: string }) {
+  useLanguage();
   const sev = severityView(i.severity);
   const when = i.at ?? i.since;
   return (
@@ -112,9 +124,9 @@ function IncidentRow({ i, what }: { i: IncidentItem; what?: string }) {
       <span className="tm-item__main">
         <span className="tm-item__title">{what ? `${what}: ` : ''}{incidentTitle(i)}</span>
         <span className="tm-item__meta">
-          {i.fleet ? 'alle Router' : <Name r={i} />}
-          {' · '}{what ? (when !== null ? startText(when) : 'Zeit unbekannt') : sinceText(when)}
-          {i.state === 'unknown' && <span className="tm-value--unknown"> · Zustand {UNKNOWN} · {stateReasonText(i.reason)}</span>}
+          {i.fleet ? tr("m_e470db8c879c") : <Name r={i} />}
+          {' · '}{what ? (when !== null ? startText(when) : tr("m_7a74efd28618")) : sinceText(when)}
+          {i.state === 'unknown' && <span className="tm-value--unknown">{tr("m_d744cb6b8e1d")}{UNKNOWN} · {stateReasonText(i.reason)}</span>}
         </span>
         <JumpButton target={i.target} />
       </span>
@@ -123,11 +135,12 @@ function IncidentRow({ i, what }: { i: IncidentItem; what?: string }) {
 }
 
 function ConfigRow({ c }: { c: ConfigItem }) {
+  useLanguage();
   return (
     <li className="tm-item">
       <span className="tm-item__main">
         <span className="tm-item__title">{configTitle(c)}</span>
-        <span className="tm-item__meta"><Name r={c} />{' · '}{c.createdAt !== null ? startText(c.createdAt) : 'Zeit unbekannt'}</span>
+        <span className="tm-item__meta"><Name r={c} />{' · '}{c.createdAt !== null ? startText(c.createdAt) : tr("m_7a74efd28618")}</span>
         <JumpButton target={c.target} />
       </span>
     </li>
@@ -138,10 +151,12 @@ function ConfigRow({ c }: { c: ConfigItem }) {
 
 /** "derzeit deaktiviert" next to the name of a disabled router whose values are shown (1.52.2). */
 function DisabledBadge() {
+  useLanguage();
   return <span className="cfg-badge cfg-badge--muted tm-disabled-now">{DISABLED_NOW}</span>;
 }
 
 function RouterCard({ r }: { r: RouterState }) {
+  useLanguage();
   const radios = r.radios;
   const rv = radiosView(radios);
   const disabled = disabledView(r);
@@ -160,11 +175,11 @@ function RouterCard({ r }: { r: RouterState }) {
     <section className="tm-card" aria-label={routerName(r)}>
       <h4 className="tm-card__title">{routerName(r)}{disabled === 'now' && <> <DisabledBadge /></>}</h4>
       <dl className="tm-facts">
-        <div className="tm-fact"><dt>Erreichbar</dt><dd><Value v={reachableView(r.reachable)} /></dd></div>
-        <div className="tm-fact"><dt>Rolle</dt><dd><Value v={roleView(r.role)} /></dd></div>
-        <div className="tm-fact"><dt>Uplink</dt><dd><Value v={uplinkView(r.uplink)} /></dd></div>
+        <div className="tm-fact"><dt>{tr("m_5fcc9844e7d7")}</dt><dd><Value v={reachableView(r.reachable)} /></dd></div>
+        <div className="tm-fact"><dt>{tr("m_0038a9cf8661")}</dt><dd><Value v={roleView(r.role)} /></dd></div>
+        <div className="tm-fact"><dt>{tr("m_e9413f86c25a")}</dt><dd><Value v={uplinkView(r.uplink)} /></dd></div>
         <div className="tm-fact">
-          <dt>Funk</dt>
+          <dt>{tr("m_2fba55be8ef4")}</dt>
           <dd>
             {rv.whole
               ? <Value v={{ text: UNKNOWN, unknown: true, reason: rv.reason, derived: false, tone: null }} />
@@ -184,23 +199,24 @@ function RouterCard({ r }: { r: RouterState }) {
 }
 
 function TrafficBlock({ routers }: { routers: RouterState[] }) {
+  useLanguage();
   if (!routers.length) return null;
   const hour = routers[0].traffic.hour ?? routers[0].utilization.hour;
   return (
     <Section title={SECTION_TRAFFIC} className="tm-traffic">
-      <div className="cfg-hint">Stunde {hourText(hour)}</div>
+      <div className="cfg-hint">{tr("m_70601fa75e34")}{hourText(hour)}</div>
       <ul className="tm-items">
         {routers.map(r => (
           <li key={r.routerId} className="tm-item">
             <span className="tm-item__main">
               <span className="tm-item__title"><Name r={r} /></span>
               <span className="tm-item__meta">
-                Verkehr: {r.traffic.state !== 'ok'
+                {tr("m_3cc944ef1d93")}{r.traffic.state !== 'ok'
                   ? <PartNote p={r.traffic} />
-                  : r.traffic.wan.length ? r.traffic.wan.map(wanText).join(' / ') : 'kein WAN-Messpunkt'}
+                  : r.traffic.wan.length ? r.traffic.wan.map(wanText).join(' / ') : tr("m_4d33644a4576")}
               </span>
               <span className="tm-item__meta">
-                Funkauslastung: {r.utilization.state !== 'ok'
+                {tr("m_0c09b5a29d1c")}{r.utilization.state !== 'ok'
                   ? <PartNote p={r.utilization} />
                   : r.utilization.radios.length ? r.utilization.radios.map(utilizationText).join(' / ') : '—'}
               </span>
@@ -235,6 +251,7 @@ export function StateScreen({
   state, input, live, routerId, routers, nowMs, isAdmin, viewSwitch, onInput, onNow, onStep, onRouter, onRefresh, onMore,
   onShowWindow,
 }: StateScreenProps) {
+  useLanguage();
   const a = state.answer;
   const atError = fieldError(state.error, 'state', ['at']);
   const body = (() => {
@@ -249,24 +266,24 @@ export function StateScreen({
       return wait === 'loading' ? <Spinner text={STATE_LOADING_TEXT} /> : <div className="cfg-hint">{STATE_PICK_TEXT}</div>;
     }
     const error = state.error !== null && !atError && <ErrorBox of="state" error={state.error} onRetry={onRefresh} />;
-    if (a.status === 'off') return <>{error}<OffBox /></>;
+    if (a.status === 'off') return <>{translateMessage(error)}<OffBox /></>;
     if (a.status === 'unavailable') {
-      return <>{error}<div className="cfg-notice cfg-notice--warn tm-unavailable" role="status">{STATE_UNAVAILABLE_TEXT} {unavailableText(a.reason).replace(/^[^.]*\. /, '')}</div></>;
+      return <>{translateMessage(error)}<div className="cfg-notice cfg-notice--warn tm-unavailable" role="status">{STATE_UNAVAILABLE_TEXT} {unavailableText(a.reason).replace(/^[^.]*\. /, '')}</div></>;
     }
     const around = a.at !== null ? aroundWindow(a.at, nowMs) : null;
     const show = around && (
-      <button type="button" className="diag-btn cfg-btn tm-show" onClick={() => onShowWindow(around)}>In der Zeitleiste zeigen</button>
+      <button type="button" className="diag-btn cfg-btn tm-show" onClick={() => onShowWindow(around)}>{tr("m_503a62987390")}</button>
     );
     const head = (
       <div className="tm-at">
-        <span className="tm-at__text">{`Zustand am ${a.at !== null ? `${startText(a.at)}:${String(new Date(a.at * 1000).getSeconds()).padStart(2, '0')}` : UNKNOWN}`}</span>
+        <span className="tm-at__text">{tr("m_664e208cc884", { p0: a.at !== null ? `${startText(a.at)}:${String(new Date(a.at * 1000).getSeconds()).padStart(2, '0')}` : UNKNOWN })}</span>
         {show}
       </div>
     );
     if (!a.known) {
       return (
         <>
-          {error}
+          {translateMessage(error)}
           {head}
           <div className="cfg-notice cfg-notice--info tm-off tm-unknown" role="status">
             <strong>{UNKNOWN_TITLE}</strong>
@@ -278,16 +295,16 @@ export function StateScreen({
     const clients = a.clients;
     return (
       <>
-        {error}
+        {translateMessage(error)}
         {state.loading && <Spinner text={STATE_LOADING_TEXT} />}
         {head}
-        {a.status === 'partial' && <div className="cfg-notice cfg-notice--warn" role="note">Mindestens ein Teil war nicht lesbar; der Zustand ist unvollständig.</div>}
+        {a.status === 'partial' && <div className="cfg-notice cfg-notice--warn" role="note">{tr("m_e4a8a3b18c4d")}</div>}
         <div className="tm-state">
           <div className="tm-cards">
             {a.routers.map(r => <RouterCard key={r.routerId} r={r} />)}
           </div>
-          {!a.routers.length && <div className="cfg-empty tm-empty">Keine Router zu diesem Zeitpunkt.</div>}
-          {a.routersTruncated && <div className="cfg-hint" role="note">Weitere Router wurden gekürzt.</div>}
+          {!a.routers.length && <div className="cfg-empty tm-empty">{tr("m_abfd285600f3")}</div>}
+          {a.routersTruncated && <div className="cfg-hint" role="note">{tr("m_3be39fd849cc")}</div>}
         </div>
         <Section title={SECTION_INTERVALS}>
           {a.intervals.length
@@ -296,8 +313,8 @@ export function StateScreen({
                 <ol className="tm-rows">{a.intervals.map(m => <MarkRow key={m.id} m={m} nowMs={nowMs} start />)}</ol>
               </div>
             )
-            : <div className="cfg-hint">Zu diesem Zeitpunkt lief kein aufgezeichneter Ausfall und keine Lücke.</div>}
-          {a.intervalsTruncated && <div className="cfg-hint" role="note">Weitere laufende Ausfälle und Lücken wurden gekürzt.</div>}
+            : <div className="cfg-hint">{tr("m_f39e9cfaa6a1")}</div>}
+          {a.intervalsTruncated && <div className="cfg-hint" role="note">{tr("m_032dc1057b95")}</div>}
         </Section>
         {a.incidents && (
           <Section title={SECTION_INCIDENTS}>
@@ -305,9 +322,9 @@ export function StateScreen({
               ? <div className="cfg-hint"><PartNote p={a.incidents} /></div>
               : a.incidents.items.length
                 ? <ul className="tm-items">{a.incidents.items.map((i, n) => <IncidentRow key={i.id ?? n} i={i} />)}</ul>
-                : <div className="cfg-hint">Keine offenen Vorfälle bekannt.</div>}
+                : <div className="cfg-hint">{tr("m_154c5f244aa2")}</div>}
             {a.incidents.state === 'partial' && <div className="cfg-hint" role="note">{partStateText(a.incidents)}</div>}
-            {a.incidents.truncated && <div className="cfg-hint" role="note">Weitere Vorfälle wurden gekürzt.</div>}
+            {a.incidents.truncated && <div className="cfg-hint" role="note">{tr("m_e235c505133c")}</div>}
           </Section>
         )}
         <TrafficBlock routers={a.routers} />
@@ -317,7 +334,7 @@ export function StateScreen({
               ? <div className="cfg-hint"><PartNote p={a.config} /></div>
               : a.config.items.length
                 ? <ul className="tm-items">{a.config.items.map((c, n) => <ConfigRow key={c.versionId ?? n} c={c} />)}</ul>
-                : <div className="cfg-hint">Keine gespeicherte Version aus der Zeit davor.</div>}
+                : <div className="cfg-hint">{tr("m_9b6e14f64331")}</div>}
             {a.config.state === 'partial' && <div className="cfg-hint" role="note">{partStateText(a.config)}</div>}
           </Section>
         )}
@@ -357,12 +374,12 @@ export function StateScreen({
                       })}
                     </ul>
                   )
-                  : <div className="cfg-hint">Zu diesem Zeitpunkt war kein Client verbunden.</div>}
+                  : <div className="cfg-hint">{tr("m_4ed136ef7f7b")}</div>}
                 {state.moreError !== null && <ErrorBox of="state" error={state.moreError} onRetry={onMore} />}
                 {state.clientsCursor !== null && (
                   <div className="tm-more">
-                    <button type="button" className="diag-btn cfg-btn" disabled={state.loadingMore} onClick={onMore}>Weitere laden</button>
-                    {state.loadingMore && <span className="cfg-spinner"><span className="cfg-spinner__dot" />lädt …</span>}
+                    <button type="button" className="diag-btn cfg-btn" disabled={state.loadingMore} onClick={onMore}>{tr("m_f77bb35f973f")}</button>
+                    {state.loadingMore && <span className="cfg-spinner"><span className="cfg-spinner__dot" />{tr("m_be8bdcd077a2")}</span>}
                   </div>
                 )}
               </>
@@ -375,20 +392,20 @@ export function StateScreen({
 
   return (
     <Frame loading={state.loading} onRefresh={onRefresh} viewSwitch={viewSwitch} generatedAt={a?.generatedAt}>
-      <div className="tm-filters" role="group" aria-label="Zeitpunkt des Zustands">
+      <div className="tm-filters" role="group" aria-label={tr("m_f48ebd43102d")}>
         <label className="tm-filter tm-field">
-          <span className="tm-filter__name">Zeitpunkt</span>
+          <span className="tm-filter__name">{tr("m_9d91e4d4f263")}</span>
           <input type="datetime-local" step="1" value={input} aria-invalid={atError || !!parseLocalInput(input).error || undefined}
             onChange={e => onInput(e.target.value)} />
           <LocalNote value={input} />
           <FieldError error={state.error} fields={['at']} />
         </label>
         <div className="tm-filter">
-          <span className="tm-filter__name">Schnellwahl</span>
+          <span className="tm-filter__name">{tr("m_ae43637bbe89")}</span>
           <div className="tm-chips">
-            <Chip on={live} onClick={onNow}>Jetzt</Chip>
+            <Chip on={live} onClick={onNow}>{tr("m_43c73f447cc5")}</Chip>
             {STATE_STEPS.map(s => (
-              <Chip key={s.id} on={false} onClick={() => onStep(s.seconds)} label={`${s.label.replace('−', 'minus ')} zurück`}>{s.label}</Chip>
+              <Chip key={s.id} on={false} onClick={() => onStep(s.seconds)} label={tr("m_947ac7fd85f6", { p0: s.label.replace('−', 'minus ') })}>{s.label}</Chip>
             ))}
           </div>
         </div>
@@ -403,6 +420,7 @@ export function StateScreen({
 
 /** One side of a row: its value, or "unbekannt" muted with this side's own reason (1.52.2). */
 function CompareCell({ text, reason }: { text: string; reason: string | null }) {
+  useLanguage();
   const unknown = text === UNKNOWN;
   return (
     <span className={`tm-crow__v${unknown ? ' tm-value--unknown' : ''}`}>
@@ -414,33 +432,34 @@ function CompareCell({ text, reason }: { text: string; reason: string | null }) 
 function CompareTable({ r, a, isAdmin, showSame, onToggleSame }: {
   r: RouterChange; a: CompareAnswer; isAdmin: boolean; showSame: boolean; onToggleSame: () => void;
 }) {
+  useLanguage();
   const rows = compareRows(r, a, isAdmin);
   const same = rows.filter(x => x.state === 'same');
   const shown = rows.filter(x => x.state !== 'same' || showSame);
   return (
     <section className="tm-card tm-ccard" aria-label={routerName(r)}>
       <h4 className="tm-card__title">{routerName(r)}{disabledNow(r, a) && <> <DisabledBadge /></>}</h4>
-      <div className="tm-ctable" role="table" aria-label={`Vergleich ${routerName(r)}`}>
+      <div className="tm-ctable" role="table" aria-label={tr("m_9a44b3f5c002", { p0: routerName(r) })}>
         <div className="tm-crow tm-crow--head" role="row">
-          <span role="columnheader">Merkmal</span><span role="columnheader">Vorher</span>
-          <span role="columnheader">Nachher</span><span role="columnheader"><span className="tm-sr">Änderung</span></span>
+          <span role="columnheader">{tr("m_6befad937bb6")}</span><span role="columnheader">{tr("m_c8727e2064b7")}</span>
+          <span role="columnheader">{tr("m_8a28e2902188")}</span><span role="columnheader"><span className="tm-sr">{tr("m_57f0a84b822a")}</span></span>
         </div>
         {shown.map(x => (
           <div key={x.key} className={`tm-crow tm-crow--${x.state}`} role="row">
             <span className="tm-crow__label" role="rowheader">{x.label}</span>
-            <span role="cell"><span className="tm-crow__k">Vorher: </span><CompareCell text={x.before} reason={x.beforeReason} /></span>
-            <span role="cell"><span className="tm-crow__k">Nachher: </span><CompareCell text={x.after} reason={x.afterReason} /></span>
+            <span role="cell"><span className="tm-crow__k">{tr("m_44b127d083ef")}</span><CompareCell text={x.before} reason={x.beforeReason} /></span>
+            <span role="cell"><span className="tm-crow__k">{tr("m_efd7a32375d9")}</span><CompareCell text={x.after} reason={x.afterReason} /></span>
             <span role="cell" className="tm-crow__badge">
-              {x.state === 'changed' && <span className="cfg-badge cfg-badge--warn tm-changed">geändert</span>}
+              {x.state === 'changed' && <span className="cfg-badge cfg-badge--warn tm-changed">{tr("m_1abf4a5e175e")}</span>}
               {x.key === 'clients' && r.clients && x.state === 'changed' && <span className="tm-delta"> {deltaText(r.clients)}</span>}
             </span>
           </div>
         ))}
-        {!shown.length && <div className="cfg-hint">Alle Merkmale sind unverändert.</div>}
+        {!shown.length && <div className="cfg-hint">{tr("m_c8e56daae7ea")}</div>}
       </div>
       {same.length > 0 && (
         <button type="button" className="diag-btn cfg-btn tm-same" aria-expanded={showSame} onClick={onToggleSame}>
-          {showSame ? 'Unverändertes ausblenden' : `Unverändertes zeigen (${same.length})`}
+          {showSame ? tr("m_80f340e03b7a") : tr("m_c5686d676817", { p0: same.length })}
         </button>
       )}
     </section>
@@ -475,12 +494,13 @@ export function CompareScreen({
   state, from, until, routerId, routers, nowMs, isAdmin, viewSwitch, showSame, onFrom, onUntil, onPick, onRouter, onRefresh,
   onToggleSame, onShowWindow,
 }: CompareScreenProps) {
+  useLanguage();
   const a = state.answer;
   const fieldErr = fieldError(state.error, 'compare', ['t1', 't2', 'window']);
   const errorAt = (fields: string[]) => state.error !== null && (() => {
     const info = errorInfo(state.error, 'compare');
     return info.field && fields.includes(info.field)
-      ? <span className="tm-field__error" role="alert">{info.message}</span> : null;
+      ? <span className="tm-field__error" role="alert">{translateMessage(info.message)}</span> : null;
   })();
   const body = (() => {
     // 1.52.2 (owner's decision): "Von" or "Bis" emptied after an answer shows the hint, never the old table
@@ -494,9 +514,9 @@ export function CompareScreen({
       return wait === 'loading' ? <Spinner text={COMPARE_LOADING_TEXT} /> : <div className="cfg-hint">{COMPARE_PICK_TEXT}</div>;
     }
     const error = state.error !== null && !fieldErr && <ErrorBox of="compare" error={state.error} onRetry={onRefresh} />;
-    if (a.status === 'off') return <>{error}<OffBox /></>;
+    if (a.status === 'off') return <>{translateMessage(error)}<OffBox /></>;
     if (a.status === 'unavailable') {
-      return <>{error}<div className="cfg-notice cfg-notice--warn tm-unavailable" role="status">{STATE_UNAVAILABLE_TEXT} {unavailableText(a.reason).replace(/^[^.]*\. /, '')}</div></>;
+      return <>{translateMessage(error)}<div className="cfg-notice cfg-notice--warn tm-unavailable" role="status">{STATE_UNAVAILABLE_TEXT} {unavailableText(a.reason).replace(/^[^.]*\. /, '')}</div></>;
     }
     const band = [sideText('„Von“', a.before), sideText('„Bis“', a.after)].filter((x): x is string => !!x);
     const win = a.t1 !== null && a.t2 !== null ? customWindow(a.t1, a.t2, nowMs) : null;
@@ -509,33 +529,33 @@ export function CompareScreen({
     const others = otherSourcesText(a.otherSources);
     return (
       <>
-        {error}
+        {translateMessage(error)}
         {state.loading && <Spinner text={COMPARE_LOADING_TEXT} />}
         {band.length > 0 && (
           <div className="cfg-notice cfg-notice--warn tm-sides" role="note">
-            <strong>Nicht für beide Zeitpunkte ist ein Zustand bekannt.</strong>
+            <strong>{tr("m_e86bdd6273ef")}</strong>
             {band.map(t => <span key={t}>{t}</span>)}
           </div>
         )}
-        {a.status === 'partial' && <div className="cfg-notice cfg-notice--warn" role="note">Mindestens ein Teil war nicht lesbar; der Vergleich ist unvollständig.</div>}
+        {a.status === 'partial' && <div className="cfg-notice cfg-notice--warn" role="note">{tr("m_f4d519602d65")}</div>}
         <div className="cfg-hint tm-summary" role="status">{compareSummary(a, isAdmin)}</div>
         <div className="tm-compare">
           {tables.shown.map(r => (
             <CompareTable key={r.routerId} r={r} a={a} isAdmin={isAdmin} showSame={!!showSame[r.routerId]}
               onToggleSame={() => onToggleSame(r.routerId)} />
           ))}
-          {quiet > 0 && <div className="cfg-hint">{quiet === 1 ? '1 Router ohne Unterschied ist' : `${quiet} Router ohne Unterschied sind`} nicht aufgeführt.</div>}
+          {quiet > 0 && <div className="cfg-hint">{quiet === 1 ? tr("m_a7ec545e6447") : tr("m_fde2bc2d7b0f", { p0: quiet })}{tr("m_ea818247f466")}</div>}
           {disabledLine && <div className="cfg-hint tm-disabled-routers">{disabledLine}</div>}
         </div>
         <Section title={SECTION_EVENTS}>
           <div className="tm-events">
             <span className="tm-events__count">{a.marks.count === 1 ? '1 Ereignis' : `${a.marks.count} Ereignisse`}</span>
             {groups.length > 0 && (
-              <ul className="tm-groups" aria-label="Ereignisse je Art">
+              <ul className="tm-groups" aria-label={tr("m_0eb9f4364878")}>
                 {groups.map(([g, n]) => <li key={g} className="cfg-badge cfg-badge--muted">{groupText(g)}: {n}</li>)}
               </ul>
             )}
-            {win && <button type="button" className="diag-btn cfg-btn tm-show" onClick={() => onShowWindow(win)}>In der Zeitleiste zeigen</button>}
+            {win && <button type="button" className="diag-btn cfg-btn tm-show" onClick={() => onShowWindow(win)}>{tr("m_503a62987390")}</button>}
           </div>
           {others && <div className="cfg-hint tm-others" role="note">{others}</div>}
         </Section>
@@ -549,8 +569,8 @@ export function CompareScreen({
                   {a.incidents.resolved.map((i, n) => <IncidentRow key={`r${i.id ?? n}`} i={i} what="behoben" />)}
                 </ul>
               )
-              : <div className="cfg-hint">Dazwischen wurde kein Vorfall eröffnet oder behoben.</div>}
-          {a.incidents.truncated && <div className="cfg-hint" role="note">Weitere Vorfälle wurden gekürzt.</div>}
+              : <div className="cfg-hint">{tr("m_df05eeb6a490")}</div>}
+          {a.incidents.truncated && <div className="cfg-hint" role="note">{tr("m_e235c505133c")}</div>}
         </Section>
         {isAdmin && a.configVersions.reason !== 'admin_only' && (
           <Section title={SECTION_COMPARE_CONFIG}>
@@ -560,14 +580,13 @@ export function CompareScreen({
                 ? (
                   <>
                     <div className="cfg-hint">
-                      {a.configVersions.total === 1 ? '1 neue Version' : `${a.configVersions.total} neue Versionen`} dazwischen.
-                    </div>
+                      {a.configVersions.total === 1 ? tr("m_612e6b87f2b9") : tr("m_1f90d61399fd", { p0: a.configVersions.total })}{tr("m_39a02834de33")}</div>
                     <ul className="tm-items">{a.configVersions.items.map((c, n) => <ConfigRow key={c.versionId ?? n} c={c} />)}</ul>
                   </>
                 )
-                : <div className="cfg-hint">Dazwischen wurde keine Version gespeichert.</div>}
+                : <div className="cfg-hint">{tr("m_35b93c4ea63e")}</div>}
             {a.configVersions.state === 'partial' && <div className="cfg-hint" role="note">{partStateText(a.configVersions)}</div>}
-            {a.configVersions.truncated && <div className="cfg-hint" role="note">Weitere Versionen wurden gekürzt.</div>}
+            {a.configVersions.truncated && <div className="cfg-hint" role="note">{tr("m_d43d01c9b448")}</div>}
           </Section>
         )}
       </>
@@ -576,23 +595,23 @@ export function CompareScreen({
 
   return (
     <Frame loading={state.loading} onRefresh={onRefresh} viewSwitch={viewSwitch} generatedAt={a?.generatedAt}>
-      <div className="tm-filters" role="group" aria-label="Zeitpunkte des Vergleichs">
+      <div className="tm-filters" role="group" aria-label={tr("m_5d38efabe569")}>
         <label className="tm-filter tm-field">
-          <span className="tm-filter__name">Von</span>
+          <span className="tm-filter__name">{tr("m_640e86cbc244")}</span>
           <input type="datetime-local" step="1" value={from} aria-invalid={!!parseLocalInput(from).error || undefined}
             onChange={e => onFrom(e.target.value)} />
           <LocalNote value={from} />
           {errorAt(['t1', 'window'])}
         </label>
         <label className="tm-filter tm-field">
-          <span className="tm-filter__name">Bis</span>
+          <span className="tm-filter__name">{tr("m_078a815372af")}</span>
           <input type="datetime-local" step="1" value={until} aria-invalid={!!parseLocalInput(until).error || undefined}
             onChange={e => onUntil(e.target.value)} />
           <LocalNote value={until} />
           {errorAt(['t2'])}
         </label>
         <div className="tm-filter">
-          <span className="tm-filter__name">Schnellwahl</span>
+          <span className="tm-filter__name">{tr("m_ae43637bbe89")}</span>
           <div className="tm-chips">
             {COMPARE_PICKS.map(p => <Chip key={p.id} on={false} onClick={() => onPick(p.seconds)}>{p.label}</Chip>)}
           </div>
@@ -656,6 +675,7 @@ function loadWhenShown(active: boolean, due: Flag, load: () => void): (() => voi
 export function StateContainer({ api, active, viewSwitch, isAdmin = false, onShowWindow }: {
   api: TmApi; active: boolean; viewSwitch?: React.ReactNode; isAdmin?: boolean; onShowWindow: (w: CustomWindow) => void;
 }) {
+  useLanguage();
   const [input, setInput] = useState(() => toLocalInput(Date.now() / 1000));
   const [live, setLive] = useState(true);
   const [routerId, setRouterId] = useState<string | null>(null);
@@ -750,6 +770,7 @@ export function StateContainer({ api, active, viewSwitch, isAdmin = false, onSho
 export function CompareContainer({ api, active, viewSwitch, isAdmin = false, onShowWindow }: {
   api: TmApi; active: boolean; viewSwitch?: React.ReactNode; isAdmin?: boolean; onShowWindow: (w: CustomWindow) => void;
 }) {
+  useLanguage();
   const [from, setFrom] = useState(() => toLocalInput(Date.now() / 1000 - 86_400));
   const [until, setUntil] = useState(() => toLocalInput(Date.now() / 1000 - 1));
   const [routerId, setRouterId] = useState<string | null>(null);

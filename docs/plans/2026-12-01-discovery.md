@@ -1,3 +1,5 @@
+[Deutsch](2026-12-01-discovery.md) · [English](2026-12-01-discovery.en.md)
+
 # Plan: Automatische Erkennung von OpenWrt-Routern (Discovery)
 
 ## Status

@@ -217,7 +217,7 @@ test('P3-9: the shared modules the tab imports name no writing method and no net
   }
   const shared = [...seen].filter(f => !f.startsWith(here)).map(f => f.slice(join(here, '../..').length + 1)).sort();
   // pinned: if the tab starts to import another module, it has to be looked at (and added here)
-  assert.deepEqual(shared, ['enterprise/registry.ts', 'enterprise/wifi/wifiLogic.ts', 'utils/format.ts']);
+  assert.deepEqual(shared, ['enterprise/registry.ts', 'enterprise/wifi/wifiLogic.ts', 'i18n/index.ts', 'i18n/react.ts', 'utils/format.ts']);
   for (const rel of shared) {
     const text = code(readFileSync(join(here, '../..', rel), 'utf8'));
     assert.doesNotMatch(text, /\b(POST|PUT|DELETE|PATCH)\b/, rel);
@@ -244,7 +244,10 @@ function buttonsOf(source) {
 }
 
 test('the markup has only the pinned buttons; every changing one only opens the dialog', () => {
-  const tsx = code(src['SelfHealingView.tsx']);
+  const catalog = JSON.parse(readFileSync(join(here, '../../../../locales/de.json'), 'utf8'));
+  const tsx = code(src['SelfHealingView.tsx'])
+    .replace(/\{tr\("([^"]+)"\)\}/g, (_, key) => catalog[key])
+    .replace(/tr\("([^"]+)"\)/g, (_, key) => JSON.stringify(catalog[key]).replace(/^"|"$/g, "'"));
   const inner = buttonsOf(tsx).map(b => b.inner).sort();
   assert.deepEqual(inner, [
     "{flow.busy ? 'Wird gesendet …' : DIALOG_CONFIRM[t.kind]}",

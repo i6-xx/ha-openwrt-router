@@ -1,0 +1,100 @@
+blueprint:
+  name: OpenWrt Router outage notification
+  description: >
+    Send a push notification when an OpenWrt router becomes unreachable.
+    Optionally send a recovery notification when the router comes back online.
+    Uses binary_sensor.XYZ_connectivity from the OpenWrt Router integration.
+  domain: automation
+  author: magicx78
+  source_url: https://github.com/i6-xx/ha-openwrt-router/blob/main/blueprints/automation/openwrt_router_outage_notify.en.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    connectivity_sensor:
+      name: Router connectivity
+      description: >
+        Select binary_sensor.*_connectivity from the OpenWrt Router integration.
+        The sensor is ON when the router is reachable and OFF otherwise.
+      selector:
+        entity:
+          domain: binary_sensor
+          device_class: connectivity
+    delay_minutes:
+      name: Notification delay (minutes)
+      description: >
+        How long the router must be offline before sending a notification.
+        Prevents notifications for brief connection interruptions.
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: min
+          mode: slider
+    notify_service:
+      name: Notification service
+      description: >
+        Name of the HA notification service, such as notify.mobile_app_myphone or notify.notify.
+      default: notify.notify
+      selector:
+        text:
+    message_down:
+      name: Outage message
+      description: >
+        Message to send when the router goes offline.
+        Available variables: {{ trigger.to_state.name }}
+      default: "⚠️ Router is offline and unreachable!"
+      selector:
+        text:
+          multiline: false
+    message_up:
+      name: Recovery message
+      description: Message to send when the router comes back online.
+      default: "✅ Router is back online."
+      selector:
+        text:
+          multiline: false
+    notify_on_recovery:
+      name: Notify on recovery
+      description: Send a notification when the router becomes reachable again.
+      default: true
+      selector:
+        boolean:
+
+triggers:
+  - trigger: state
+    entity_id: !input connectivity_sensor
+    to: "off"
+    for:
+      minutes: !input delay_minutes
+
+variables:
+  notify_svc: !input notify_service
+  msg_down: !input message_down
+  msg_up: !input message_up
+  do_recovery: !input notify_on_recovery
+  sensor: !input connectivity_sensor
+
+actions:
+  - action: "{{ notify_svc }}"
+    data:
+      message: "{{ msg_down }}"
+      title: "OpenWrt Router outage"
+
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: !input connectivity_sensor
+        to: "on"
+    timeout:
+      hours: 24
+
+  - condition: template
+    value_template: "{{ do_recovery and wait.trigger is not none }}"
+
+  - action: "{{ notify_svc }}"
+    data:
+      message: "{{ msg_up }}"
+      title: "OpenWrt Router back online"
+
+mode: single
+max_exceeded: silent

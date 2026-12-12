@@ -1,7 +1,8 @@
-import React from 'react';
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 import { Client } from '../types';
-import { StatusDot } from './StatusDot';
 import { STALE_HINT } from '../utils/hints';
+import { StatusDot } from './StatusDot';
 
 interface Props {
   clients: Client[];
@@ -23,8 +24,9 @@ function signalClass(dbm: number): string {
 }
 
 export function APClientList({ clients, onSelectClient }: Props) {
+  useLanguage();
   if (clients.length === 0) {
-    return <div className="ap-client-list ap-client-list--empty">Keine Clients</div>;
+    return <div className="ap-client-list ap-client-list--empty">{tr("m_d3c1fd5cff10")}</div>;
   }
 
   return (

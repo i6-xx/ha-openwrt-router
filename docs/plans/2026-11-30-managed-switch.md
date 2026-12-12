@@ -1,3 +1,5 @@
+[Deutsch](2026-11-30-managed-switch.md) · [English](2026-11-30-managed-switch.en.md)
+
 # Plan: bringing the managed TL-SG3424 switch into `openwrt_router` (read-only, SNMP v2c)
 
 This plan is based only on reading the code and checking library versions on PyPI. I contacted no device, changed no file, and could not reach the Home Assistant test server (the `ha-dev` connection failed).

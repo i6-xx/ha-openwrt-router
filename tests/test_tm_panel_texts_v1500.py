@@ -204,6 +204,8 @@ def backend_title_keys() -> set[str]:
 
 def _table(name: str) -> dict[str, str]:
     source = _TEXTS.read_text(encoding="utf-8")
+    # Label tables now resolve their strings when the selected language changes.
+    source = source.replace("localized({", "{").replace("\n});", "\n};")
     start = source.index(f"export const {name}: Record<string, string> = {{")
     body = source[start : source.index("\n};", start)]
     return dict(

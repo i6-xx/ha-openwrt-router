@@ -725,7 +725,7 @@ class SelfHealingFactsView(_View):
 # --- the writing routes (C2-E) -----------------------------------------------------------
 
 # The one confirmation an approval needs (E3): the admin checked that the
-# saved configuration is the running one ("gespeicherte Konfiguration ist
+# saved configuration is the running one (“stored configuration is”)
 # die laufende"); without it the engine approves nothing.
 ACK_SAVED_CONFIG_IS_RUNNING: Final = "saved_config_is_running"
 ACKNOWLEDGEMENTS: Final = frozenset({ACK_SAVED_CONFIG_IS_RUNNING})

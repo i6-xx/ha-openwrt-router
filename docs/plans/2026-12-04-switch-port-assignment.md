@@ -1,3 +1,5 @@
+[Deutsch](2026-12-04-switch-port-assignment.md) · [English](2026-12-04-switch-port-assignment.en.md)
+
 # Plan: Automatische Port-Belegung des TL-SG3424 aus seiner privaten MAC-Tabelle
 
 <!-- Keine IPs, MACs, Hostnamen echter Geräte, keine Community. Nur Formen und Anzahlen. -->

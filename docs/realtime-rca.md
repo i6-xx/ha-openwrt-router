@@ -1,3 +1,5 @@
+[Deutsch](realtime-rca.md) · [English](realtime-rca.en.md)
+
 # Realtime events and root cause (1.41.0)
 
 This builds on [Network Intelligence](network-intelligence.md). It makes Wi-Fi events reach

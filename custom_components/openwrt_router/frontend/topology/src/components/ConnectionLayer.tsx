@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * ConnectionLayer — renders topology edges as SVG path elements.
  *
@@ -6,8 +8,8 @@
  */
 
 import React from 'react';
-import { EdgeLayout } from '../types';
 import { PROVENANCE_TEXT, conflictText, switchEdgeStyle, switchPortText } from '../switch/switchModel';
+import { EdgeLayout } from '../types';
 
 function speedLabel(mbps: number | null | undefined): string {
   if (!mbps) return '';
@@ -47,6 +49,7 @@ function lerp(a: { x: number; y: number }, b: { x: number; y: number }, t: numbe
 
 /** A small port badge (rect + label) drawn at an SVG point. */
 function PortBadge({ x, y, text, side }: { x: number; y: number; text: string; side: 'from' | 'to' }) {
+  useLanguage();
   const w = Math.max(30, text.length * 7 + 8);
   return (
     <>
@@ -67,6 +70,7 @@ interface Props {
 }
 
 export function ConnectionLayer({ edges, highlightedEdges, dimmedEdges, onEdgeHover, onEdgeClick, vlanMode }: Props) {
+  useLanguage();
   return (
     <>
       {edges.map((edge, idx) => (
@@ -98,6 +102,7 @@ interface EdgeGroupProps {
 }
 
 function EdgeGroup({ edge, highlighted, dimmed, animIndex, onEdgeHover, onEdgeClick, vlanMode }: EdgeGroupProps) {
+  useLanguage();
   const cls = [
     'edge-group',
     `edge-group--${edge.kind}`,
@@ -224,7 +229,7 @@ function EdgeGroup({ edge, highlighted, dimmed, animIndex, onEdgeHover, onEdgeCl
               width={40} height={14} rx={7}
               className="edge-lldp-badge-bg"
             />
-            <text x={mid.x} y={mid.y - 14} className="edge-lldp-badge">LLDP</text>
+            <text x={mid.x} y={mid.y - 14} className="edge-lldp-badge">{tr("m_3a4e7610e7a6")}</text>
           </>
         )}
         {fromPos && edge.fromPort && (
@@ -235,15 +240,14 @@ function EdgeGroup({ edge, highlighted, dimmed, animIndex, onEdgeHover, onEdgeCl
         )}
         {mid && oneWay && (
           <text x={mid.x} y={mid.y + 20} className="edge-oneway-hint">
-            <title>Nur von einer Seite gesehen (one-way)</title>
-            ◃ einseitig
-          </text>
+            <title>{tr("m_fcc75f4a4054")}</title>
+            {tr("m_6130bc237855")}</text>
         )}
         {mid && hasConflict && (
           <g className="edge-conflict-marker">
             <circle cx={mid.x + 26} cy={mid.y - 17} r={7} className="edge-conflict-dot" />
             <text x={mid.x + 26} y={mid.y - 13} className="edge-conflict-icon">!</text>
-            <title>LLDP-Port weicht von Bridge-FDB ab</title>
+            <title>{tr("m_4066ebd6edf3")}</title>
           </g>
         )}
         {trail}

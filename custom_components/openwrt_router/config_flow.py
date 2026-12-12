@@ -138,6 +138,7 @@ from .follow_model import (
     uplinks_of,
     validate_master_setup,
 )
+from .panel_i18n import flow_text
 from .snmp_api import (
     DOT1D_BASE_BRIDGE_ADDRESS_OID,
     SnmpDeviceInfo,
@@ -1636,7 +1637,7 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
                         board_info, host, port, protocol, username, password
                     )
 
-        schema = self._build_user_schema(user_input)
+        schema = self._build_user_schema(user_input, flow=self)
         return self.async_show_form(
             step_id="router",
             data_schema=schema,
@@ -1872,7 +1873,7 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
         }
         return self.async_show_form(
             step_id="discovery_confirm",
-            data_schema=self._build_user_schema(defaults, with_host=False),
+            data_schema=self._build_user_schema(defaults, with_host=False, flow=self),
             errors=errors,
             description_placeholders={
                 "host": host,
@@ -2043,6 +2044,7 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
         missing_optional: list[str] = []
 
         for cap, label in self._CAPABILITY_LABELS.items():
+            label = flow_text(self, label)
             ok = self._capabilities.get(cap, False)
             icon = "✅" if ok else "ℹ️" if cap == self._LLDP_CAP else "❌"
             lines.append(f"{icon} {label}")
@@ -2059,19 +2061,7 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
         # Dedicated, non-blocking LLDP recommendation (not an error).
         lldp_hint = ""
         if not self._capabilities.get(self._LLDP_CAP, False):
-            lldp_hint = (
-                "\n\nℹ️ **LLDP nicht erkannt** (optional). Für zuverlässige "
-                "Router-zu-Router-Verkabelungserkennung auf allen OpenWrt-Routern "
-                "lldpd installieren und starten:\n"
-                "```\n"
-                "opkg update\n"
-                "opkg install lldpd\n"
-                "/etc/init.d/lldpd enable\n"
-                "/etc/init.d/lldpd start\n"
-                "```\n"
-                "Ohne LLDP funktioniert alles weiter — nur die Router-zu-Router-"
-                "Erkennung ist dann weniger sicher."
-            )
+            lldp_hint = flow_text(self, "setup.lldp_hint")
 
         deploy_note = ""
         if deployed:
@@ -2081,10 +2071,7 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
                 if cap != self._LLDP_CAP and not self._capabilities.get(cap)
             }
             if not missing_after or missing_after < missing_before:
-                deploy_note = (
-                    "✅ **ACL erfolgreich deployt** — Berechtigungen wurden "
-                    "aktualisiert und erneut geprüft.\n\n"
-                )
+                deploy_note = flow_text(self, "setup.acl_installed")
             else:
                 errors["base"] = ERROR_ACL_DEPLOY_NO_CHANGE
 
@@ -2097,39 +2084,22 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
             from .acl_provisioning import ACL_FILE_PATH, RPCD_ACL_CONTENT
 
             acl_json = json.dumps(RPCD_ACL_CONTENT, indent=2)
-            install_hint = (
-                f"\n\n**Am einfachsten:** Häkchen unten setzen — die ACL wird "
-                f"automatisch via ubus (bzw. SSH-Fallback) auf den Router geschrieben. "
-                f"Der SSH-Fallback braucht aktives Passwort-Login (dropbear). Falls aus, "
-                f"einmalig auf dem Router:\n"
-                f"```\n"
-                f"uci set dropbear.@dropbear[0].PasswordAuth='on'\n"
-                f"uci commit dropbear && /etc/init.d/dropbear restart\n"
-                f"```\n"
-                f"**Alternativ manuell** (per SSH direkt auf dem Router — kein scp nötig):\n"
-                f"```\n"
-                f"cat > {ACL_FILE_PATH} <<'EOF'\n"
-                f"{acl_json}\n"
-                f"EOF\n"
-                f"/etc/init.d/rpcd restart\n"
-                f"```"
+            install_hint = flow_text(
+                self,
+                "setup.install_hint",
+                {"ACL_FILE_PATH": ACL_FILE_PATH, "acl_json": acl_json},
             )
 
         if missing_required:
-            status = (
-                f"⚠️ **Kritische Berechtigungen fehlen** — die Integration kann nicht "
-                f"vollständig arbeiten."
-                f"{install_hint}"
+            status = flow_text(
+                self, "setup.permissions_required", {"install_hint": install_hint}
             )
         elif missing_optional:
-            status = (
-                f"ℹ️ Optionale Funktionen nicht via ubus verfügbar — Grundfunktionen OK.\n"
-                f"Für die fehlenden Calls wird der SSH-Fallback genutzt (etwas höhere "
-                f"Router-Last). Empfehlung: rpcd-ACL wie unten aktualisieren."
-                f"{install_hint}"
+            status = flow_text(
+                self, "setup.permissions_optional", {"install_hint": install_hint}
             )
         else:
-            status = "✅ Alle Berechtigungen vorhanden — optimale Konfiguration."
+            status = flow_text(self, "setup.permissions_ok")
 
         status += lldp_hint
 
@@ -2154,7 +2124,7 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
         """Diagnose why re-auth was triggered, then route to the right sub-step.
 
         A switch entry has no re-auth (a wrong community is changed in its
-        options, "Verbindung ändern"): it aborts at once.
+        options, "Change connection"): it aborts at once.
         """
         reauth_entry = self._get_reauth_entry()
         if is_switch_entry(reauth_entry):
@@ -2370,6 +2340,7 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
         user_input: dict[str, Any] | None,
         *,
         with_host: bool = True,
+        flow: Any = None,
     ) -> vol.Schema:
         """Build the data entry schema for the user step (includes protocol).
 
@@ -2394,9 +2365,11 @@ class OpenWrtConfigFlow(ConfigFlow, domain=DOMAIN):
                     default=defaults.get(CONF_PROTOCOL, DEFAULT_PROTOCOL),
                 ): vol.In(
                     {
-                        PROTOCOL_HTTP: "HTTP (Port 80, unsicher)",
-                        PROTOCOL_HTTPS: "HTTPS (Port 443, Zertifikat prüfen)",
-                        PROTOCOL_HTTPS_INSECURE: "HTTPS Self-Signed (Port 443, Zertifikat ignorieren)",
+                        PROTOCOL_HTTP: flow_text(flow, "setup.http_label"),
+                        PROTOCOL_HTTPS: flow_text(flow, "setup.https_label"),
+                        PROTOCOL_HTTPS_INSECURE: flow_text(
+                            flow, "setup.https_insecure_label"
+                        ),
                     }
                 ),
                 vol.Required(

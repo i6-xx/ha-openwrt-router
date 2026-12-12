@@ -1,3 +1,5 @@
+[Deutsch](PROGRESS.md) · [English](PROGRESS.en.md)
+
 # PROGRESS — OpenWrt HA Integration
 
 Entwicklungsprotokoll · Letzte Session: 2026-10-28 · Aktuell: **v1.39.0**

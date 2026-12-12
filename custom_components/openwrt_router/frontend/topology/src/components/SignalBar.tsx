@@ -1,4 +1,4 @@
-import React from 'react';
+import { useLanguage } from "../i18n/react.ts";
 import { signalQuality } from '../layout';
 
 interface Props {
@@ -6,6 +6,7 @@ interface Props {
 }
 
 export function SignalBar({ dbm }: Props) {
+  useLanguage();
   const q = signalQuality(dbm);
   const level = q === 'excellent' ? 4 : q === 'good' ? 3 : q === 'fair' ? 2 : 1;
   const heights = [6, 9, 12, 15];

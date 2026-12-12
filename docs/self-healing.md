@@ -1,3 +1,5 @@
+[Deutsch](self-healing.md) · [English](self-healing.en.md)
+
 # Self-Healing (Phase 7, Stand C2: Schreibweg für einen freigegebenen dnsmasq-Neustart gebaut, durch den Auslieferungs-Riegel gesperrt; ausgeliefert wird nur Observe)
 
 > **Stand C2 (C2-A bis C2-I, Plan `docs/plans/2026-12-06-self-healing-c2-schreibweg.md`):**

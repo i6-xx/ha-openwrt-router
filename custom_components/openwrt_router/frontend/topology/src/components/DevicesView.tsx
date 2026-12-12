@@ -1,13 +1,15 @@
+import { getLocale, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * DevicesView — list of all routers (gateway + APs) with status, uplink, signal.
  * Click any row to open the DetailPanel for that device.
  */
 
-import React, { useMemo } from 'react';
-import { TopologyData, AccessPoint, Client, NodeStatus } from '../types';
-import { StatusDot } from './StatusDot';
+import { useMemo } from 'react';
+import { AccessPoint, Client, NodeStatus, TopologyData } from '../types';
+import { IconAP, IconRouter } from './Icons';
 import { SignalBar } from './SignalBar';
-import { IconRouter, IconAP } from './Icons';
+import { StatusDot } from './StatusDot';
 
 interface Props {
   data: TopologyData;
@@ -29,6 +31,7 @@ function signalColor(dbm: number): string {
 }
 
 export function DevicesView({ data, onSelectGateway, onSelectAP }: Props) {
+  useLanguage();
   const { gateway, accessPoints } = data;
   const gwClients = data.clients.filter(c => c.apId === gateway.id).length;
 
@@ -45,14 +48,14 @@ export function DevicesView({ data, onSelectGateway, onSelectAP }: Props) {
 
   const maxClients = useMemo(
     () => Math.max(1, ...accessPoints.map(ap => ap.clientCount)),
-    [accessPoints],
+    [accessPoints, getLocale()],
   );
 
   return (
     <div className="topo-view">
       <div className="view-header">
-        <span className="view-title">Geräte</span>
-        <span className="view-count">{1 + accessPoints.length} Geräte</span>
+        <span className="view-title">{tr("m_91ba78726eec")}</span>
+        <span className="view-count">{1 + accessPoints.length}{tr("m_2e52ae49f576")}</span>
       </div>
 
       <div className="device-list">
@@ -65,7 +68,7 @@ export function DevicesView({ data, onSelectGateway, onSelectAP }: Props) {
           status={gateway.status}
           badge="Gateway"
           badgeMod="gateway"
-          detail={gwClients > 0 ? `${gwClients} direkte Clients` : gateway.uptime ? `Uptime: ${gateway.uptime}` : ''}
+          detail={gwClients > 0 ? tr("m_620ff788c85c", { p0: gwClients }) : gateway.uptime ? `Uptime: ${gateway.uptime}` : ''}
           extra={gateway.pingMs != null ? `Ping: ${gateway.pingMs} ms` : undefined}
           onClick={onSelectGateway}
         />
@@ -93,9 +96,9 @@ export function DevicesView({ data, onSelectGateway, onSelectAP }: Props) {
                 status={ap.status}
                 badge={
                   ap.uplinkType === 'wired'         ? 'LAN-Kabel'
-                : ap.uplinkType === 'repeater'      ? 'WLAN Repeater'
+                : ap.uplinkType === 'repeater'      ? tr("m_c3fba050ff9e")
                 : ap.uplinkType === 'router_uplink' ? 'Router-Uplink'
-                :                                     'WiFi Mesh'
+                :                                     tr("m_b28700a5b944")
                 }
                 badgeMod={ap.uplinkType}
                 // only a measured WLAN backhaul has a signal; a cable has none
@@ -127,6 +130,7 @@ interface RowProps {
 }
 
 function DeviceRow({ type, name, model, ip, status, badge, badgeMod, signal, detail, extra, onClick, clientDistribution }: RowProps) {
+  useLanguage();
   return (
     <div className={`device-row device-row--${status}`} onClick={onClick}>
       <div className="device-row__icon">
@@ -140,7 +144,7 @@ function DeviceRow({ type, name, model, ip, status, badge, badgeMod, signal, det
       {signal != null && (
         <div className="device-row__signal">
           <SignalBar dbm={signal} />
-          <span className="device-row__dbm">{signal} dBm</span>
+          <span className="device-row__dbm">{signal}{tr("m_7d97ab01faba")}</span>
         </div>
       )}
       <div className="device-row__right">
@@ -152,8 +156,7 @@ function DeviceRow({ type, name, model, ip, status, badge, badgeMod, signal, det
         <div className="device-row__distribution">
           {clientDistribution.avg != null && (
             <span className={`dist-signal ${signalColor(clientDistribution.avg)}`}>
-              Ø {clientDistribution.avg} dBm
-            </span>
+              Ø {clientDistribution.avg}{tr("m_7d97ab01faba")}</span>
           )}
           <div className="dist-bar">
             <div className="dist-bar__fill" style={{ width: `${clientDistribution.loadPct}%` }} />

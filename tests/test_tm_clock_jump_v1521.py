@@ -12,7 +12,7 @@ as the routes read them):
   values.
 * **Gap 2** (an unbounded "unknown"): the wait had no upper limit (a clock
   400 days ahead for a moment stopped every stretch for 400 days), and
-  "Verlauf löschen" did not end it.
+  "Clear history" did not end it.
 
 1.52.1: a jump back mark is kept as long as the doubled time it names is
 inside the retention. A jump ahead while a wait runs ends the doubled time
@@ -25,7 +25,7 @@ whether the line between them was ahead or the lines around it were
 behind, so no rule can tell what to delete). The wait goes on up to the
 old wall clock, without an upper bound; after a day of it
 (``CLOCK_WAIT_LONG_S``, not counting the clock jumps) a counter and one log
-line say so. "Verlauf löschen" ends any wait.
+line say so. "Clear history" ends any wait.
 
 Review of the PR (P1-1 to P1-3): the boot scenarios below are the
 reviewer's repros (``test_a_boot_*``); the second review's repros A, B and
@@ -470,7 +470,7 @@ async def test_a_clock_ahead_then_corrected_keeps_everything_and_waits(
 async def test_gap2_far_ahead_then_back_waits_up_to_the_old_time(disks) -> None:
     """The clock 400 days ahead for a moment (bad NTP), then corrected.
     Nothing is deleted, so nothing new is recorded for 400 days (no upper
-    bound, 1.52.1; "Verlauf löschen" ends it, see below). A restart keeps
+    bound, 1.52.1; "Clear history" ends it, see below). A restart keeps
     the wait, and after a day a counter and one log line say so."""
     with world(disks, routers=1) as w:
         await w.start()
@@ -697,7 +697,7 @@ async def test_p1_clearing_during_a_boot_behind_then_ntp_deletes_nothing(
     disks,
 ) -> None:
     """A stricter rule would still fail here too: a boot 400 days behind,
-    "Verlauf löschen" during the wait (the jump back is gone with the rest),
+    "Clear history" during the wait (the jump back is gone with the rest),
     NTP a minute later records only the jump ahead. Then as in repro C."""
     with world(disks, routers=1) as w:
         await w.start()
@@ -758,7 +758,7 @@ async def test_a_second_jump_back_during_a_wait_is_not_waited_time(disks) -> Non
         assert w.engine.counters["clock_waits_long"] == 1  # the first one
 
 
-# --- restarts and "Verlauf löschen" during a wait ---------------------------------
+# --- restarts and "Delete history" during a wait ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 async def test_a_restart_inside_the_wait_keeps_it_and_the_day_counts_from_the_jump(

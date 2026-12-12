@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * WifiRecommendations — what an administrator might check: text,
  * reason (Begründung), evidence (Nachweis) and level (Stufe), plus load per
@@ -5,15 +7,15 @@
  * there is no apply or switch button here.
  */
 
-import React from 'react';
-import type { Recommendations } from './wifiTypes';
 import {
-  DASH, OBSERVE_ONLY, bandLabel, fmtNum, fmtShare, loadView, reasonText, recommendationView, routerLabel,
+	DASH, OBSERVE_ONLY, bandLabel, fmtNum, fmtShare, loadView, reasonText, recommendationView, routerLabel,
 } from './wifiLogic.ts';
-import { Fact, Notice, SectionBox, ToneBadge, Unknown } from './wifiUi';
 import { NotReadyNotice, OffNotice } from './WifiOverview';
+import type { Recommendations } from './wifiTypes';
+import { Fact, Notice, SectionBox, ToneBadge, Unknown } from './wifiUi';
 
 export function WifiRecommendations({ data }: { data: Recommendations }) {
+  useLanguage();
   if (data.status === 'off') return <OffNotice />;
   const recs = data.recommendations.map(recommendationView);
   const dist = data.distribution;
@@ -21,18 +23,18 @@ export function WifiRecommendations({ data }: { data: Recommendations }) {
     <div className="cfg-stack">
       {data.status === 'not_ready' && <NotReadyNotice reasons={data.reasons.map(reasonText)} />}
       <Notice tone="info">{OBSERVE_ONLY}</Notice>
-      <SectionBox title="Empfehlungen">
-        {recs.length === 0 ? (
+      <SectionBox title={tr("m_aed2cfb131a8")}>
+        {translateMessage(recs.length === 0 ? (
           <Unknown text={data.status === 'ready'
-            ? 'Zurzeit keine Empfehlung. Das ist keine Aussage, dass das WLAN gesund ist: es fließen nur gemessene Werte ein.'
-            : `${DASH} keine Auswertung`} />
+            ? tr("m_424719de7da9")
+            : tr("m_f45642ce0be9", { p0: DASH })} />
         ) : (
           <ul className="wifi-cards">
-            {recs.map((r, i) => (
+            {translateMessage(recs.map((r, i) => (
               <li key={i} className="wifi-card">
                 <div className="wifi-card__head">
-                  <span className="wifi-card__title">{r.title}</span>
-                  <ToneBadge tone={r.levelTone}>Stufe: {r.level}</ToneBadge>
+                  <span className="wifi-card__title">{translateMessage(r.title)}</span>
+                  <ToneBadge tone={r.levelTone}>{tr("m_05e9c1d0769f")}{r.level}</ToneBadge>
                   <ToneBadge tone="muted">{r.confidence}</ToneBadge>
                 </div>
                 <Fact name="Betrifft">{r.target}</Fact>
@@ -40,19 +42,19 @@ export function WifiRecommendations({ data }: { data: Recommendations }) {
                 <Fact name="Erwartete Wirkung">{r.effect}</Fact>
                 <Fact name="Nachweis">
                   {r.evidence.length === 0
-                    ? <Unknown text={`${DASH} kein Nachweis geliefert`} />
+                    ? <Unknown text={tr("m_a220dbfc9d95", { p0: DASH })} />
                     : <span className="wifi-mono">{r.evidence.join(' · ')}</span>}
                 </Fact>
                 {r.risks.length > 0 && <Fact name="Risiken">{r.risks.join(' · ')}</Fact>}
                 {r.requires.length > 0 && <Fact name="Würde helfen">{r.requires.join(' · ')}</Fact>}
               </li>
-            ))}
+            )))}
           </ul>
-        )}
+        ))}
       </SectionBox>
-      <SectionBox title="Last je Access Point">
+      <SectionBox title={tr("m_209a76b50aff")}>
         {data.load.length === 0
-          ? <Unknown text={`${DASH} keine Daten`} />
+          ? <Unknown text={tr("m_f8164833e018", { p0: DASH })} />
           : (
             <ul className="wifi-rows">
               {data.load.map(a => {
@@ -69,14 +71,14 @@ export function WifiRecommendations({ data }: { data: Recommendations }) {
             </ul>
           )}
       </SectionBox>
-      <SectionBox title="Verteilung der Clients">
-        {dist === null ? <Unknown text={`${DASH} keine Daten`} /> : (
+      <SectionBox title={tr("m_22670335e8ba")}>
+        {dist === null ? <Unknown text={tr("m_f8164833e018", { p0: DASH })} /> : (
           <>
-            <Fact name="Clients gesamt">{dist.total === null ? <Unknown text={`${DASH} keine Daten`} /> : fmtNum(dist.total)}</Fact>
+            <Fact name="Clients gesamt">{dist.total === null ? <Unknown text={tr("m_f8164833e018", { p0: DASH })} /> : fmtNum(dist.total)}</Fact>
             {dist.perBand.map(b => (
-              <Fact key={b.band} name={bandLabel(b.band)}>{b.clients === null ? <Unknown text={`${DASH} keine Daten`} /> : fmtNum(b.clients)}</Fact>
+              <Fact key={b.band} name={bandLabel(b.band)}>{b.clients === null ? <Unknown text={tr("m_f8164833e018", { p0: DASH })} /> : fmtNum(b.clients)}</Fact>
             ))}
-            <Fact name="Größter Anteil eines APs">{dist.largestShare === null ? <Unknown text={`${DASH} keine Daten`} /> : fmtShare(dist.largestShare)}</Fact>
+            <Fact name="Größter Anteil eines APs">{dist.largestShare === null ? <Unknown text={tr("m_f8164833e018", { p0: DASH })} /> : fmtShare(dist.largestShare)}</Fact>
           </>
         )}
       </SectionBox>

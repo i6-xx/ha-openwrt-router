@@ -874,7 +874,7 @@ def _stats(
     log_coverage: float | None,
     patterns: int,
 ) -> WindowStats:
-    # "Abdeckung = observed / Fensterlänge (seit erstem Sehen)"
+    # "Cover = observed / Window length (since first sight)"
     begin = max(start, live_first) if live_first is not None else start
     window_s = max(0.0, end - begin)
     # [CS-Entscheidung] Finished sessions come from the duration histogram of
@@ -1199,7 +1199,7 @@ def ap_pattern_from_buckets(per_ap: Mapping[str, Bucket]) -> ApPatternResult:
     """AP-specific pattern from one bucket per AP (``""`` = offline, ignored).
 
     [CS-Entscheidung] Only ``error`` disconnects count (plan 5); the worst AP
-    is compared with the best qualifying AP (plan: "über dem besten"), not
+    is compared with the best qualifying AP (plan: "above the best"), not
     with the mean of the others.
     """
     rates = tuple(

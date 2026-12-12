@@ -1,12 +1,14 @@
+import { getLocale, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * TrafficView — WAN Traffic Sparkline + Top Talker panel.
  * Features #2 and #3 from the topology progress tracker.
  */
 
-import React, { useMemo } from 'react';
-import { TopologyData, Client } from '../types';
-import { IconSmartphone, IconLaptop, IconIoT, IconGuest, IconOther } from './Icons';
+import { useMemo } from 'react';
+import { Client, TopologyData } from '../types';
 import { formatBitRate, formatBytes } from '../utils/format';
+import { IconGuest, IconIoT, IconLaptop, IconOther, IconSmartphone } from './Icons';
 
 interface Props {
   data: TopologyData;
@@ -14,6 +16,7 @@ interface Props {
 }
 
 function WanTrafficPanel({ data }: { data: TopologyData }) {
+  useLanguage();
   const wan = data.gateway.wanTraffic;
   const currentDown = wan?.downstream_bps ?? 0;
   const currentUp   = wan?.upstream_bps   ?? 0;
@@ -22,25 +25,25 @@ function WanTrafficPanel({ data }: { data: TopologyData }) {
   if (wan?.downstream_bps == null && wan?.upstream_bps == null) {
     return (
       <div className="traffic-section">
-        <div className="traffic-section__title">WAN Traffic</div>
-        <div className="traffic-no-data">Keine Traffic-Daten verfügbar</div>
+        <div className="traffic-section__title">{tr("m_cf0ad157c741")}</div>
+        <div className="traffic-no-data">{tr("m_32944b21ecfe")}</div>
       </div>
     );
   }
 
   return (
     <div className="traffic-section">
-      <div className="traffic-section__title">WAN Traffic</div>
+      <div className="traffic-section__title">{tr("m_cf0ad157c741")}</div>
       <div className="traffic-rates">
         <div className="traffic-rate traffic-rate--down">
           <span className="traffic-rate__arrow">↓</span>
           <span className="traffic-rate__value">{formatBitRate(currentDown)}</span>
-          <span className="traffic-rate__label">Download</span>
+          <span className="traffic-rate__label">{tr("m_d6eafe823591")}</span>
         </div>
         <div className="traffic-rate traffic-rate--up">
           <span className="traffic-rate__arrow">↑</span>
           <span className="traffic-rate__value">{formatBitRate(currentUp)}</span>
-          <span className="traffic-rate__label">Upload</span>
+          <span className="traffic-rate__label">{tr("m_865e89de78d9")}</span>
         </div>
       </div>
     </div>
@@ -50,6 +53,7 @@ function WanTrafficPanel({ data }: { data: TopologyData }) {
 // ── Top Talker ────────────────────────────────────────────────────────────
 
 function ClientCategoryIcon({ category }: { category: Client['category'] }) {
+  useLanguage();
   const s = 13;
   switch (category) {
     case 'smartphone': return <IconSmartphone size={s} />;
@@ -61,18 +65,19 @@ function ClientCategoryIcon({ category }: { category: Client['category'] }) {
 }
 
 function TopTalkerPanel({ data, onHighlightClient }: { data: TopologyData; onHighlightClient: (id: string) => void }) {
+  useLanguage();
   const ranked = useMemo(() => {
     return [...data.clients]
       .filter(c => (c.rxBytes ?? 0) + (c.txBytes ?? 0) > 0)
       .sort((a, b) => ((b.rxBytes ?? 0) + (b.txBytes ?? 0)) - ((a.rxBytes ?? 0) + (a.txBytes ?? 0)))
       .slice(0, 10);
-  }, [data.clients]);
+  }, [data.clients, getLocale()]);
 
   if (!ranked.length) {
     return (
       <div className="traffic-section">
-        <div className="traffic-section__title">Top Traffic</div>
-        <div className="traffic-no-data">Keine Client-Traffic-Daten verfügbar</div>
+        <div className="traffic-section__title">{tr("m_98443519b718")}</div>
+        <div className="traffic-no-data">{tr("m_6184e30cfb76")}</div>
       </div>
     );
   }
@@ -81,7 +86,7 @@ function TopTalkerPanel({ data, onHighlightClient }: { data: TopologyData; onHig
 
   return (
     <div className="traffic-section">
-      <div className="traffic-section__title">Top Traffic</div>
+      <div className="traffic-section__title">{tr("m_98443519b718")}</div>
       <div className="talker-list">
         {ranked.map((client) => {
           const total = (client.rxBytes ?? 0) + (client.txBytes ?? 0);
@@ -93,7 +98,7 @@ function TopTalkerPanel({ data, onHighlightClient }: { data: TopologyData; onHig
               key={client.id}
               className="talker-row"
               onClick={() => onHighlightClient(client.id)}
-              title="Im Graph anzeigen"
+              title={tr("m_9436887d0ad8")}
             >
               <div className="talker-row__icon">
                 <ClientCategoryIcon category={client.category} />
@@ -121,10 +126,11 @@ function TopTalkerPanel({ data, onHighlightClient }: { data: TopologyData; onHig
 // ── Main component ────────────────────────────────────────────────────────
 
 export function TrafficView({ data, onHighlightClient }: Props) {
+  useLanguage();
   return (
     <div className="topo-view">
       <div className="view-header">
-        <span className="view-title">Traffic</span>
+        <span className="view-title">{tr("m_4876efb7ff7c")}</span>
       </div>
       <WanTrafficPanel data={data} />
       <div className="traffic-divider" />

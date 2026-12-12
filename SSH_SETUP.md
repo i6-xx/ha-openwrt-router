@@ -1,3 +1,5 @@
+[Deutsch](SSH_SETUP.md) · [English](SSH_SETUP.en.md)
+
 # SSH Setup für ha-openwrt-router
 
 ## Schnell-Verbindung

@@ -1,3 +1,5 @@
+[Deutsch](2026-11-16-network-intelligence.md) · [English](2026-11-16-network-intelligence.en.md)
+
 # Plan: OpenWrt Network Intelligence (Ereignisse, Incidents, Health-Score)
 
 <!-- Ablage: docs/plans/2026-11-16-network-intelligence.md · wird im Feature-Branch mit dem PR committet.

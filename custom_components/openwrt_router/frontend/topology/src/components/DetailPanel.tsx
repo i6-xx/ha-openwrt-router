@@ -1,3 +1,5 @@
+import { getLocale, localized, t as tr, translateMessage } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * DetailPanel — Slide-in right panel showing details for a selected node.
  *
@@ -6,19 +8,19 @@
  */
 
 import React from 'react';
-import { Gateway, AccessPoint, Client, NodeStatus, DdnsService, SsidInfo, PortStat, PortDevice, VlanInfo, RouterEvent, CpuHistoryPoint, LldpUplink, UplinkType, ConnectionType } from '../types';
-import { IconX } from './Icons';
-import { StatusDot, statusLabel } from './StatusDot';
-import { SignalBar } from './SignalBar';
-import { SpeedChart } from './SpeedChart';
+import { formatConnectedSince, formatLeaseExpiry, safeHttpUrl } from '../api';
+import { routerTrafficRows, uplinkTrafficRows, type RouterTraffic, type UplinkTraffic } from '../enterprise/traffic/trafficTopology';
 import { signalQualityText } from '../layout';
 import { trafficJackFilter } from '../routercard/trafficJacks';
-import { formatConnectedSince, formatLeaseExpiry, safeHttpUrl } from '../api';
-import { shortName, deviceLabel, CONFIDENCE_LABEL, isWanPort } from './PortStrip';
+import { AccessPoint, Client, ConnectionType, DdnsService, Gateway, LldpUplink, NodeStatus, PortDevice, PortStat, RouterEvent, SsidInfo, UplinkType, VlanInfo } from '../types';
 import { formatBitRate, formatBytes, valueOrDash } from '../utils/format';
-import { vlanColor } from '../utils/vlanColor';
 import { STALE_HINT, parallelLinkLabel } from '../utils/hints';
-import { routerTrafficRows, uplinkTrafficRows, type RouterTraffic, type UplinkTraffic } from '../enterprise/traffic/trafficTopology';
+import { vlanColor } from '../utils/vlanColor';
+import { IconX } from './Icons';
+import { CONFIDENCE_LABEL, deviceLabel, isWanPort, shortName } from './PortStrip';
+import { SignalBar } from './SignalBar';
+import { SpeedChart } from './SpeedChart';
+import { StatusDot, statusLabel } from './StatusDot';
 
 type SelectedEntity =
   | { type: 'gateway'; data: Gateway }
@@ -42,16 +44,17 @@ interface Props {
 }
 
 export function DetailPanel({ entity, onClose, actions, accessPoints = [] }: Props) {
+  useLanguage();
   return (
     <div className={`detail-panel ${entity ? 'open' : ''}`}>
       <div className="detail-panel__handle" aria-hidden="true" />
       <div className="detail-panel__header">
         <span className="detail-panel__title">
-          {entity?.type === 'gateway' && 'Gateway'}
-          {entity?.type === 'ap'      && 'Access Point'}
-          {entity?.type === 'client'  && 'Client'}
+          {entity?.type === 'gateway' && tr("m_41ed52921661")}
+          {entity?.type === 'ap'      && tr("m_99e40d179a41")}
+          {entity?.type === 'client'  && tr("m_0c77fe09ab33")}
           {entity?.type === 'port'    && `Port ${shortName(entity.data.name)}`}
-          {!entity && 'Details'}
+          {!entity && tr("m_45989de49fb7")}
         </span>
         <button className="detail-panel__close" onClick={onClose}>
           <IconX size={13} />
@@ -71,12 +74,13 @@ export function DetailPanel({ entity, onClose, actions, accessPoints = [] }: Pro
 // ── Traffic Analytics (only while the module runs) ────────────────────────
 
 function TrafficSection({ traffic, uplink, portStats }: { traffic?: RouterTraffic; uplink?: UplinkTraffic; portStats?: PortStat[] }) {
+  useLanguage();
   // sockets only: lo and the Wi-Fi interfaces have no link speed (P3-14)
   const rows = [...routerTrafficRows(traffic, trafficJackFilter(portStats)), ...uplinkTrafficRows(uplink)];
   if (rows.length === 0) return null;
   return (
     <div className="detail-section">
-      <div className="detail-section__heading">Traffic Analytics</div>
+      <div className="detail-section__heading">{tr("m_4bfa799fae21")}</div>
       {rows.map(r => <Row key={r.label} label={r.label} value={r.value} />)}
     </div>
   );
@@ -85,6 +89,7 @@ function TrafficSection({ traffic, uplink, portStats }: { traffic?: RouterTraffi
 // ── Action bar ────────────────────────────────────────────────────────────
 
 function ActionBtn({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+  useLanguage();
   return (
     <button className="inspector-action" onClick={onClick}>
       <span className="inspector-action__icon">{icon}</span>
@@ -96,6 +101,7 @@ function ActionBtn({ icon, label, onClick }: { icon: string; label: string; onCl
 // ── Gateway detail ────────────────────────────────────────────────────────
 
 function GatewayDetail({ data, actions, accessPoints }: { data: Gateway; actions?: DetailPanelActions; accessPoints?: AccessPoint[] }) {
+  useLanguage();
   const cpuHistory = data.cpuHistoryBackend ?? [];
   const hasCpuHistory = cpuHistory.length >= 2;
   const hasPing = data.pingMs != null;
@@ -103,23 +109,23 @@ function GatewayDetail({ data, actions, accessPoints }: { data: Gateway; actions
   return (
     <>
       <div className="detail-section">
-        <div className="detail-section__heading">Allgemein</div>
-        <Row label="Name"   value={data.name} />
-        <Row label="Modell" value={data.model} />
-        <Row label="Status" value={<StatusBadge status={data.status} />} />
-        {data.firmwareVersion && <Row label="Firmware" value={data.firmwareVersion} />}
+        <div className="detail-section__heading">{tr("m_24eddd710b88")}</div>
+        <Row label={tr("m_dcd1d5223f73")}   value={data.name} />
+        <Row label={tr("m_ff461e69984d")} value={data.model} />
+        <Row label={tr("m_920e413c7d41")} value={<StatusBadge status={data.status} />} />
+        {data.firmwareVersion && <Row label={tr("m_c2a314c3b32b")} value={data.firmwareVersion} />}
       </div>
       <div className="detail-section">
-        <div className="detail-section__heading">Netzwerk</div>
-        <Row label="LAN IP"  value={data.ip} />
-        <Row label="WAN IP"  value={data.wanIp} />
-        <Row label="Uptime"  value={data.uptime} />
+        <div className="detail-section__heading">{tr("m_7831c04124b6")}</div>
+        <Row label={tr("m_3ff521383e3d")}  value={data.ip} />
+        <Row label={tr("m_eb27f5d8b7a9")}  value={data.wanIp} />
+        <Row label={tr("m_d63ab4711473")}  value={data.uptime} />
         {hasPing && <Row label="Ping (8.8.8.8)" value={`${data.pingMs} ms`} />}
       </div>
 
       {data.wanTraffic && (data.wanTraffic.downstream_bps != null || data.wanTraffic.upstream_bps != null) && (
         <div className="detail-section">
-          <div className="detail-section__heading">WAN Aktivität</div>
+          <div className="detail-section__heading">{tr("m_2e51bfad32ea")}</div>
           <WanTrafficBars
             down={data.wanTraffic.downstream_bps ?? 0}
             up={data.wanTraffic.upstream_bps ?? 0}
@@ -129,7 +135,7 @@ function GatewayDetail({ data, actions, accessPoints }: { data: Gateway; actions
 
       {hasCpuHistory && (
         <div className="detail-section">
-          <div className="detail-section__heading">CPU Verlauf (1h)</div>
+          <div className="detail-section__heading">{tr("m_57813500b814")}</div>
           <SpeedChart
             history={cpuHistory}
             width={310}
@@ -140,14 +146,14 @@ function GatewayDetail({ data, actions, accessPoints }: { data: Gateway; actions
 
       {(data.cpuLoad != null || data.memUsage != null) && (
         <div className="detail-section">
-          <div className="detail-section__heading">System</div>
+          <div className="detail-section__heading">{tr("m_6725e7bbcd28")}</div>
           <ResourceBars cpu={data.cpuLoad} mem={data.memUsage} />
         </div>
       )}
 
       {(data.ssids ?? []).length > 0 && (
         <div className="detail-section">
-          <div className="detail-section__heading">WLAN-Netze</div>
+          <div className="detail-section__heading">{tr("m_a57189375706")}</div>
           <SsidList ssids={data.ssids!} />
         </div>
       )}
@@ -156,21 +162,21 @@ function GatewayDetail({ data, actions, accessPoints }: { data: Gateway; actions
 
       {(data.portStats ?? []).length > 0 && (
         <div className="detail-section">
-          <div className="detail-section__heading">Ports</div>
+          <div className="detail-section__heading">{tr("m_de5648dd8c8e")}</div>
           <PortList ports={data.portStats!} accessPoints={accessPoints ?? []} />
         </div>
       )}
 
       {(data.vlans ?? []).length > 0 && (
         <div className="detail-section">
-          <div className="detail-section__heading">VLANs</div>
+          <div className="detail-section__heading">{tr("m_00a96279864f")}</div>
           <VlanList vlans={data.vlans!} />
         </div>
       )}
 
       {(data.ddnsServices ?? []).length > 0 && (
         <div className="detail-section">
-          <div className="detail-section__heading">DuckDNS / DDNS</div>
+          <div className="detail-section__heading">{tr("m_0304f2c03d6e")}</div>
           {(data.ddnsServices ?? []).map(svc => (
             <DdnsRow key={svc.section} svc={svc} />
           ))}
@@ -179,16 +185,16 @@ function GatewayDetail({ data, actions, accessPoints }: { data: Gateway; actions
 
       {(data.events ?? []).length > 0 && (
         <div className="detail-section">
-          <div className="detail-section__heading">Ereignisse</div>
+          <div className="detail-section__heading">{tr("m_39ad234261d7")}</div>
           <EventTimeline events={data.events!} />
         </div>
       )}
 
       {actions && (
         <div className="inspector-actions">
-          <ActionBtn icon="◎" label="Fokus"   onClick={() => actions.onFocusNode(data.id)} />
-          <ActionBtn icon="👥" label="Clients" onClick={actions.onShowClients} />
-          <ActionBtn icon="⚠" label="Alarme"  onClick={actions.onShowAlerts} />
+          <ActionBtn icon="◎" label={tr("m_8f737c05a153")}   onClick={() => actions.onFocusNode(data.id)} />
+          <ActionBtn icon="👥" label={tr("m_65a7256542c3")} onClick={actions.onShowClients} />
+          <ActionBtn icon="⚠" label={tr("m_0640f8d776dd")}  onClick={actions.onShowAlerts} />
           <ActionBtn icon="▦" label="VLANs"   onClick={actions.onToggleVlan} />
         </div>
       )}
@@ -198,6 +204,7 @@ function GatewayDetail({ data, actions, accessPoints }: { data: Gateway; actions
 
 
 function DdnsRow({ svc }: { svc: DdnsService }) {
+  useLanguage();
   const statusColor = svc.status === 'ok'
     ? 'var(--green)'
     : svc.status === 'error'
@@ -207,7 +214,7 @@ function DdnsRow({ svc }: { svc: DdnsService }) {
   const statusTextColor = svc.status === 'ok' || svc.status === 'error' ? statusColor : 'var(--text-muted)';
 
   const lastUpdateStr = svc.last_update
-    ? new Date(svc.last_update * 1000).toLocaleString('de-DE', {
+    ? new Date(svc.last_update * 1000).toLocaleString(getLocale(), {
         day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
       })
     : null;
@@ -221,18 +228,18 @@ function DdnsRow({ svc }: { svc: DdnsService }) {
         <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11 }}>
           <span style={{ width: 7, height: 7, borderRadius: '50%', background: statusColor, display: 'inline-block' }} />
           <span style={{ color: statusTextColor }}>
-            {svc.status === 'ok' ? 'Aktiv' : svc.status === 'error' ? 'Fehler' : 'Unbekannt'}
+            {svc.status === 'ok' ? tr("m_8163454f378f") : svc.status === 'error' ? tr("m_f6cc01cb7edb") : tr("m_276ffa1fb4f9")}
           </span>
         </span>
       </div>
       {svc.ip && (
         <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-          IP: {svc.ip}
+          {tr("m_c30278e6b77f")}{svc.ip}
         </div>
       )}
       {lastUpdateStr && (
         <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-          Zuletzt: {lastUpdateStr}
+          {tr("m_ce4de1459186")}{lastUpdateStr}
         </div>
       )}
       {svc.service_name && (
@@ -247,6 +254,7 @@ function DdnsRow({ svc }: { svc: DdnsService }) {
 // ── Event timeline ────────────────────────────────────────────────────────
 
 function EventTimeline({ events }: { events: RouterEvent[] }) {
+  useLanguage();
   const typeIcon: Record<string, string> = { info: 'ℹ', warn: '⚠', error: '✕' };
   const typeClass: Record<string, string> = { info: 'event-info', warn: 'event-warn', error: 'event-error' };
 
@@ -260,16 +268,16 @@ function EventTimeline({ events }: { events: RouterEvent[] }) {
 
   return (
     <div className="event-timeline">
-      {events.slice(0, 10).map((ev, i) => (
+      {translateMessage(translateMessage(events.slice(0, 10).map((ev, i) => (
         <div key={i} className={`event-timeline__item ${typeClass[ev.type] ?? ''}`}>
           <span className="event-timeline__icon">{typeIcon[ev.type] ?? '·'}</span>
           <div className="event-timeline__body">
-            <span className="event-timeline__msg">{ev.message}</span>
+            <span className="event-timeline__msg">{translateMessage(translateMessage(ev.message))}</span>
             {ev.detail && <span className="event-timeline__detail">{ev.detail}</span>}
           </div>
           <span className="event-timeline__age">{relTime(ev.ts)}</span>
         </div>
-      ))}
+      ))))}
     </div>
   );
 }
@@ -278,38 +286,39 @@ function EventTimeline({ events }: { events: RouterEvent[] }) {
 
 function uplinkTypeLabel(t: UplinkType): string {
   switch (t) {
-    case 'wired':         return 'Kabelgebunden';
-    case 'repeater':      return 'WLAN Repeater';
+    case 'wired':         return tr("m_64d01d5b361c");
+    case 'repeater':      return tr("m_c3fba050ff9e");
     case 'router_uplink': return 'Router-Uplink (LLDP)';
-    default:              return 'Mesh';
+    default:              return tr("m_f2b783e56128");
   }
 }
 
 function APDetail({ data, clients, actions }: { data: AccessPoint; clients: Client[]; actions?: DetailPanelActions }) {
+  useLanguage();
   const q = signalQualityText(data.backhaulSignal);
   const isWirelessUplink = data.uplinkType === 'mesh' || data.uplinkType === 'repeater';
   return (
     <>
       <div className="detail-section">
-        <div className="detail-section__heading">Allgemein</div>
-        <Row label="Name"    value={data.name} />
-        <Row label="Modell"  value={data.model} />
+        <div className="detail-section__heading">{tr("m_24eddd710b88")}</div>
+        <Row label={tr("m_dcd1d5223f73")}    value={data.name} />
+        <Row label={tr("m_ff461e69984d")}  value={data.model} />
         <Row label="IP"      value={data.ip} />
-        <Row label="Status"  value={<StatusBadge status={data.status} />} />
-        {data.firmwareVersion && <Row label="Firmware" value={data.firmwareVersion} />}
+        <Row label={tr("m_920e413c7d41")}  value={<StatusBadge status={data.status} />} />
+        {data.firmwareVersion && <Row label={tr("m_c2a314c3b32b")} value={data.firmwareVersion} />}
       </div>
       <div className="detail-section">
-        <div className="detail-section__heading">Uplink</div>
-        <Row label="Typ"     value={uplinkTypeLabel(data.uplinkType)} />
+        <div className="detail-section__heading">{tr("m_e9413f86c25a")}</div>
+        <Row label={tr("m_1b024183cb33")}     value={uplinkTypeLabel(data.uplinkType)} />
         {isWirelessUplink && (
           <>
-            <Row label="Signal"  value={<><SignalBar dbm={data.backhaulSignal} /> {data.backhaulSignal} dBm</>} />
-            <Row label="Qualität" value={q} />
+            <Row label={tr("m_1e9806e4227b")}  value={<><SignalBar dbm={data.backhaulSignal} /> {data.backhaulSignal}{" dBm"}</>} />
+            <Row label={tr("m_eb718207ad94")} value={q} />
           </>
         )}
         {data.uplinkType === 'router_uplink' && (data.gatewayPort || data.apPort) && (
           <Row
-            label="Port"
+            label={tr("m_72e9a59f5a1d")}
             value={`${(data.gatewayPort ?? data.lldpUplink?.fromPort ?? '?').toUpperCase()} ↔ ${(data.apPort ?? data.lldpUplink?.toPort ?? '?').toUpperCase()}`}
           />
         )}
@@ -322,21 +331,21 @@ function APDetail({ data, clients, actions }: { data: AccessPoint; clients: Clie
       <TrafficSection traffic={data.traffic} uplink={data.uplinkTraffic} portStats={data.portStats} />
       {(data.ssids ?? []).length > 0 && (
         <div className="detail-section">
-          <div className="detail-section__heading">WLAN-Netze</div>
+          <div className="detail-section__heading">{tr("m_a57189375706")}</div>
           <SsidList ssids={data.ssids!} />
         </div>
       )}
 
       {(data.cpuLoad != null || data.memUsage != null) && (
         <div className="detail-section">
-          <div className="detail-section__heading">System</div>
+          <div className="detail-section__heading">{tr("m_6725e7bbcd28")}</div>
           <ResourceBars cpu={data.cpuLoad} mem={data.memUsage} />
         </div>
       )}
 
       {(data.cpuHistoryBackend?.length ?? 0) >= 2 && (
         <div className="detail-section">
-          <div className="detail-section__heading">CPU Verlauf (1h)</div>
+          <div className="detail-section__heading">{tr("m_57813500b814")}</div>
           <SpeedChart
             history={data.cpuHistoryBackend!}
             width={290}
@@ -346,7 +355,7 @@ function APDetail({ data, clients, actions }: { data: AccessPoint; clients: Clie
       )}
 
       <div className="detail-section">
-        <div className="detail-section__heading">Clients ({clients.length})</div>
+        <div className="detail-section__heading">{tr("m_f787bf3a6943")}{clients.length})</div>
         <div className="detail-client-list">
           {clients.map(c => (
             <div className="detail-client-item" key={c.id}>
@@ -360,16 +369,16 @@ function APDetail({ data, clients, actions }: { data: AccessPoint; clients: Clie
 
       {(data.events ?? []).length > 0 && (
         <div className="detail-section">
-          <div className="detail-section__heading">Ereignisse</div>
+          <div className="detail-section__heading">{tr("m_39ad234261d7")}</div>
           <EventTimeline events={data.events!} />
         </div>
       )}
 
       {actions && (
         <div className="inspector-actions">
-          <ActionBtn icon="◎" label="Fokus"   onClick={() => actions.onFocusNode(data.id)} />
-          <ActionBtn icon="👥" label="Clients" onClick={actions.onShowClients} />
-          <ActionBtn icon="⚠" label="Alarme"  onClick={actions.onShowAlerts} />
+          <ActionBtn icon="◎" label={tr("m_8f737c05a153")}   onClick={() => actions.onFocusNode(data.id)} />
+          <ActionBtn icon="👥" label={tr("m_65a7256542c3")} onClick={actions.onShowClients} />
+          <ActionBtn icon="⚠" label={tr("m_0640f8d776dd")}  onClick={actions.onShowAlerts} />
         </div>
       )}
     </>
@@ -379,16 +388,16 @@ function APDetail({ data, clients, actions }: { data: AccessPoint; clients: Clie
 // ── LLDP router-uplink detail block ───────────────────────────────────────
 
 function LldpSection({ lldp }: { lldp: LldpUplink }) {
+  useLanguage();
   const mgmtUrl = safeHttpUrl(lldp.managementIp);
   const vlans = lldp.vlanTags ?? [];
   const hasConflict = (lldp.conflicts?.length ?? 0) > 0;
   return (
     <div className="detail-section">
       <div className="detail-section__heading">
-        Router-Uplink
-        <span className="lldp-badge" style={{ marginLeft: 6 }}>LLDP</span>
+        {tr("m_9c4a357a2a63")}<span className="lldp-badge" style={{ marginLeft: 6 }}>{tr("m_3a4e7610e7a6")}</span>
       </div>
-      {lldp.neighborName && <Row label="Nachbar" value={lldp.neighborName} />}
+      {lldp.neighborName && <Row label={tr("m_af3f10335604")} value={lldp.neighborName} />}
       {lldp.managementIp && (
         <Row
           label="Management-IP"
@@ -399,7 +408,7 @@ function LldpSection({ lldp }: { lldp: LldpUplink }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="port-device-row__link"
-                title="Weboberfläche des Nachbarn öffnen"
+                title={tr("m_af30ccb1722d")}
               >
                 {lldp.managementIp} ↗
               </a>
@@ -419,27 +428,26 @@ function LldpSection({ lldp }: { lldp: LldpUplink }) {
       {lldp.neighborChassisId && lldp.neighborChassisId !== lldp.neighborMac && (
         <Row label="Chassis-ID" value={<span className="port-device-row__mac">{lldp.neighborChassisId}</span>} />
       )}
-      {lldp.neighborPortId && <Row label="Remote Port-ID" value={lldp.neighborPortId} />}
+      {lldp.neighborPortId && <Row label={tr("m_ab675437e438")} value={lldp.neighborPortId} />}
       {(lldp.duplicates ?? []).map((d, i) => (
-        <Row key={`dup-${i}`} label="Parallele Verbindung" value={parallelLinkLabel(d)} />
+        <Row key={`dup-${i}`} label={tr("m_c9b8fa0a1c14")} value={parallelLinkLabel(d)} />
       ))}
       {vlans.length > 0 && (
         <Row label="VLANs" value={vlans.length > 1 ? `Trunk ${vlans.join(', ')}` : `${vlans[0]}`} />
       )}
-      <Row label="Verbindung" value={(lldp.linkType ?? 'lldp').toUpperCase()} />
-      {lldp.confidence && <Row label="Vertrauen" value={lldp.confidence} />}
+      <Row label={tr("m_036781f17340")} value={(lldp.linkType ?? 'lldp').toUpperCase()} />
+      {lldp.confidence && <Row label={tr("m_25f8a537084c")} value={lldp.confidence} />}
       {lldp.direction && (
-        <Row label="Richtung" value={lldp.direction === 'one_way' ? 'einseitig (nur eine Seite)' : 'beidseitig'} />
+        <Row label={tr("m_73ea47c950ba")} value={lldp.direction === 'one_way' ? tr("m_63605d6dd83f") : 'beidseitig'} />
       )}
       {lldp.capabilities && lldp.capabilities.length > 0 && (
-        <Row label="Rolle" value={lldp.capabilities.join(', ')} />
+        <Row label={tr("m_0038a9cf8661")} value={lldp.capabilities.join(', ')} />
       )}
       {hasConflict && (
         <div className="lldp-conflict-note">
-          ⚠ LLDP-Port weicht von Bridge-FDB ab
-          {lldp.conflicts!.map((c, i) => (
+          {tr("m_b1d2f5d62b3c")}{lldp.conflicts!.map((c, i) => (
             <div key={i} className="lldp-conflict-note__detail">
-              {c.source}: FDB {c.fdb_port ?? '?'} ≠ LLDP {c.lldp_port ?? '?'}
+              {c.source}{tr("m_3909e497e135")}{c.fdb_port ?? '?'}{tr("m_2686bd618a9c")}{c.lldp_port ?? '?'}
             </div>
           ))}
         </div>
@@ -460,22 +468,23 @@ function haEntityId(mac: string, hostname: string): string {
   return `device_tracker.${slug}`;
 }
 
-const CONNECTION_TYPE_LABEL: Record<ConnectionType, string> = {
+const CONNECTION_TYPE_LABEL: Record<ConnectionType, string> = localized({
   wired:         'Kabel (LAN)',
   wireless:      'WLAN',
   router_uplink: 'Router-Uplink',
   unknown:       'Unbekannt',
-};
+});
 
 function formatLastSeenIso(iso: string): string {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
-  return d.toLocaleString('de-DE', {
+  return d.toLocaleString(getLocale(), {
     day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
   });
 }
 
 function ClientDetail({ data, apName, actions }: { data: Client; apName: string; actions?: DetailPanelActions }) {
+  useLanguage();
   const q = signalQualityText(data.signal);
   const entityId = haEntityId(data.mac, data.hostname);
   const connectedStr = data.connectedSince ? formatConnectedSince(data.connectedSince) : '';
@@ -484,14 +493,14 @@ function ClientDetail({ data, apName, actions }: { data: Client; apName: string;
   const isWireless = data.connectionType === 'wireless' || (data.connectionType == null && data.isWifiClient);
 
   const nameNode = webUrl ? (
-    <a href={webUrl} target="_blank" rel="noopener noreferrer" className="port-device-row__link" title="Weboberfläche öffnen">
+    <a href={webUrl} target="_blank" rel="noopener noreferrer" className="port-device-row__link" title={tr("m_a7fd2ee81de7")}>
       {data.name || data.mac} ↗
     </a>
   ) : (data.name || data.mac);
 
   const ipNode = data.ip
     ? (webUrl
-        ? <a href={webUrl} target="_blank" rel="noopener noreferrer" className="port-device-row__link" title="Weboberfläche öffnen">{data.ip} ↗</a>
+        ? <a href={webUrl} target="_blank" rel="noopener noreferrer" className="port-device-row__link" title={tr("m_a7fd2ee81de7")}>{data.ip} ↗</a>
         : data.ip)
     : '—';
 
@@ -499,50 +508,50 @@ function ClientDetail({ data, apName, actions }: { data: Client; apName: string;
     <>
       {data.stale && <div className="detail-stale-note">⚠ {STALE_HINT}</div>}
       <div className="detail-section">
-        <div className="detail-section__heading">Gerät</div>
-        <Row label="Name"       value={nameNode} />
+        <div className="detail-section__heading">{tr("m_b32db78620d9")}</div>
+        <Row label={tr("m_dcd1d5223f73")}       value={nameNode} />
         <Row label="IP"         value={ipNode} />
-        <Row label="Hostname"   value={data.hostname !== data.mac ? data.hostname : '—'} />
-        <Row label="Hersteller" value={data.manufacturer ?? data.vendor ?? '—'} />
-        {data.haModel && <Row label="Modell" value={data.haModel} />}
-        <Row label="Status"     value={<StatusBadge status={data.status} />} />
+        <Row label={tr("m_2db533557011")}   value={data.hostname !== data.mac ? data.hostname : '—'} />
+        <Row label={tr("m_32da517562d9")} value={data.manufacturer ?? data.vendor ?? '—'} />
+        {data.haModel && <Row label={tr("m_ff461e69984d")} value={data.haModel} />}
+        <Row label={tr("m_920e413c7d41")}     value={<StatusBadge status={data.status} />} />
       </div>
       <div className="detail-section">
-        <div className="detail-section__heading">Netzwerk</div>
+        <div className="detail-section__heading">{tr("m_7831c04124b6")}</div>
         <Row label="MAC"    value={data.randomMac ? `${data.mac} (privat)` : data.mac} />
         {data.connectionType && (
-          <Row label="Verbindungstyp" value={CONNECTION_TYPE_LABEL[data.connectionType]} />
+          <Row label={tr("m_9a54cf580789")} value={CONNECTION_TYPE_LABEL[data.connectionType]} />
         )}
-        <Row label="Band"   value={data.band || '—'} />
+        <Row label={tr("m_0bd9cec57e50")}   value={data.band || '—'} />
         <Row label="AP"     value={apName} />
         {data.iface     && <Row label="Port/Interface" value={data.iface} />}
         {data.vlanId != null && <Row label="VLAN" value={`VLAN ${data.vlanId}`} />}
         {data.linkSpeed != null && <Row label="Link-Speed" value={data.linkSpeed >= 1000 ? `${data.linkSpeed / 1000} Gbit/s` : `${data.linkSpeed} Mbit/s`} />}
-        {data.source     && <Row label="Quelle" value={data.source} />}
-        {data.confidence && <Row label="Vertrauen" value={<ConfidenceBadge confidence={data.confidence} />} />}
-        {connectedStr && <Row label="Verbunden seit" value={connectedStr} />}
-        {leaseStr     && <Row label="Lease bis"      value={leaseStr} />}
-        {data.lastSeen && <Row label="Zuletzt gesehen" value={formatLastSeenIso(data.lastSeen)} />}
+        {data.source     && <Row label={tr("m_0378894a522e")} value={data.source} />}
+        {data.confidence && <Row label={tr("m_25f8a537084c")} value={<ConfidenceBadge confidence={data.confidence} />} />}
+        {connectedStr && <Row label={tr("m_9826949cb796")} value={connectedStr} />}
+        {leaseStr     && <Row label={tr("m_867ae43b14a5")}      value={leaseStr} />}
+        {data.lastSeen && <Row label={tr("m_32522f222b66")} value={formatLastSeenIso(data.lastSeen)} />}
       </div>
       {isWireless && (
         <div className="detail-section">
-          <div className="detail-section__heading">Signal</div>
-          <Row label="Signal"   value={<><SignalBar dbm={data.signal} /> {data.signal} dBm</>} />
-          <Row label="Qualität" value={q} />
+          <div className="detail-section__heading">{tr("m_1e9806e4227b")}</div>
+          <Row label={tr("m_1e9806e4227b")}   value={<><SignalBar dbm={data.signal} /> {data.signal}{" dBm"}</>} />
+          <Row label={tr("m_eb718207ad94")} value={q} />
         </div>
       )}
 
       {(data.rxBytes != null || data.txBytes != null) && (
         <div className="detail-section">
-          <div className="detail-section__heading">Daten (Session)</div>
+          <div className="detail-section__heading">{tr("m_6718e0340a47")}</div>
           <BytesBars rx={data.rxBytes ?? 0} tx={data.txBytes ?? 0} />
         </div>
       )}
 
       {actions && (
         <div className="inspector-actions">
-          <ActionBtn icon="◎" label="AP Fokus" onClick={() => actions.onFocusNode(data.apId)} />
-          <ActionBtn icon="⚠" label="Alarme"   onClick={actions.onShowAlerts} />
+          <ActionBtn icon="◎" label={tr("m_294bff596688")} onClick={() => actions.onFocusNode(data.apId)} />
+          <ActionBtn icon="⚠" label={tr("m_0640f8d776dd")}   onClick={actions.onShowAlerts} />
         </div>
       )}
 
@@ -552,8 +561,7 @@ function ClientDetail({ data, apName, actions }: { data: Client; apName: string;
         href={`/config/entities/edit/${entityId}`}
         title={`Entity: ${entityId}`}
       >
-        In HA anzeigen →
-      </a>
+        {tr("m_ac5eaed711d0")}</a>
     </>
   );
 }
@@ -563,6 +571,7 @@ function ClientDetail({ data, apName, actions }: { data: Client; apName: string;
 function MiniBar({ label, pct, color, value }: {
   label: string; pct: number; color: string; value: string;
 }) {
+  useLanguage();
   return (
     <div className="mini-bar">
       <span className="mini-bar__label">{label}</span>
@@ -575,6 +584,7 @@ function MiniBar({ label, pct, color, value }: {
 }
 
 function WanTrafficBars({ down, up }: { down: number; up: number }) {
+  useLanguage();
   const max = Math.max(down, up, 1);
   return (
     <div className="mini-bar-group">
@@ -585,6 +595,7 @@ function WanTrafficBars({ down, up }: { down: number; up: number }) {
 }
 
 function BytesBars({ rx, tx }: { rx: number; tx: number }) {
+  useLanguage();
   const max = Math.max(rx, tx, 1);
   return (
     <div className="mini-bar-group">
@@ -595,6 +606,7 @@ function BytesBars({ rx, tx }: { rx: number; tx: number }) {
 }
 
 function ResourceBars({ cpu, mem }: { cpu?: number; mem?: number }) {
+  useLanguage();
   return (
     <div className="mini-bar-group">
       {cpu != null && (
@@ -618,6 +630,7 @@ function ResourceBars({ cpu, mem }: { cpu?: number; mem?: number }) {
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 function SsidList({ ssids }: { ssids: SsidInfo[] }) {
+  useLanguage();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {ssids.map((s, i) => (
@@ -633,7 +646,7 @@ function SsidList({ ssids }: { ssids: SsidInfo[] }) {
             )}
             {s.channel && (
               <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'rgba(var(--rgb-ink), 0.07)', color: 'var(--text-secondary)' }}>
-                ch{s.channel}
+                {tr("m_343677762813")}{s.channel}
               </span>
             )}
           </span>
@@ -645,6 +658,7 @@ function SsidList({ ssids }: { ssids: SsidInfo[] }) {
 
 
 function PortList({ ports, accessPoints }: { ports: PortStat[]; accessPoints: AccessPoint[] }) {
+  useLanguage();
   // Build port → AP name map using connectedDevice MAC → AP MAC matching
   const apByMac = new Map<string, string>();
   for (const ap of accessPoints) {
@@ -686,7 +700,7 @@ function PortList({ ports, accessPoints }: { ports: PortStat[]; accessPoints: Ac
             <span style={{
               width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
               background: p.up ? 'var(--green)' : 'var(--text-muted)',
-              boxShadow: p.up ? '0 0 5px rgba(var(--rgb-acid), 0.6)' : 'none',
+              boxShadow: p.up ? "0 0 5px rgba(var(--rgb-acid), 0.6)" : 'none',
             }} />
             <span style={{ fontSize: 11.5, color: p.up ? 'var(--text-primary)' : 'var(--text-muted)', flex: 1 }}>
               {p.name.toUpperCase()}
@@ -697,7 +711,7 @@ function PortList({ ports, accessPoints }: { ports: PortStat[]; accessPoints: Ac
               </span>
             )}
             {!p.up && (
-              <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>no link</span>
+              <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{tr("m_6c1da358d611")}</span>
             )}
           </div>
           {(p.vlanIds ?? []).length > 0 && (
@@ -709,7 +723,7 @@ function PortList({ ports, accessPoints }: { ports: PortStat[]; accessPoints: Ac
                   color: vlanColor(id),
                   border: `1px solid color-mix(in srgb, ${vlanColor(id)} 33%, transparent)`,
                 }}>
-                  VLAN {id}
+                  {tr("m_f40ac0ddb41e")}{id}
                 </span>
               ))}
             </div>
@@ -727,6 +741,7 @@ function PortList({ ports, accessPoints }: { ports: PortStat[]; accessPoints: Ac
 }
 
 function VlanList({ vlans }: { vlans: VlanInfo[] }) {
+  useLanguage();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {vlans.map(v => (
@@ -736,7 +751,7 @@ function VlanList({ vlans }: { vlans: VlanInfo[] }) {
             background: v.status === 'up' ? 'var(--green)' : v.status === 'down' ? 'var(--red)' : 'var(--text-muted)',
           }} />
           <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)', minWidth: 52 }}>
-            VLAN {v.id}
+            {tr("m_f40ac0ddb41e")}{v.id}
           </span>
           <span style={{ fontSize: 10.5, color: 'var(--text-secondary)', flex: 1 }}>
             {v.interface}
@@ -753,6 +768,7 @@ function VlanList({ vlans }: { vlans: VlanInfo[] }) {
 // ── Port detail (click on a port chip / port device dot) ─────────────────
 
 function ConfidenceBadge({ confidence }: { confidence: string }) {
+  useLanguage();
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
       <span className={`confidence-dot confidence-dot--${confidence}`} />
@@ -762,6 +778,7 @@ function ConfidenceBadge({ confidence }: { confidence: string }) {
 }
 
 function PortDetail({ data: p, routerName, actions }: { data: PortStat; routerName: string; actions?: DetailPanelActions }) {
+  useLanguage();
   const devices = p.connectedDevices ?? [];
   const total = p.deviceCount ?? devices.length;
   const wan = isWanPort(p);
@@ -770,52 +787,51 @@ function PortDetail({ data: p, routerName, actions }: { data: PortStat; routerNa
   return (
     <>
       <div className="detail-section">
-        <div className="detail-section__heading">Allgemein</div>
-        <Row label="Port"   value={`${shortName(p.name)} (${p.name})`} />
-        <Row label="Router" value={routerName} />
-        <Row label="Status" value={p.up ? 'Link up' : 'Kein Link'} />
+        <div className="detail-section__heading">{tr("m_24eddd710b88")}</div>
+        <Row label={tr("m_72e9a59f5a1d")}   value={`${shortName(p.name)} (${p.name})`} />
+        <Row label={tr("m_065d8e6c0bf7")} value={routerName} />
+        <Row label={tr("m_920e413c7d41")} value={p.up ? "Link up" : tr("m_a18054cb72f6")} />
         {p.up && p.speed_mbps != null && (
-          <Row label="Speed" value={`${p.speed_mbps} Mbps${p.duplex ? ` ${p.duplex}` : ''}`} />
+          <Row label={tr("m_c372fee9b456")} value={`${p.speed_mbps} Mbps${p.duplex ? ` ${p.duplex}` : ''}`} />
         )}
         {(p.vlanIds ?? []).length > 0 && (
           <Row label="VLANs" value={p.vlanIds!.join(', ')} />
         )}
         {!wan && !legacyOnly && (
-          <Row label="Zuordnung" value={<ConfidenceBadge confidence={p.mappingConfidence ?? 'none'} />} />
+          <Row label={tr("m_750995d65d65")} value={<ConfidenceBadge confidence={p.mappingConfidence ?? 'none'} />} />
         )}
       </div>
 
       {wan ? (
         <div className="detail-section">
-          <div className="detail-section__heading">Verbindung</div>
+          <div className="detail-section__heading">{tr("m_036781f17340")}</div>
           <div className="port-detail__note">
-            Uplink zum Internet — auf der WAN-Seite ist keine Client-Zuordnung möglich.
-          </div>
+            {tr("m_b9348eff3b5f")}</div>
         </div>
       ) : (
         <div className="detail-section">
           <div className="detail-section__heading">
-            Verbundene Geräte{!legacyOnly && ` (${total})`}
+            {tr("m_99b0caefb2f0")}{!legacyOnly && ` (${total})`}
           </div>
           {legacyOnly && (
             <div className="port-detail__note">
               {p.connectedDevice
                 ? `→ ${p.connectedDevice}`
-                : 'Keine Gerätedaten in diesem Snapshot.'}
+                : tr("m_a5c5cb2c5b69")}
             </div>
           )}
           {!legacyOnly && devices.length === 0 && (
             <div className="port-detail__note">
               {p.up
-                ? 'Kein Gerät sicher zugeordnet — FDB leer oder Gerät derzeit still.'
-                : 'Kein Link.'}
+                ? tr("m_168aeeeae208")
+                : tr("m_3473470ee2db")}
             </div>
           )}
           {devices.map((d) => (
             <PortDeviceRow key={d.mac || deviceLabel(d)} device={d} actions={actions} />
           ))}
           {total > devices.length && (
-            <div className="port-detail__note">… +{total - devices.length} weitere (Liste gekürzt)</div>
+            <div className="port-detail__note">… +{total - devices.length}{tr("m_208635c93fc9")}</div>
           )}
         </div>
       )}
@@ -824,13 +840,14 @@ function PortDetail({ data: p, routerName, actions }: { data: PortStat; routerNa
 }
 
 function PortDeviceRow({ device: d, actions }: { device: PortDevice; actions?: DetailPanelActions }) {
+  useLanguage();
   const url = safeHttpUrl(d.ip);
   return (
     <div className="port-device-row">
       <div className="port-device-row__head">
         <span className={`confidence-dot confidence-dot--${d.confidence}`} />
-        <span className="port-device-row__name">{d.name ?? d.ip ?? 'Unbekannt'}</span>
-        {d.isRouter && <span className="port-device-row__tag">AP</span>}
+        <span className="port-device-row__name">{d.name ?? d.ip ?? tr("m_276ffa1fb4f9")}</span>
+        {d.isRouter && <span className="port-device-row__tag">{tr("m_84810bfea237")}</span>}
       </div>
       {d.ip && (
         <Row
@@ -842,7 +859,7 @@ function PortDeviceRow({ device: d, actions }: { device: PortDevice; actions?: D
                 target="_blank"
                 rel="noopener noreferrer"
                 className="port-device-row__link"
-                title="Weboberfläche im Browser öffnen"
+                title={tr("m_047fe504781a")}
               >
                 {d.ip} ↗
               </a>
@@ -853,19 +870,20 @@ function PortDeviceRow({ device: d, actions }: { device: PortDevice; actions?: D
         />
       )}
       {d.mac && <Row label="MAC" value={<span className="port-device-row__mac">{d.mac}</span>} />}
-      {d.source && <Row label="Quelle" value={d.source} />}
-      <Row label="Zuordnung" value={<ConfidenceBadge confidence={d.confidence} />} />
+      {d.source && <Row label={tr("m_0378894a522e")} value={d.source} />}
+      <Row label={tr("m_750995d65d65")} value={<ConfidenceBadge confidence={d.confidence} />} />
       {d.isRouter && d.routerNodeId && actions && (
-        <ActionBtn icon="→" label="Zum Access Point" onClick={() => actions.onFocusNode(d.routerNodeId!)} />
+        <ActionBtn icon="→" label={tr("m_1cd877104070")} onClick={() => actions.onFocusNode(d.routerNodeId!)} />
       )}
     </div>
   );
 }
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  useLanguage();
   return (
     <div className="detail-row">
-      <span>{label}</span>
+      <span>{translateMessage(label)}</span>
       <span>{valueOrDash(value)}</span>
     </div>
   );
@@ -873,6 +891,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 /** Dot + text label — more readable than a bare 7px dot in a detail row. */
 function StatusBadge({ status }: { status: NodeStatus }) {
+  useLanguage();
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
       <StatusDot status={status} />

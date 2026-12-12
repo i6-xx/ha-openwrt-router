@@ -1,3 +1,5 @@
+[Deutsch](2026-12-01-master-router.md) · [English](2026-12-01-master-router.en.md)
+
 # Plan: Master-Router (WLAN-Netze folgen einem Router)
 
 ## Status

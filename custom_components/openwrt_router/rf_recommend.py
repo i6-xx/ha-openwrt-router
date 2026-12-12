@@ -105,7 +105,7 @@ class RecommendThresholds:
     """Thresholds and caps for all recommendations."""
 
     # Candidate must be at least this much lower (percentage points) than
-    # the current mean. Startwert, nicht kalibriert.
+    # the current mean. Starting value, not calibrated.
     min_improvement_pct: float = 15.0
     # Comparison data must meet the verdict limits of summarize().
     comparison_min_valid_points: int = _UTIL_DEFAULTS.min_valid_points
@@ -117,7 +117,7 @@ class RecommendThresholds:
     width_confidence: float = 0.5
     # Same raise level as the NI rule wifi_channel_busy (70 %).
     high_utilization_pct: float = 70.0
-    # TX power. Startwerte, nicht kalibriert.
+    # TX power. Starting values, not calibrated.
     tx_min_sticky: int = 2
     tx_min_weak_clients: int = 3
     tx_step_db: int = 3
@@ -194,9 +194,9 @@ class Recommendation:
 
 @dataclass(frozen=True)
 class SelfHealingAction:
-    """Type of a future automatic action — nicht implementiert.
+    """Type of a future automatic action — not implemented.
 
-    In dieser Phase wird nichts ausgeführt: there is no function that applies
+    Nothing is executed in this phase: there is no function that applies
     or executes this. It only fixes the shape (``kind``, ``target``,
     ``params``, ``preconditions``, ``rollback``) for a later, separately
     approved phase.

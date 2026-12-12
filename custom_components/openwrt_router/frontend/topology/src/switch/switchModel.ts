@@ -1,3 +1,4 @@
+import { getLocale, localized, subscribeLanguage as onPanelLanguage, plural, t as tr } from "../i18n/index.ts";
 /**
  * switchModel.ts — pure logic of the switch graphic (switch package 6).
  *
@@ -13,12 +14,12 @@
  */
 
 import type {
-  SwitchConflict,
-  SwitchNode,
-  SwitchPort,
-  SwitchPortDevice,
-  SwitchProvenance,
-  SwitchUplink,
+	SwitchConflict,
+	SwitchNode,
+	SwitchPort,
+	SwitchPortDevice,
+	SwitchProvenance,
+	SwitchUplink,
 } from '../types';
 import { formatBitRate } from '../utils/format.ts';
 
@@ -245,12 +246,12 @@ export function ledState(port: SwitchPort, reachable: boolean | undefined): LedS
 }
 
 /** Word for each LED state: the state is never told by colour alone. */
-export const LED_TEXT: Record<LedState, string> = {
+export const LED_TEXT: Record<LedState, string> = localized({
   up: 'Link',
   down: 'kein Link',
   off: 'abgeschaltet',
   unknown: 'unbekannt',
-};
+});
 
 /** Glyph inside the LED for the states that are not "lit" (shape, not colour). */
 export const LED_GLYPH: Record<LedState, string> = {
@@ -269,14 +270,14 @@ export function portNumber(port: SwitchPort): number {
 /** "1 Gbit/s", "100 Mbit/s" or null when unknown. */
 export function speedText(mbps: number | null | undefined): string | null {
   if (mbps == null || !(mbps > 0)) return null;
-  if (mbps >= 1000) return `${String(mbps / 1000).replace('.', ',')} Gbit/s`;
+  if (mbps >= 1000) return `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(mbps / 1000)} Gbit/s`;
   return `${mbps} Mbit/s`;
 }
 
 /** Short speed under a lit LED: "1G", "100M"; '' when unknown. */
 export function speedShort(mbps: number | null | undefined): string {
   if (mbps == null || !(mbps > 0)) return '';
-  if (mbps >= 1000) return `${String(mbps / 1000).replace('.', ',')}G`;
+  if (mbps >= 1000) return `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(mbps / 1000)}G`;
   return `${mbps}M`;
 }
 
@@ -292,11 +293,11 @@ export function portSummary(
 ): string {
   const parts = [`Port ${portNumber(port)}`, LED_TEXT[state]];
   if (state === 'up') {
-    parts.push(speedText(port.speedMbps) ?? 'Geschwindigkeit unbekannt');
+    parts.push(speedText(port.speedMbps) ?? tr("m_7ddfe5952ee0"));
     parts.push(`RX ${formatBitRate(port.rxBps)}`, `TX ${formatBitRate(port.txBps)}`);
   }
   if (port.alias) parts.push(port.alias);
-  if (port.routers.length > 0) parts.push(`Router: ${port.routers.map(routerName).join(', ')} (eingetragen)`);
+  if (port.routers.length > 0) parts.push(tr('switch.entered_routers', { routers: port.routers.map(routerName).join(', ') }));
   parts.push(...fdbPortTexts(port, routerName));
   parts.push(...extras);
   return parts.join(' · ');
@@ -310,14 +311,14 @@ export function portSummary(
  */
 export function fdbPortTexts(port: SwitchPort, routerName: (id: string) => string): string[] {
   if (port.uplink === undefined) return [];
-  if (port.uplink) return ['Uplink (Richtung Gateway)'];
+  if (port.uplink) return [tr("m_2030f47acd47")];
   const out: string[] = [];
   const observed = port.routersObserved ?? [];
   if (observed.length > 0) out.push(`gemessen: Router ${observed.map(routerName).join(', ')}`);
   const { named, otherClients, otherMacs } = portDeviceParts(port);
-  if (named.length > 0) out.push(`Geräte: ${named.join(', ')}`);
-  if (otherClients > 0) out.push(named.length > 0 ? `weitere Geräte: ${otherClients}` : `Geräte: ${otherClients}`);
-  if (otherMacs > 0) out.push(`weitere MACs: ${otherMacs}`);
+  if (named.length > 0) out.push(tr("m_2fc06b379c26", { p0: named.join(', ') }));
+  if (otherClients > 0) out.push(named.length > 0 ? tr("m_3da6c6b206eb", { p0: otherClients }) : tr("m_2fc06b379c26", { p0: otherClients }));
+  if (otherMacs > 0) out.push(tr("m_443fbc6c36f8", { p0: otherMacs }));
   return out;
 }
 
@@ -367,13 +368,13 @@ export function portAssignments(
     const items: string[] = [];
     const entered = p.routers.filter(r => r !== gatewayId);
     const observed = (p.routersObserved ?? []).filter(r => r !== gatewayId && !entered.includes(r));
-    if (entered.length > 0) items.push(`Router ${entered.map(routerName).join(', ')} (eingetragen)`);
+    if (entered.length > 0) items.push(tr('switch.entered_routers_short', { routers: entered.map(routerName).join(', ') }));
     if (observed.length > 0) items.push(`Router ${observed.map(routerName).join(', ')} (gemessen)`);
     if (!uplink) {
       const { named, otherClients, otherMacs } = portDeviceParts(p);
       items.push(...named);
-      if (otherClients > 0) items.push(`${otherClients} ${otherClients === 1 ? 'Gerät' : 'Geräte'} ohne Namen`);
-      if (otherMacs > 0) items.push(`${otherMacs} ${otherMacs === 1 ? 'MAC' : 'MACs'} ohne Namen`);
+      if (otherClients > 0) items.push(tr("m_04bc40e6c5b4", { p0: otherClients, p1: otherClients === 1 ? tr("m_b32db78620d9") : tr("m_91ba78726eec") }));
+      if (otherMacs > 0) items.push(tr("m_04bc40e6c5b4", { p0: otherMacs, p1: otherMacs === 1 ? 'MAC' : 'MACs' }));
     }
     if (uplink || items.length > 0) rows.push({ ifIndex: p.ifIndex, port: portNumber(p), uplink, items });
   }
@@ -383,13 +384,14 @@ export function portAssignments(
 // ── Provenance, uplink and conflict texts ───────────────────────────────────
 
 export const PROVENANCE_TEXT: Record<SwitchProvenance, string> = {
-  observed: 'gemessen',
-  configured: 'eingetragen',
-  inferred: 'vermutet',
+  get observed() { return tr('switch.measured'); },
+  get configured() { return tr('switch.entered'); },
+  get inferred() { return tr('switch.inferred'); },
 };
 
 /** 1.57.0: the switch's MAC table measured what the owner entered (configured_matches). */
-export const CONFIRMED_TEXT = 'gemessen, bestätigt Eintragung';
+export let CONFIRMED_TEXT = tr("m_a4ceb0ced7e2");
+onPanelLanguage(() => { CONFIRMED_TEXT = tr("m_a4ceb0ced7e2"); });
 
 /** Provenance word of a switch line, with the confirmed entry worded as such. */
 export function provenanceText(provenance: SwitchProvenance, configuredMatches?: boolean): string {
@@ -398,11 +400,13 @@ export function provenanceText(provenance: SwitchProvenance, configuredMatches?:
 
 const portUpper = (name: string): string => name.toUpperCase();
 
-export const UPLINK_UNKNOWN = 'Anschluss unbekannt';
+export let UPLINK_UNKNOWN = tr("m_d88e14d2fc33");
+onPanelLanguage(() => { UPLINK_UNKNOWN = tr("m_d88e14d2fc33"); });
 
 /** 1.59.3: gateway port derived from both MAC tables (devices behind the switch). */
 export const DERIVED_METHOD = 'switch_fdb_devices';
-export const DERIVED_TEXT = 'abgeleitet';
+export let DERIVED_TEXT = tr("m_daede5c39d50");
+onPanelLanguage(() => { DERIVED_TEXT = tr("m_daede5c39d50"); });
 
 /** Provenance word of a switch uplink; a gateway port from both MAC tables is "abgeleitet", not "vermutet". */
 export function uplinkProvenanceText(u: Pick<SwitchUplink, 'provenance' | 'detectionMethod'>): string {
@@ -418,7 +422,7 @@ export function uplinkSummary(sw: SwitchNode): string {
     const up = (sw.ports ?? []).find(p => p.uplink === true || (u?.switchPort != null && p.ifIndex === u.switchPort));
     if (!up) return UPLINK_UNKNOWN;
     const how = up.uplink === true || u?.switchPortProvenance === 'observed' ? ' (gemessen)' : '';
-    return `Uplink an Switch-Port ${portNumber(up)}${how} · Gateway-Port unbekannt`;
+    return tr("m_b73b7dd2e059", { p0: portNumber(up), p1: how });
   }
   const parts = [`hinter ${portUpper(u.gatewayPort)}`, uplinkProvenanceText(u)];
   if (u.switchPort != null) {
@@ -434,27 +438,27 @@ export function conflictText(c: SwitchConflict): string {
   const n = (v: unknown) => (typeof v === 'number' || typeof v === 'string' ? String(v) : '?');
   switch (c.reason) {
     case 'port_down_router_online':
-      return `Port ${n(c.if_index)} hat keinen Link, der Router ist aber online`;
+      return tr("m_13f9a699ec0e", { p0: n(c.if_index) });
     case 'speed_mismatch':
-      return `Geschwindigkeit weicht ab: Switch ${n(c.switch_mbps)} Mbit/s, Router ${n(c.router_mbps)} Mbit/s (${n(c.router_port)})`;
+      return tr("m_f64931e7cf1c", { p0: n(c.switch_mbps), p1: n(c.router_mbps), p2: n(c.router_port) });
     case 'gateway_port_differs': {
       const observed = Array.isArray(c.observed) ? c.observed.map(String).join(', ') : '?';
       return `Eingetragen ${n(c.configured)}, gemessen ${observed}`;
     }
     case 'replaces_observed_uplink':
-      return `Der Eintrag ersetzt eine gemessene Verbindung (${n(c.detection_method)} an ${n(c.gateway_port)})`;
+      return tr("m_7eedfe5f21b2", { p0: n(c.detection_method), p1: n(c.gateway_port) });
     case 'router_has_other_uplink':
-      return 'Der Router hat zusätzlich eine andere Verbindung';
+      return tr("m_327a00d3356d");
     // 1.57.0: the switch's MAC table contradicts the entry (contract 7.12)
     case 'uplink_port_differs':
-      return `Uplink-Port eingetragen ${n(c.configured)}, laut MAC-Tabelle ${n(c.observed)}`;
+      return tr("m_250f98a6a6cb", { p0: n(c.configured), p1: n(c.observed) });
     case 'fdb_port_differs':
-      return `Eingetragen Port ${n(c.configured)}, laut MAC-Tabelle hinter Port ${n(c.observed)}`;
+      return tr("m_ae133bce7382", { p0: n(c.configured), p1: n(c.observed) });
     case 'fdb_seen_at_uplink':
-      return `Laut MAC-Tabelle steht der Router am Uplink-Port ${n(c.uplink)}, also vor dem Switch`;
+      return tr("m_6a4fb30fbbbb", { p0: n(c.uplink) });
     // 1.59.3: the owner's entry and the port derived from both MAC tables differ
     case 'derived_gateway_port_differs':
-      return `Gateway-Port eingetragen ${n(c.configured)}, laut MAC-Tabellen ${n(c.derived)}`;
+      return tr("m_f3077d277db3", { p0: n(c.configured), p1: n(c.derived) });
     default:
       return `Widerspruch: ${c.reason}`;
   }
@@ -465,30 +469,30 @@ export function hintText(h: SwitchConflict, routerName: (id: string) => string =
   const list = (v: unknown) => (Array.isArray(v) ? v.map(String).join(', ') : '?');
   switch (h.reason) {
     case 'uplink_ambiguous':
-      return `Gateway an mehreren Ports gesehen (${list(h.if_indexes)}): Uplink unklar, keine Zuordnung`;
+      return tr("m_2f89cb63b315", { p0: list(h.if_indexes) });
     case 'router_ambiguous': {
-      const who = typeof h.router === 'string' ? routerName(h.router) : 'Ein Router';
+      const who = typeof h.router === 'string' ? routerName(h.router) : tr("m_e015f55a7d06");
       return Array.isArray(h.if_indexes)
-        ? `${who} an mehreren Ports gesehen (${list(h.if_indexes)}): nicht zugeordnet`
-        : `${who} an zwei Switches gesehen: nicht zugeordnet`;
+        ? tr("m_5d67878f9010", { p0: who, p1: list(h.if_indexes) })
+        : tr("m_796cc8697154", { p0: who });
     }
     // 1.59.3: why the switch has no line to the gateway
     case 'gateway_port_unknown': {
       const found = typeof h.mac_count === 'number' && h.mac_count > 0
-        ? `nur ${h.mac_count} Gerät hinter dem Switch am Gateway gefunden, zu wenig als Beleg`
-        : 'weder der Switch noch Geräte dahinter stehen in den Tabellen des Gateways';
-      return `Gateway-Port unbekannt: ${found}. Keine Linie; Port in den Switch-Optionen eintragen`;
+        ? tr("m_4c58a598a750", { p0: h.mac_count })
+        : tr("m_2c6e48b48e11");
+      return tr("m_70187f1f0f22", { p0: found });
     }
     case 'gateway_not_direct': {
-      const where = typeof h.gateway_port === 'string' ? `An Gateway-Port ${h.gateway_port.toUpperCase()}` : 'Am Gateway';
-      if (h.via === 'router') return `${where} steht auch ein Router, den der Switch am Uplink sieht: keine direkte Linie zum Gateway`;
-      return `Der Switch hängt hinter einem anderen Switch (${where.replace(/^An /, '').replace(/^Am /, '')}): keine direkte Linie zum Gateway`;
+      const where = typeof h.gateway_port === 'string' ? tr("m_c491f9f058e0", { p0: h.gateway_port.toUpperCase() }) : tr("m_ecbdb0e00209");
+      if (h.via === 'router') return tr("m_777b24b30559", { p0: where });
+      return tr("m_33c2c348cfee", { p0: where.replace(/^(?:An |Am |At (?:the )?)/, '') });
     }
     case 'gateway_port_ambiguous':
-      return `Geräte hinter dem Switch stehen am Gateway an mehreren Ports (${Array.isArray(h.gateway_ports) ? h.gateway_ports.map((p) => String(p).toUpperCase()).join(', ') : '?'}): Gateway-Port unklar, keine Linie`;
+      return tr("m_669b2fe1dd36", { p0: Array.isArray(h.gateway_ports) ? h.gateway_ports.map((p) => String(p).toUpperCase()).join(', ') : '?' });
     case 'shared_port': {
       const who = Array.isArray(h.routers) ? h.routers.map((r) => routerName(String(r))).join(', ') : '?';
-      return `Mehrere Router hinter Port ${typeof h.if_index === 'number' ? h.if_index : '?'} (${who}), keiner eindeutig zuerst: nicht zugeordnet`;
+      return tr("m_c4aaa61add67", { p0: typeof h.if_index === 'number' ? h.if_index : '?', p1: who });
     }
     default:
       return `Hinweis: ${h.reason}`;
@@ -504,11 +508,11 @@ export function fdbStatusText(sw: SwitchNode): string | null {
     case undefined:
       return null;
     case 'failed':
-      return 'MAC-Tabelle: letzte Abfrage fehlgeschlagen, ältere Runde gilt noch';
+      return tr("m_8505a3fd1724");
     case 'too_large':
-      return 'MAC-Tabelle: zu groß, nicht ausgewertet';
+      return tr("m_810b0fbdaa6e");
     case 'too_slow':
-      return 'MAC-Tabelle: Runde zu langsam, nicht ausgewertet';
+      return tr("m_e74a42f7435a");
     default:
       return `MAC-Tabelle: ${sw.fdbStatus}`;
   }
@@ -532,7 +536,7 @@ export function switchEdgeStyle(
     provenance: p,
     dashed: p === 'inferred',
     badge:
-      p === 'configured' ? 'eingetragen'
+      p === 'configured' ? tr('switch.entered')
         : p === 'inferred' ? '?'
           : configuredMatches ? CONFIRMED_TEXT : null,
     conflict: (conflict?.length ?? 0) > 0,
@@ -592,8 +596,8 @@ export function portMarks(sw: SwitchNode, gatewayId: string, aps: readonly PortM
  */
 export function portExtras(port: SwitchPort, mark: PortMarks | undefined): string[] {
   const extras: string[] = [];
-  if (mark?.gateway && port.uplink !== true) extras.push('Richtung Gateway');
-  if (mark && mark.conflicts.length > 0) extras.push(`${mark.conflicts.length} Widerspruch`);
+  if (mark?.gateway && port.uplink !== true) extras.push(tr("m_df1aff62927f"));
+  if (mark && mark.conflicts.length > 0) extras.push(plural(mark.conflicts.length, 'switch.conflict.one', 'switch.conflict.many'));
   return extras;
 }
 

@@ -1,3 +1,5 @@
+[Deutsch](security-center.md) · [English](security-center.en.md)
+
 # Security Center
 
 <!-- Nutzerdoku ab 1.46.0. Keine IPs, MACs, Hostnamen echter Geräte, Passwörter oder Tokens;

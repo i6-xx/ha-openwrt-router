@@ -1,3 +1,5 @@
+[Deutsch](2026-12-07-llm-connector-v1.md) · [English](2026-12-07-llm-connector-v1.en.md)
+
 # Plan: LLM-Konnektor Version 1 (nur lesen)
 
 Stand 2026-12-07, Branch `feature/llm-connector-v1` von `origin/main` (1.59.5).

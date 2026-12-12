@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * securityUi.tsx — small shared pieces of the Security Center tab.
  *
@@ -8,51 +10,56 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Badge } from '../config/configUi';
 import { errorInfo, type Tone } from './securityLogic.ts';
-import { Badge, Notice } from '../config/configUi';
 
 export { Badge, Notice, Skeleton, Spinner } from '../config/configUi';
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  useLanguage();
   if (!error) return null;
   const info = errorInfo(error);
   return (
     <div className={`cfg-notice cfg-notice--${info.kind === 'network' || info.kind === 'unavailable' ? 'warn' : 'error'}`} role="alert">
-      <span>{info.message}</span>
+      <span>{translateMessage(translateMessage(info.message))}</span>
       {onRetry && info.retry && (
-        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>Erneut versuchen</button>
+        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>{tr("m_948643cb59e8")}</button>
       )}
     </div>
   );
 }
 
 export function ToneBadge({ tone, children }: { tone: Tone | string; children: React.ReactNode }) {
+  useLanguage();
   return <Badge tone={tone}>{children}</Badge>;
 }
 
 /** A label / value line. */
 export function Fact({ name, children }: { name: string; children: React.ReactNode }) {
+  useLanguage();
   return (
     <div className="sec-fact">
-      <span className="sec-fact__name">{name}</span>
+      <span className="sec-fact__name">{translateMessage(name)}</span>
       <span className="sec-fact__value">{children}</span>
     </div>
   );
 }
 
 export function SectionBox({ title, children, hint }: { title: string; hint?: string; children: React.ReactNode }) {
+  useLanguage();
   return (
     <section className="cfg-section">
       <div className="cfg-section__title">{title}</div>
-      {hint && <div className="cfg-hint">{hint}</div>}
+      {hint && <div className="cfg-hint">{translateMessage(hint)}</div>}
       {children}
     </section>
   );
 }
 
 /** "Unknown" marker for a missing value (never 0, never green). */
-export function Unknown({ text = 'unbekannt' }: { text?: string }) {
-  return <span className="sec-unknown">{text}</span>;
+export function Unknown({ text = tr("m_a418e69e9fbe") }: { text?: string }) {
+  useLanguage();
+  return <span className="sec-unknown">{translateMessage(text)}</span>;
 }
 
 export interface Resource<T> {

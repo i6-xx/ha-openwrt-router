@@ -1,3 +1,4 @@
+import { getLocale, localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * wifiLogic.ts — pure logic of the WiFi Intelligence tab.
  *
@@ -18,38 +19,39 @@
 
 import { num } from '../../utils/format.ts';
 import type {
-  Base,
-  ChannelEntry,
-  ChannelMap,
-  Conflict,
-  Counts,
-  Distribution,
-  Health,
-  LoadAp,
-  Metric,
-  MetricState,
-  Overview,
-  Radio,
-  RadiosView,
-  Recommendation,
-  Recommendations,
-  Ref,
-  RfStatus,
-  RoamEvent,
-  Roaming,
-  RouterRow,
-  Series,
-  SeriesPoint,
-  Timeline,
-  TimelineQuery,
-  TimelineRadio,
-  Tone,
+	Base,
+	ChannelEntry,
+	ChannelMap,
+	Conflict,
+	Counts,
+	Distribution,
+	Health,
+	LoadAp,
+	Metric,
+	MetricState,
+	Overview,
+	Radio,
+	RadiosView,
+	Recommendation,
+	Recommendations,
+	Ref,
+	RfStatus,
+	RoamEvent,
+	Roaming,
+	RouterRow,
+	Series,
+	SeriesPoint,
+	Timeline,
+	TimelineQuery,
+	TimelineRadio,
+	Tone,
 } from './wifiTypes';
 
 // ── Constants ────────────────────────────────────────────────────────────
 
 export const TAB_ID = 'wifi';
-export const TAB_TITLE = 'WiFi Intelligence';
+export let TAB_TITLE = tr("m_a79ace38c1cf");
+onPanelLanguage(() => { TAB_TITLE = tr("m_a79ace38c1cf"); });
 /** After Konfiguration (10), Security Center (20) and Netzwerkdiagnose (30). */
 export const TAB_ORDER = 40;
 
@@ -58,14 +60,14 @@ export const DASH = '—';
 export const POLL_MIN_MS = 60_000;
 
 export const WINDOWS: readonly string[] = ['1h', '24h', '7d', '30d'];
-export const WINDOW_LABEL: Record<string, string> = {
+export const WINDOW_LABEL: Record<string, string> = localized({
   '1h': '1 Stunde', '24h': '24 Stunden', '7d': '7 Tage', '30d': '30 Tage',
-};
+});
 
 export type ValueKind = 'pct' | 'dbm' | 'per_packet' | 'score' | 'count';
 
 /** Series of rf_store.SERIES with label and unit. */
-export const SERIES_INFO: Record<string, { label: string; kind: ValueKind }> = {
+export const SERIES_INFO: Record<string, { label: string; kind: ValueKind }> = localized({
   utilization: { label: 'Kanalauslastung', kind: 'pct' },
   noise: { label: 'Rauschen', kind: 'dbm' },
   clients: { label: 'Clients', kind: 'count' },
@@ -73,33 +75,35 @@ export const SERIES_INFO: Record<string, { label: string; kind: ValueKind }> = {
   health: { label: 'Health Score', kind: 'score' },
   roams: { label: 'Roaming-Wechsel', kind: 'count' },
   channel_changes: { label: 'Kanalwechsel', kind: 'count' },
-};
+});
 export const SERIES_IDS: readonly string[] = Object.keys(SERIES_INFO);
 
 export type SectionId = 'overview' | 'radios' | 'channels' | 'timeline' | 'roaming' | 'recommendations';
-export const SECTIONS: readonly { id: SectionId; title: string }[] = [
+export const SECTIONS: readonly { id: SectionId; title: string }[] = localized([
   { id: 'overview', title: 'Übersicht' },
   { id: 'radios', title: 'Radios' },
   { id: 'channels', title: 'Kanalkarte' },
   { id: 'timeline', title: 'RF-Zeitverlauf' },
   { id: 'roaming', title: 'Roaming' },
   { id: 'recommendations', title: 'Empfehlungen' },
-];
+]);
 
 export const OFF_HINT =
-  'Die WLAN-Funkanalyse ist aus. Einschalten in den Integrationsoptionen: Einstellungen → Geräte & Dienste → '
-  + 'OpenWrt Router → Konfigurieren → „WLAN-Funkanalyse (wifi_rf_enabled)“, für jeden Router einzeln. '
-  + 'Zusätzliche Abfragen (z. B. Kanalauslastung aus hostapd) haben dort eigene Schalter.';
+  tr("m_6d841ef0c075")
+  + tr("m_867a6d0fa21a")
+  + tr("m_718c45a0fe6a");
 
 export const SCAN_WARNING =
-  'Achtung: Ein Survey oder Scan kann den Funkbetrieb kurz stören – das Funkmodul verlässt dabei kurz seinen Kanal '
-  + 'oder der Treiber blockiert bis zu 3 Sekunden. Dieses Modul startet selbst keinen Scan; ein Survey läuft nur, '
-  + 'wenn er in den Integrationsoptionen eingeschaltet ist.';
+  tr("m_45f61b62155b")
+  + tr("m_a97781a025b3")
+  + tr("m_3c296a98d630");
 
-export const NOT_A_SPECTRUM_ANALYZER = 'kein Spektrumanalysator: Werte stammen aus Treiberzählern';
+export let NOT_A_SPECTRUM_ANALYZER = tr("m_6b1c825e6915");
+onPanelLanguage(() => { NOT_A_SPECTRUM_ANALYZER = tr("m_6b1c825e6915"); });
 
-export const OBSERVE_ONLY =
-  'Dieses Modul beobachtet und empfiehlt nur. Es ändert nie etwas am WLAN; Empfehlungen setzt ein Administrator selbst um.';
+export let OBSERVE_ONLY =
+  tr("m_a7bacf4aff94");
+onPanelLanguage(() => { OBSERVE_ONLY = tr("m_a7bacf4aff94"); });
 
 // ── Small parse helpers ──────────────────────────────────────────────────
 
@@ -456,7 +460,7 @@ export function fmtValue(v: number, kind: ValueKind): string {
   switch (kind) {
     case 'pct': return `${fmtNum(v, 1)} %`;
     case 'dbm': return `${fmtNum(v, 0)} dBm`;
-    case 'per_packet': return `${fmtNum(v, 2)} je Paket`;
+    case 'per_packet': return tr("m_c75a888a00be", { p0: fmtNum(v, 2) });
     case 'score': return fmtNum(v, 0);
     default: return fmtNum(v, 0);
   }
@@ -467,30 +471,30 @@ export function formatTs(ts: number | null | undefined): string {
   if (ts == null || !Number.isFinite(ts) || ts <= 0) return DASH;
   const d = new Date(ts * 1000);
   if (Number.isNaN(d.getTime())) return DASH;
-  return d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+  return d.toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' });
 }
 
 export function formatTime(ts: number | null | undefined): string {
   if (ts == null || !Number.isFinite(ts) || ts <= 0) return DASH;
-  return new Date(ts * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  return new Date(ts * 1000).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 // ── Labels ───────────────────────────────────────────────────────────────
 
-const STATE_TEXT: Record<MetricState, string> = {
+const STATE_TEXT: Record<MetricState, string> = localized({
   measured: 'gemessen',
   no_data: 'keine Daten',
   unsupported: 'nicht unterstützt',
   unreachable: 'nicht erreichbar',
   stale: 'veraltet',
-};
+});
 
 /** German text of a capability state; null is "nicht bewertet" (its read is off). */
 export function stateText(state: MetricState | null | undefined): string {
-  return state ? STATE_TEXT[state] : 'nicht bewertet';
+  return state ? STATE_TEXT[state] : tr("m_06ed5cf8f460");
 }
 
-export const REASON_TEXT: Record<string, string> = {
+export const REASON_TEXT: Record<string, string> = localized({
   // module (rf_center)
   no_core: 'der Enterprise Core läuft nicht',
   module_key_missing: 'der Schlüssel des Moduls fehlt (Enterprise Core noch nicht verbunden)',
@@ -522,7 +526,7 @@ export const REASON_TEXT: Record<string, string> = {
   missing_field: 'Feld fehlt in der Antwort',
   active_too_small: 'Messzeit zu kurz',
   implausible: 'unplausibler Wert',
-};
+});
 
 /** German text of a reason token; an unknown token is shown as itself (scrubbed). */
 export function reasonText(token: string | null | undefined): string {
@@ -533,17 +537,17 @@ export function reasonText(token: string | null | undefined): string {
 const BAND_LABEL: Record<string, string> = { '2.4g': '2,4 GHz', '5g': '5 GHz', '6g': '6 GHz' };
 
 export function bandLabel(band: string | null | undefined): string {
-  if (!band) return 'Band unbekannt';
+  if (!band) return tr("m_4caf48fbaf74");
   return BAND_LABEL[band] ?? scrub(band);
 }
 
-export const METRIC_LABEL: Record<string, string> = {
+export const METRIC_LABEL: Record<string, string> = localized({
   channel: 'Kanal', width: 'Kanalbreite', txpower: 'Sendeleistung', txpower_max: 'max. Sendeleistung',
   noise: 'Rauschen', busy_time: 'Belegt-Zeit', active_time: 'Aktiv-Zeit', rx_time: 'Empfangszeit (Survey)',
   tx_time: 'Sendezeit (Survey)', utilization: 'Kanalauslastung', client_airtime: 'Airtime je Client',
   clients: 'Clients', rssi: 'Signal (RSSI)', rate: 'Datenrate', retries: 'Wiederholungen', failed: 'Fehlgeschlagen',
   connected_time: 'Verbindungsdauer', freqlist: 'Kanalliste', country: 'Land', scan: 'Scan (Nachbarnetze)',
-};
+});
 
 /** Metrics whose source is a survey or a scan: the scan warning sits next to them. */
 export const SCAN_METRICS: readonly string[] = ['rx_time', 'tx_time', 'scan'];
@@ -570,15 +574,15 @@ export function statusView(s: RfStatus | null, reasons: readonly string[]): Stat
   const texts = reasons.map(reasonText);
   switch (s) {
     case 'ready': return { label: 'bereit', tone: 'info', reasons: texts };
-    case 'not_ready': return { label: 'nicht bereit', tone: 'warn', reasons: texts };
+    case 'not_ready': return { label: tr("m_05674c0c29f1"), tone: 'warn', reasons: texts };
     case 'off': return { label: 'aus', tone: 'muted', reasons: texts };
-    default: return { label: 'unbekannt', tone: 'muted', reasons: texts };
+    default: return { label: tr("m_a418e69e9fbe"), tone: 'muted', reasons: texts };
   }
 }
 
-const GRADE_TEXT: Record<string, string> = {
+const GRADE_TEXT: Record<string, string> = localized({
   excellent: 'sehr gut', good: 'gut', fair: 'mäßig', poor: 'schlecht', unknown: 'unbekannt',
-};
+});
 
 /** Below this coverage a known score is no all-clear (shown neutral). */
 export const MIN_HEALTH_COVERAGE = 0.5;
@@ -595,19 +599,19 @@ export function healthView(h: Health, s: RfStatus | null): HealthView {
   const why = h.withheld.map(reasonText).join(' · ');
   if (s !== 'ready') {
     const label = statusView(s, []).label;
-    return { value: null, text: `${DASH} ${label}`, tone: 'muted', note: why || 'Ohne Auswertung gibt es keine Bewertung.' };
+    return { value: null, text: `${DASH} ${label}`, tone: 'muted', note: why || tr("m_ca0c1ea68803") };
   }
   if (h.score === null) {
     return {
-      value: null, text: `${DASH} keine Bewertung`, tone: 'muted',
-      note: why || 'Zu wenig Messwerte für eine Bewertung.',
+      value: null, text: tr("m_17d0fff2eec2", { p0: DASH }), tone: 'muted',
+      note: why || tr("m_efa0c50a1c1e"),
     };
   }
   const value = fmtNum(h.score, 0);
   const notes = [`Abdeckung ${fmtShare(h.coverage)}`];
   const low = h.coverage === null || h.coverage < MIN_HEALTH_COVERAGE;
-  if (low) notes.push('geringe Abdeckung, nur eingeschränkt aussagekräftig');
-  if (h.capped) notes.push('gedeckelt, weil Messwerte fehlen');
+  if (low) notes.push(tr("m_b1133ae56f47"));
+  if (h.capped) notes.push(tr("m_c0d67e1e3a8a"));
   const grade = h.grade ?? 'unknown';
   let tone: Tone = 'muted';
   if (grade === 'poor') tone = 'critical';
@@ -627,7 +631,7 @@ export interface MetricView {
 
 export function metricView(m: Metric | null | undefined, kind: ValueKind): MetricView {
   if (!m) {
-    return { known: false, text: `${DASH} nicht bewertet`, reason: 'not_assessed', reasonText: 'nicht bewertet (Abfrage aus)', tone: 'muted' };
+    return { known: false, text: tr("m_a0ddb4c6fbc2", { p0: DASH }), reason: 'not_assessed', reasonText: tr("m_668065583c2e"), tone: 'muted' };
   }
   if (m.state === 'measured' && m.value !== null) {
     return { known: true, text: fmtValue(m.value, kind), reason: null, reasonText: null, tone: 'info' };
@@ -637,12 +641,12 @@ export function metricView(m: Metric | null | undefined, kind: ValueKind): Metri
     return { known: false, text: `${DASH} veraltet${last}`, reason: 'stale', reasonText: STATE_TEXT.stale, tone: 'muted' };
   }
   const reason = m.state && m.state !== 'measured' ? m.state : 'no_data';
-  const rt = m.state ? STATE_TEXT[reason as MetricState] : 'unbekannt';
+  const rt = m.state ? STATE_TEXT[reason as MetricState] : tr("m_a418e69e9fbe");
   return { known: false, text: `${DASH} ${rt}`, reason, reasonText: rt, tone: 'muted' };
 }
 
 /** A count that may be unknown: "—" with a reason, never 0. */
-export function countText(v: number | null, why = 'keine Daten'): string {
+export function countText(v: number | null, why = tr("m_2b1c761a2ef2")): string {
   return v === null ? `${DASH} ${why}` : fmtNum(v, 0);
 }
 
@@ -655,7 +659,7 @@ export class WifiApiError extends Error {
   readonly details: { field?: string; reason?: string };
 
   constructor(status: number | null, code: string, details: { field?: string; reason?: string } = {}) {
-    super(`wifi api ${status ?? '-'} ${code || 'unknown'}`);
+    super(tr("m_128cd07616c1", { p0: status ?? '-', p1: code || 'unknown' }));
     this.name = 'WifiApiError';
     this.status = status;
     this.code = code;
@@ -671,7 +675,8 @@ export interface ErrorInfo {
   retry: boolean;
 }
 
-const NETWORK = 'WiFi Intelligence ist nicht erreichbar: keine Verbindung zu Home Assistant. Bitte erneut versuchen.';
+let NETWORK = tr("m_2d2eeff79419");
+onPanelLanguage(() => { NETWORK = tr("m_2d2eeff79419"); });
 
 export function errorInfo(err: unknown): ErrorInfo {
   if (!(err instanceof WifiApiError)) {
@@ -679,35 +684,35 @@ export function errorInfo(err: unknown): ErrorInfo {
     if (err instanceof TypeError || name === 'AbortError' || name === 'NetworkError') {
       return { kind: 'network', message: NETWORK, retry: true };
     }
-    return { kind: 'other', message: 'Unerwarteter Fehler im Panel.', retry: true };
+    return { kind: 'other', message: tr("m_0d6f76c655de"), retry: true };
   }
   switch (err.status) {
     case null:
       return { kind: 'network', message: NETWORK, retry: true };
     case 400:
-      return { kind: 'invalid', message: 'Die Anfrage wurde vom Server nicht akzeptiert.', retry: false };
+      return { kind: 'invalid', message: tr("m_1c6a96287541"), retry: false };
     case 401:
-      return { kind: 'session', message: 'Die Sitzung ist abgelaufen. Bitte die Seite neu laden.', retry: false };
+      return { kind: 'session', message: tr("m_a669037a22ff"), retry: false };
     case 403:
       return {
         kind: 'forbidden',
         message: err.details.reason === 'refused'
-          ? 'Admin nötig: Der Enterprise Core hat die Freigabe abgelehnt.'
-          : 'Admin nötig: Diese Ansicht ist Administratoren vorbehalten.',
+          ? tr("m_d098906047b2")
+          : tr("m_33e5cfc11585"),
         retry: false,
       };
     case 410:
-      return { kind: 'unavailable', message: 'WiFi Intelligence ist nicht verfügbar: die Integration ist nicht geladen.', retry: true };
+      return { kind: 'unavailable', message: tr("m_deb2db8815b7"), retry: true };
     case 503:
       return {
         kind: 'unavailable',
         message: err.code === 'no_core'
-          ? 'WiFi Intelligence ist nicht verfügbar: der Enterprise Core läuft nicht.'
-          : 'WiFi Intelligence ist nicht verfügbar: das Modul läuft gerade nicht.',
+          ? tr("m_56b95a20297a")
+          : tr("m_2a729e4fd9a5"),
         retry: true,
       };
     default:
-      return { kind: 'other', message: 'Die Anfrage ist fehlgeschlagen.', retry: err.status >= 500 };
+      return { kind: 'other', message: tr("m_93ca2efd2192"), retry: err.status >= 500 };
   }
 }
 
@@ -832,34 +837,34 @@ export function channelRows(map: ChannelMap, radios: RadiosView | null): BandRow
           own: list.map(e => ({
             key: `${e.routerId}/${e.radioId}`,
             label: radioLabel(e),
-            width: e.widthMhz === null ? `${DASH} Breite unbekannt` : `${fmtNum(e.widthMhz)} MHz`,
+            width: e.widthMhz === null ? tr("m_5beeca41577b", { p0: DASH }) : `${fmtNum(e.widthMhz)} MHz`,
             clients: countText(e.clientCount),
             backhaul: e.backhaul === true,
             util: metricView(e.utilization, 'pct'),
           })),
-          foreign: { known: false, text: `${DASH} ${best === 'measured' ? 'keine Daten' : stateText(best)}` },
+          foreign: { known: false, text: `${DASH} ${best === 'measured' ? tr("m_2b1c761a2ef2") : stateText(best)}` },
         };
       });
     return { band, label: bandLabel(band), channels };
   });
 }
 
-export const CONFLICT_KIND_TEXT: Record<string, string> = {
+export const CONFLICT_KIND_TEXT: Record<string, string> = localized({
   co_channel: 'gleicher Kanal',
   adjacent_overlap: 'überlappende Kanäle',
   non_standard_24: '2,4 GHz außerhalb von 1/6/11',
   wide_channel_24: 'breiter Kanal auf 2,4 GHz',
   uneven_distribution: 'ungleiche Kanalverteilung',
-};
-export const CONFLICT_STATUS_TEXT: Record<string, string> = {
+});
+export const CONFLICT_STATUS_TEXT: Record<string, string> = localized({
   potential: 'möglich (nur Kanalplan)',
   measured: 'gemessen bestätigt',
   acceptable: 'laut Messung unkritisch',
-};
+});
 
 // ── Recommendations ──────────────────────────────────────────────────────
 
-const PROBLEM_TEXT: Record<string, string> = {
+const PROBLEM_TEXT: Record<string, string> = localized({
   sustained_high_utilization: 'Die Kanalauslastung ist dauerhaft hoch.',
   potential_overlap: 'Laut Kanalplan überlappt das Funkmodul möglicherweise mit einem anderen.',
   wide_channel_overlap: 'Der breite Kanal überlappt andere Funkmodule.',
@@ -870,15 +875,15 @@ const PROBLEM_TEXT: Record<string, string> = {
   load_hints_without_utilization: 'Es gibt Lasthinweise, aber keine gemessene Kanalauslastung.',
   band_imbalance: 'Die Clients sind ungleich auf die Bänder verteilt.',
   uneven_client_distribution: 'Die Clients sind ungleich auf die Access Points verteilt.',
-};
+});
 
-const BASIS_TEXT: Record<string, string> = {
+const BASIS_TEXT: Record<string, string> = localized({
   lower_observed_utilization: 'Auf dem vorgeschlagenen Kanal wurde weniger Auslastung gemessen.',
   fewer_managed_radios_on_channel: 'Auf dem vorgeschlagenen Kanal laufen weniger eigene Funkmodule (nur Planung, keine Messung).',
   channel_plan: 'Nur aus dem Kanalplan abgeleitet.',
-};
+});
 
-const EFFECT_TEXT: Record<string, string> = {
+const EFFECT_TEXT: Record<string, string> = localized({
   none_without_admin_review: 'keine, solange niemand prüft',
   enables_channel_recommendation: 'ermöglicht eine Kanalempfehlung',
   lower_channel_utilization: 'geringere Kanalauslastung erwartet',
@@ -886,9 +891,9 @@ const EFFECT_TEXT: Record<string, string> = {
   less_overlap: 'weniger Überlappung',
   fewer_sticky_clients: 'weniger hängende Clients',
   better_downlink_for_weak_clients: 'besserer Empfang für schwache Clients',
-};
+});
 
-const RISK_TEXT: Record<string, string> = {
+const RISK_TEXT: Record<string, string> = localized({
   clients_reconnect_on_change: 'Clients verbinden sich beim Wechsel neu',
   dfs_radar_may_force_change: 'DFS: ein Radar kann einen Kanalwechsel erzwingen',
   dfs_cac_outage: 'DFS: Funkpause während der Kanalprüfung (CAC)',
@@ -898,13 +903,13 @@ const RISK_TEXT: Record<string, string> = {
   more_co_channel_interference: 'mehr Störungen auf demselben Kanal',
   lower_peak_throughput: 'geringerer Spitzendurchsatz',
   possible_uplink_parent: 'könnte Gegenstelle einer WLAN-Verbindung zwischen Routern sein',
-};
+});
 
-const REQUIRES_TEXT: Record<string, string> = {
+const REQUIRES_TEXT: Record<string, string> = localized({
   freqlist: 'Kanalliste des Funkmoduls',
   per_channel_utilization: 'Auslastung je Kanal zum Vergleich',
   utilization: 'gemessene Kanalauslastung',
-};
+});
 
 const PRIORITY_TEXT: Record<string, { label: string; tone: Tone }> = {
   normal: { label: 'normal', tone: 'warn' },
@@ -922,25 +927,25 @@ function actionText(action: string | null, p: Record<string, string | number>): 
   switch (action) {
     case 'change_channel': {
       const ch = param(p, 'channel');
-      return ch ? `Kanal ${ch}${width ? ` (${width} MHz)` : ''} prüfen und bei Bedarf selbst einstellen` : 'Anderen Kanal prüfen';
+      return ch ? tr("m_ddcf90fb292d", { p0: ch, p1: width ? ` (${width} MHz)` : '' }) : tr("m_f2a250daaf7f");
     }
-    case 'review_channel_plan': return 'Kanalplan prüfen';
-    case 'review_backhaul_channel': return 'Kanal der WLAN-Verbindung zwischen Routern prüfen';
-    case 'collect_channel_list': return 'Kanalliste erheben (Option „Kanal- und Sendeleistungsgrenzen beim Start“)';
-    case 'change_width': return width ? `Kanalbreite ${width} MHz prüfen` : 'Kleinere Kanalbreite prüfen';
-    case 'review_backhaul_width': return 'Kanalbreite der WLAN-Verbindung zwischen Routern prüfen';
+    case 'review_channel_plan': return tr("m_edff57f323a2");
+    case 'review_backhaul_channel': return tr("m_f43236e8065e");
+    case 'collect_channel_list': return tr("m_a21fba5b032e");
+    case 'change_width': return width ? tr("m_faac265abbbe", { p0: width }) : tr("m_8958be29fa4c");
+    case 'review_backhaul_width': return tr("m_954916c3828f");
     case 'adjust_tx_power': {
       const dbm = param(p, 'dbm');
-      const dir = p.direction === 'lower' ? 'senken' : p.direction === 'raise' ? 'erhöhen' : 'anpassen';
-      return `Sendeleistung ${dir} prüfen${dbm ? ` (etwa ${dbm} dBm)` : ''}`;
+      const dir = p.direction === 'lower' ? tr("m_233ecee03517") : p.direction === 'raise' ? tr("m_c818ee4cb69d") : tr("m_cdd870533f98");
+      return tr("m_039e2ccfb803", { p0: dir, p1: dbm ? ` (etwa ${dbm} dBm)` : '' });
     }
-    case 'review_backhaul_tx_power': return 'Sendeleistung der WLAN-Verbindung zwischen Routern prüfen';
-    case 'review_ap_placement': return 'Standort des Access Points prüfen';
-    case 'review_ap_load': return 'Last des Access Points prüfen';
-    case 'collect_utilization': return 'Kanalauslastung erheben (Option „Kanalauslastung aus hostapd“)';
-    case 'review_band_settings': return 'Band-Einstellungen prüfen';
-    case 'review_client_distribution': return 'Verteilung der Clients prüfen';
-    default: return action ? scrub(action) : 'Empfehlung ohne Code';
+    case 'review_backhaul_tx_power': return tr("m_97a1b8ca88ed");
+    case 'review_ap_placement': return tr("m_5168f3a81e80");
+    case 'review_ap_load': return tr("m_48b6f49cf2e3");
+    case 'collect_utilization': return tr("m_8d859f8e5d59");
+    case 'review_band_settings': return tr("m_d2bfb0f5e03f");
+    case 'review_client_distribution': return tr("m_2cd09408dbe5");
+    default: return action ? scrub(action) : tr("m_ed08616f4c77");
   }
 }
 
@@ -958,33 +963,33 @@ export interface RecommendationViewT {
 }
 
 export function recommendationView(rec: Recommendation): RecommendationViewT {
-  const problem = rec.problem ? PROBLEM_TEXT[rec.problem] ?? scrub(rec.problem) : 'Grund nicht angegeben.';
+  const problem = rec.problem ? PROBLEM_TEXT[rec.problem] ?? scrub(rec.problem) : tr("m_0ff309736239");
   const basis = rec.basis ? BASIS_TEXT[rec.basis] ?? scrub(rec.basis) : null;
   const prio = rec.priority ? PRIORITY_TEXT[rec.priority] : undefined;
-  let target = 'ganzes Netz';
+  let target = tr("m_4d0f7919c5c7");
   if (rec.target) {
     target = rec.target.radioId ? radioLabel({ routerId: rec.target.routerId, radioId: rec.target.radioId }) : routerLabel(rec.target.routerId);
   }
   return {
     title: actionText(rec.action, rec.actionParams),
     reason: basis ? `${problem} ${basis}` : problem,
-    effect: rec.expectedEffect ? EFFECT_TEXT[rec.expectedEffect] ?? scrub(rec.expectedEffect) : `${DASH} nicht angegeben`,
+    effect: rec.expectedEffect ? EFFECT_TEXT[rec.expectedEffect] ?? scrub(rec.expectedEffect) : tr("m_58b74ff2fd1c", { p0: DASH }),
     evidence: rec.evidence.map(scrub),
-    level: prio?.label ?? (rec.priority ? scrub(rec.priority) : 'unbekannt'),
+    level: prio?.label ?? (rec.priority ? scrub(rec.priority) : tr("m_a418e69e9fbe")),
     levelTone: prio?.tone ?? 'muted',
-    confidence: rec.confidence === null ? `Sicherheit ${DASH} unbekannt` : `Sicherheit ${fmtNum(rec.confidence * 100, 0)} %`,
+    confidence: rec.confidence === null ? tr("m_afac8f28b8a2", { p0: DASH }) : `Sicherheit ${fmtNum(rec.confidence * 100, 0)} %`,
     risks: rec.risk.map(r => RISK_TEXT[r] ?? scrub(r)),
     requires: rec.requires.map(r => REQUIRES_TEXT[r] ?? scrub(r)),
     target,
   };
 }
 
-export const LOAD_TEXT: Record<string, { label: string; tone: Tone }> = {
+export const LOAD_TEXT: Record<string, { label: string; tone: Tone }> = localized({
   ok: { label: 'unauffällig', tone: 'ok' },
   elevated: { label: 'erhöht', tone: 'warn' },
   overloaded: { label: 'überlastet', tone: 'critical' },
   unknown: { label: `${DASH} unbekannt`, tone: 'muted' },
-};
+});
 
 export function loadView(status: string | null): { label: string; tone: Tone } {
   return (status && LOAD_TEXT[status]) || LOAD_TEXT.unknown;
@@ -1000,7 +1005,7 @@ export interface SumView {
 
 function sumOf(values: (number | null)[]): SumView {
   const known = values.filter((v): v is number => v !== null);
-  if (known.length === 0) return { text: `${DASH} keine Daten`, partial: false };
+  if (known.length === 0) return { text: tr("m_f8164833e018", { p0: DASH }), partial: false };
   return { text: fmtNum(known.reduce((a, b) => a + b, 0), 0), partial: known.length < values.length };
 }
 
@@ -1078,13 +1083,13 @@ export function overviewCounts(o: Overview): { name: string; text: string; known
   const evaluated = o.counts.radios !== null && o.counts.radios > 0;
   const c = (name: string, v: number | null, needsRadios = true) => {
     const known = v !== null && (!needsRadios || evaluated);
-    return { name, text: known ? fmtNum(v, 0) : `${DASH} keine Daten`, known };
+    return { name, text: known ? fmtNum(v, 0) : tr("m_f8164833e018", { p0: DASH }), known };
   };
   return [
-    c('Ausgewertete Radios', o.counts.radios, false),
-    c('Clients', o.counts.clients),
-    c('Kanalkonflikte', o.counts.conflicts),
-    c('davon gemessen', o.counts.conflictsMeasured),
-    c('Empfehlungen', o.counts.recommendations),
+    c(tr("m_bb94436fd822"), o.counts.radios, false),
+    c(tr("m_65a7256542c3"), o.counts.clients),
+    c(tr("m_306ebc53cc9b"), o.counts.conflicts),
+    c(tr("m_ed7fbd43f7d9"), o.counts.conflictsMeasured),
+    c(tr("m_aed2cfb131a8"), o.counts.recommendations),
   ];
 }

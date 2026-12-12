@@ -1,22 +1,24 @@
+import { t as tr } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * TrafficAnomalies — "Anomalien": anomaly candidates (never incidents, never
  * an attack) with observed value, baseline and threshold, and which
  * detection families run or why one cannot.
  */
 
-import React from 'react';
-import type { AnomalyList, TrafficApi } from './trafficTypes';
 import {
-  FAMILY_LABEL, anomalyKindText, anomalyStateView, anomalyValueText, clientLabel, durationText, fmtShare, formatTs,
-  reasonText, routerName, sourceStateView,
+	FAMILY_LABEL, anomalyKindText, anomalyStateView, anomalyValueText, clientLabel, durationText, fmtShare, formatTs,
+	reasonText, routerName, sourceStateView,
 } from './trafficLogic.ts';
+import type { AnomalyList, TrafficApi } from './trafficTypes';
 import { CoverageBadge, Fact, Loaded, SectionBox, ShownBadge, Unknown, usePolled } from './trafficUi';
 
 export function AnomalyView({ list }: { list: AnomalyList }) {
+  useLanguage();
   return (
     <>
-      <div className="cfg-hint">Kandidaten sind Abweichungen vom gewohnten Verkehr, kein Angriff und kein Vorfall.</div>
-      <SectionBox title="Kandidaten">
+      <div className="cfg-hint">{tr("m_dd92e6d2955a")}</div>
+      <SectionBox title={tr("m_336ec0c6a8da")}>
         {list.rows.length ? (
           <ul className="wifi-cards">
             {list.rows.map(a => (
@@ -33,13 +35,13 @@ export function AnomalyView({ list }: { list: AnomalyList }) {
                 <Fact name="Fenster">{durationText(a.windowS)}</Fact>
                 <Fact name="Sicherheit">{fmtShare(a.confidence)}</Fact>
                 <Fact name="Seit / zuletzt">{formatTs(a.started)} / {formatTs(a.lastSeen)}</Fact>
-                {a.suppressedReason && <div className="wifi-muted">Unterdrückt: {reasonText(a.suppressedReason)}</div>}
+                {a.suppressedReason && <div className="wifi-muted">{tr("m_ab0447838185")}{reasonText(a.suppressedReason)}</div>}
               </li>
             ))}
           </ul>
         ) : <Unknown text="— keine Kandidaten in den erfassten Daten" />}
       </SectionBox>
-      <SectionBox title="Erkennung">
+      <SectionBox title={tr("m_41ded7e1ff9c")}>
         <ul className="wifi-rows">
           {list.families.map(f => (
             <li key={f.family} className="wifi-row">
@@ -55,6 +57,7 @@ export function AnomalyView({ list }: { list: AnomalyList }) {
 }
 
 export function TrafficAnomalies({ api, rev }: { api: TrafficApi; rev: number }) {
+  useLanguage();
   const res = usePolled(() => api.anomalies(), rev);
   return <Loaded res={res}>{l => <AnomalyView list={l} />}</Loaded>;
 }

@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * configUi.tsx — small shared pieces of the Configuration Manager tab:
  * error box (German text from the error code, never server text), loading
@@ -8,45 +10,51 @@ import React, { useEffect, useRef } from 'react';
 import { POLL_INTERVAL_MS, POLL_LIMIT_MS, RISK_LABEL, errorInfo, label } from './configLogic.ts';
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  useLanguage();
   if (!error) return null;
   const info = errorInfo(error);
   return (
     <div className={`cfg-notice cfg-notice--${info.kind === 'busy' ? 'warn' : 'error'}`} role="alert">
-      <span>{info.message}</span>
+      <span>{translateMessage(info.message)}</span>
       {onRetry && info.retry && (
-        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>Erneut versuchen</button>
+        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>{tr("m_948643cb59e8")}</button>
       )}
     </div>
   );
 }
 
 export function Notice({ tone, children }: { tone: 'info' | 'warn' | 'error' | 'ok'; children: React.ReactNode }) {
+  useLanguage();
   return <div className={`cfg-notice cfg-notice--${tone}`}>{children}</div>;
 }
 
 export function Skeleton({ rows = 3 }: { rows?: number }) {
+  useLanguage();
   return (
-    <div className="cfg-skeleton" aria-busy="true" aria-label="Lädt">
+    <div className="cfg-skeleton" aria-busy="true" aria-label={tr("m_9dd9e4204ba3")}>
       {Array.from({ length: rows }, (_, i) => <div key={i} className="cfg-skeleton__row" />)}
     </div>
   );
 }
 
 export function Spinner({ text }: { text: string }) {
+  useLanguage();
   return (
     <span className="cfg-spinner" role="status">
       <span className="cfg-spinner__dot" aria-hidden="true" />
-      {text}
+      {translateMessage(text)}
     </span>
   );
 }
 
 export function RiskBadge({ risk }: { risk: string | null }) {
+  useLanguage();
   const key = risk ?? 'unknown';
-  return <span className={`cfg-risk cfg-risk--${key}`}>{risk ? label(RISK_LABEL, risk) : 'Unbekannt'}</span>;
+  return <span className={`cfg-risk cfg-risk--${key}`}>{risk ? label(RISK_LABEL, risk) : tr("m_276ffa1fb4f9")}</span>;
 }
 
 export function Badge({ tone, children }: { tone: string; children: React.ReactNode }) {
+  useLanguage();
   return <span className={`cfg-badge cfg-badge--${tone}`}>{children}</span>;
 }
 

@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * TrafficAnalyticsView — Enterprise sub-tab "Traffic Analytics".
  *
@@ -9,23 +11,24 @@
  * boundary. Off shows a notice and loads nothing else.
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import configCSS from '../config/config.css?inline';
 import wifiCSS from '../wifi/wifi.css?inline';
 import trafficCSS from './traffic.css?inline';
-import type { TrafficApi } from './trafficTypes';
-import { SECTIONS, TAB_TITLE, UNKNOWN_RULE, errorInfo, sectionsFor, statusView, type SectionId } from './trafficLogic.ts';
-import { Loaded, Notice, SectionBoundary, ShownBadge, usePolled } from './trafficUi';
-import { OffNotice, TrafficOverview } from './TrafficOverview';
-import { TrafficHistory } from './TrafficHistory';
-import { TrafficTalkers } from './TrafficTalkers';
-import { TrafficClients } from './TrafficClients';
 import { TrafficAnomalies } from './TrafficAnomalies';
 import { TrafficCapacity } from './TrafficCapacity';
+import { TrafficClients } from './TrafficClients';
 import { TrafficFlows } from './TrafficFlows';
+import { TrafficHistory } from './TrafficHistory';
+import { SECTIONS, TAB_TITLE, UNKNOWN_RULE, errorInfo, sectionsFor, statusView, type SectionId } from './trafficLogic.ts';
+import { OffNotice, TrafficOverview } from './TrafficOverview';
 import { TrafficSettings } from './TrafficSettings';
+import { TrafficTalkers } from './TrafficTalkers';
+import type { TrafficApi } from './trafficTypes';
+import { Loaded, Notice, SectionBoundary, ShownBadge, usePolled } from './trafficUi';
 
 export function TrafficAnalyticsView({ api, isAdmin }: { api: TrafficApi; isAdmin: () => boolean }) {
+  useLanguage();
   const admin = isAdmin();
   const [rev, setRev] = useState(0);
   const [section, setSection] = useState<SectionId>('overview');
@@ -64,24 +67,22 @@ export function TrafficAnalyticsView({ api, isAdmin }: { api: TrafficApi; isAdmi
         {st && <ShownBadge shown={st} />}
         <button type="button" className="diag-btn cfg-btn cfg-header__refresh" disabled={overview.loading}
           onClick={() => setRev(r => r + 1)}>
-          Aktualisieren
-        </button>
+          {tr("m_96bf0098166f")}</button>
       </div>
       <div className="cfg-hint">
-        Verkehr der Router: WAN, Schnittstellen, Clients, VLANs, Spitzen, Anomalien und Kapazität. Nur Beobachtung, keine
-        Änderung am Router. {UNKNOWN_RULE}
+        {tr("m_d28d640034c7")}{UNKNOWN_RULE}
       </div>
-      {forbidden && <Notice tone="warn"><strong>Admin nötig.</strong> Traffic Analytics ist Administratoren vorbehalten, solange die Topologie nicht in den Integrationsoptionen für alle Benutzer freigegeben ist.</Notice>}
-      {o !== null && !off && (
-        <nav className="wifi-nav" aria-label="Bereiche von Traffic Analytics">
-          {sections.map(s => (
+      {forbidden && <Notice tone="warn"><strong>{tr("m_eba79c307a8b")}</strong>{tr("m_c4858e71fc96")}</Notice>}
+      {translateMessage(o !== null && !off && (
+        <nav className="wifi-nav" aria-label={tr("m_894f6dbd223c")}>
+          {translateMessage(sections.map(s => (
             <button key={s.id} type="button" className={`wifi-nav__btn${current === s.id ? ' active' : ''}`}
               aria-current={current === s.id ? 'page' : undefined} onClick={() => setSection(s.id)}>
-              {s.title}
+              {translateMessage(s.title)}
             </button>
-          ))}
+          )))}
         </nav>
-      )}
+      ))}
       {!forbidden && <SectionBoundary key={current} title={title}>{body}</SectionBoundary>}
     </div>
   );

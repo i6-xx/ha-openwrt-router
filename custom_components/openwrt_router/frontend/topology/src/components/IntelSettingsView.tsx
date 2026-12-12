@@ -1,3 +1,5 @@
+import { getLocale, localized, t as tr, translateMessage } from '../i18n/index.ts';
+import { useLanguage } from "../i18n/react.ts";
 /**
  * IntelSettingsView — thresholds, exclusions and maintenance of the network
  * intelligence (Diagnose tab → Einstellungen, P7).
@@ -19,7 +21,7 @@ const SEVERITY_KEYS = new Set(['severity', 'notify_min_severity', 'inferred_seve
 const FIXED_KEYS = new Set(['schema', 'mode', 'stay_open']);
 const RULE_META = new Set(['auto_resolve', 'ignored']);
 
-const FIELD_LABEL: Record<string, string> = {
+const FIELD_LABEL: Record<string, string> = localized({
   raise: 'Auslösen ab',
   clear: 'Aufheben bei / nach',
   count: 'Anzahl',
@@ -66,9 +68,9 @@ const FIELD_LABEL: Record<string, string> = {
   critical: 'kritisch',
   warning: 'Warnung',
   info: 'Info',
-};
+});
 
-const MODE_LABEL: Record<string, string> = { level: 'Messwert', window: 'Zählfenster', event: 'Ereignis' };
+const MODE_LABEL: Record<string, string> = localized({ level: 'Messwert', window: 'Zählfenster', event: 'Ereignis' });
 
 function isObj(v: unknown): v is Tree {
   return !!v && typeof v === 'object' && !Array.isArray(v);
@@ -139,12 +141,13 @@ function Field({
   disabled: boolean;
   onChange: (path: Path, value: unknown) => void;
 }) {
+  useLanguage();
   const key = path[path.length - 1];
   const label = FIELD_LABEL[key] ?? key;
   if (isObj(def)) {
     return (
       <fieldset className="diag-fieldset">
-        <legend>{label}</legend>
+        <legend>{translateMessage(label)}</legend>
         {Object.keys(def).map(k => (
           <Field
             key={k}
@@ -188,10 +191,10 @@ function Field({
   }
   return (
     <label className={`diag-field${changed ? ' diag-field--changed' : ''}`}>
-      <span className="diag-field__label">{label}</span>
+      <span className="diag-field__label">{translateMessage(label)}</span>
       {input}
       {!FIXED_KEYS.has(key) && typeof def !== 'boolean' && (
-        <span className="diag-field__def">Standard: {Array.isArray(def) ? def.join(', ') || '–' : def == null ? '–' : SEVERITY_KEYS.has(key) ? SEVERITY_LABEL[def as 'info'] ?? String(def) : String(def)}</span>
+        <span className="diag-field__def">{tr("m_19884e7a8d0c")}{Array.isArray(def) ? def.join(', ') || '–' : def == null ? '–' : SEVERITY_KEYS.has(key) ? SEVERITY_LABEL[def as 'info'] ?? String(def) : String(def)}</span>
       )}
     </label>
   );
@@ -200,6 +203,7 @@ function Field({
 // ── View ──────────────────────────────────────────────────────────────────
 
 export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: () => void }) {
+  useLanguage();
   const [resp, setResp] = useState<IntelSettingsResponse | null>(null);
   const [draft, setDraft] = useState<Tree | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -216,10 +220,10 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
     return () => { alive = false; };
   }, [api]);
 
-  const patch = useMemo(() => (resp && draft ? diff(resp.settings, draft) : undefined), [resp, draft]);
+  const patch = useMemo(() => (resp && draft ? diff(resp.settings, draft) : undefined), [resp, draft, getLocale()]);
 
   if (!resp || !draft) {
-    return errors.length ? <div className="diag-error">{errors.join(' · ')}</div> : <div className="view-empty">Lade Einstellungen…</div>;
+    return errors.length ? <div className="diag-error">{errors.join(' · ')}</div> : <div className="view-empty">{tr("m_967e9eb28020")}</div>;
   }
   const canEdit = resp.can_edit;
   const change = (path: Path, value: unknown) => setDraft(d => (d ? setIn(d, path, value) : d));
@@ -265,7 +269,7 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
   return (
     <div className="diag-settings">
       {!canEdit && (
-        <div className="settings-info">Nur Administratoren können die Einstellungen ändern.</div>
+        <div className="settings-info">{tr("m_90bc94c055c0")}</div>
       )}
       {errors.length > 0 && (
         <div className="diag-error">
@@ -275,11 +279,11 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
       {note && <div className="diag-ok">{note}</div>}
 
       <div className="settings-card">
-        <div className="settings-card__heading">Wartung</div>
+        <div className="settings-card__heading">{tr("m_854f69bdf5bf")}</div>
         <div className="settings-row">
-          <span className="settings-row__label">Ganze Flotte</span>
+          <span className="settings-row__label">{tr("m_f5b4ebf7239c")}</span>
           <span className="settings-row__value">
-            {fleetActive ? `aktiv bis ${formatTs(fleetUntil as number)}` : 'aus'}
+            {fleetActive ? tr("m_e84866d56cb5", { p0: formatTs(fleetUntil as number) }) : 'aus'}
           </span>
         </div>
         {canEdit && (
@@ -292,42 +296,37 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
                 disabled={busy}
                 onClick={() => send({ maintenance: { fleet_until: Math.floor(now + h * 3600) } })}
               >
-                {h} h Wartung
-              </button>
+                {h}{tr("m_1b7a57e8ee5a")}</button>
             ))}
             {fleetActive && (
               <button type="button" className="diag-btn" disabled={busy} onClick={() => send({ maintenance: { fleet_until: null } })}>
-                Wartung beenden
-              </button>
+                {tr("m_c0439bd6823b")}</button>
             )}
           </div>
         )}
         {resp.routers.map(r => (
           <div key={r.id} className="settings-row">
             <span className="settings-row__label">{r.name}</span>
-            <span className="settings-row__value">{r.maintenance ? 'Wartung' : 'normal'}</span>
+            <span className="settings-row__value">{r.maintenance ? tr("m_854f69bdf5bf") : 'normal'}</span>
           </div>
         ))}
         <div className="settings-info">
-          Während der Wartung werden Ereignisse markiert gespeichert, aber keine Incidents geöffnet.
-          Einzelne Router schaltet der Schalter „Wartungsmodus“ des Routers in Home Assistant.
-        </div>
+          {tr("m_8e8c413e4e62")}</div>
       </div>
 
       <div className="settings-card">
-        <div className="settings-card__heading">Allgemein</div>
+        <div className="settings-card__heading">{tr("m_24eddd710b88")}</div>
         <Field path={['notify_min_severity']} value={draft.notify_min_severity} def={defaults.notify_min_severity} disabled={!canEdit} onChange={change} />
         <Field path={['retention_days']} value={draft.retention_days} def={defaults.retention_days} disabled={!canEdit} onChange={change} />
         <Field path={['max_events']} value={draft.max_events} def={defaults.max_events} disabled={!canEdit} onChange={change} />
         <div className="settings-info">
-          HA-Ereignis ab Schweregrad · Aufbewahrung in Tagen (max. 365) · gespeicherte Ereignisse (max. 10 000).
-        </div>
+          {tr("m_fe1cef1ac816")}</div>
       </div>
 
       <div className="settings-card">
-        <div className="settings-card__heading">Ausnahmen</div>
+        <div className="settings-card__heading">{tr("m_52238f9f2798")}</div>
         <label className="diag-field diag-field--block">
-          <span className="diag-field__label">MAC-Adressen (eine je Zeile)</span>
+          <span className="diag-field__label">{tr("m_d41bb1d40592")}</span>
           <textarea
             rows={3}
             value={lines(exclusions.macs)}
@@ -337,7 +336,7 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
           />
         </label>
         <label className="diag-field diag-field--block">
-          <span className="diag-field__label">SSIDs (eine je Zeile)</span>
+          <span className="diag-field__label">{tr("m_5ca7c9b63fa0")}</span>
           <textarea
             rows={2}
             value={lines(exclusions.ssids)}
@@ -345,7 +344,7 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
             onChange={e => change(['exclusions', 'ssids'], e.target.value.split('\n').map(s => s.trim()).filter(Boolean))}
           />
         </label>
-        <div className="diag-field__label">Router ohne Score</div>
+        <div className="diag-field__label">{tr("m_1eb141131dbf")}</div>
         <div className="diag-checks">
           {resp.routers.map(r => (
             <label key={r.id} className="diag-check">
@@ -354,7 +353,7 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
             </label>
           ))}
         </div>
-        <div className="diag-field__label">Incident-Typen ausblenden</div>
+        <div className="diag-field__label">{tr("m_655fd759b445")}</div>
         <div className="diag-checks">
           {types.map(t => (
             <label key={t} className="diag-check">
@@ -366,10 +365,10 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
       </div>
 
       <div className="settings-card">
-        <div className="settings-card__heading">Schwellen</div>
+        <div className="settings-card__heading">{tr("m_e51137a0b92b")}</div>
         <input
           className="diag-search"
-          placeholder="Regel suchen…"
+          placeholder={tr("m_b6768fff1938")}
           value={ruleFilter}
           onChange={e => setRuleFilter(e.target.value)}
         />
@@ -379,7 +378,7 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
             <details key={t} className="diag-rule">
               <summary>
                 {typeLabel(t)} <span className="diag-mono diag-muted">{t}</span>
-                {changed && <span className="diag-pill diag-pill--info">angepasst</span>}
+                {changed && <span className="diag-pill diag-pill--info">{tr("m_c50b034f4032")}</span>}
               </summary>
               <div className="diag-rule__fields">
                 {Object.keys(defThresholds[t] as Tree).map(k => (
@@ -394,15 +393,14 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
                 ))}
                 {canEdit && changed && (
                   <button type="button" className="diag-btn" onClick={() => change(['thresholds', t], clone(defThresholds[t]))}>
-                    Auf Standard zurücksetzen
-                  </button>
+                    {tr("m_8d3bbffdffcf")}</button>
                 )}
               </div>
             </details>
           );
         })}
         <details className="diag-rule">
-          <summary>Allgemeine Fristen</summary>
+          <summary>{tr("m_9bfd7d8fad8a")}</summary>
           <div className="diag-rule__fields">
             {Array.from(RULE_META).map(t => (
               <Field key={t} path={['thresholds', t]} value={thresholds[t]} def={defThresholds[t]} disabled={!canEdit} onChange={change} />
@@ -410,7 +408,7 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
           </div>
         </details>
         <details className="diag-rule">
-          <summary>Health-Score</summary>
+          <summary>{tr("m_46b7e58029f9")}</summary>
           <div className="diag-rule__fields">
             <Field path={['score']} value={draft.score} def={defaults.score} disabled={!canEdit} onChange={change} />
           </div>
@@ -425,12 +423,10 @@ export function IntelSettingsView({ api, onSaved }: { api: IntelApi; onSaved: ()
             disabled={busy || patch === undefined}
             onClick={() => patch !== undefined && send(patch as Record<string, unknown>)}
           >
-            Speichern
-          </button>
+            {tr("m_f6b2ff39f540")}</button>
           <button type="button" className="diag-btn" disabled={busy || patch === undefined} onClick={() => setDraft(clone(resp.settings))}>
-            Verwerfen
-          </button>
-          <span className="settings-info">{patch === undefined ? 'Keine Änderungen.' : 'Ungespeicherte Änderungen.'}</span>
+            {tr("m_594ca889c442")}</button>
+          <span className="settings-info">{patch === undefined ? tr("m_ba7230ed917a") : tr("m_20a510630b7e")}</span>
         </div>
       )}
     </div>

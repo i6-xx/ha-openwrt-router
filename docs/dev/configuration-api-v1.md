@@ -1,3 +1,5 @@
+[Deutsch](configuration-api-v1.md) · [English](configuration-api-v1.en.md)
+
 # Configuration API v1 – Vertrag
 
 <!-- Ablage: docs/dev/configuration-api-v1.md · Plan: docs/plans/2026-11-17-enterprise-core.md

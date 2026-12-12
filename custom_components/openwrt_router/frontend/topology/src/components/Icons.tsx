@@ -1,9 +1,9 @@
+import { useLanguage } from "../i18n/react.ts";
 /**
  * Icons.tsx — Inline SVG icon components. No external icon library needed.
  * Each icon is a minimal 24×24 SVG path, designed for dark UI clarity.
  */
 
-import React from 'react';
 
 interface IconProps {
   size?: number;
@@ -11,6 +11,7 @@ interface IconProps {
 }
 
 export function IconGlobe({ size = 20 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
@@ -20,6 +21,7 @@ export function IconGlobe({ size = 20 }: IconProps) {
 }
 
 export function IconRouter({ size = 20 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="10" width="20" height="8" rx="2" />
@@ -31,6 +33,7 @@ export function IconRouter({ size = 20 }: IconProps) {
 }
 
 export function IconAP({ size = 20 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 12.55a11 11 0 0 1 14.08 0" />
@@ -42,6 +45,7 @@ export function IconAP({ size = 20 }: IconProps) {
 }
 
 export function IconSmartphone({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="5" y="2" width="14" height="20" rx="2" />
@@ -51,6 +55,7 @@ export function IconSmartphone({ size = 14 }: IconProps) {
 }
 
 export function IconLaptop({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="4" width="20" height="14" rx="2" />
@@ -60,6 +65,7 @@ export function IconLaptop({ size = 14 }: IconProps) {
 }
 
 export function IconIoT({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
@@ -68,6 +74,7 @@ export function IconIoT({ size = 14 }: IconProps) {
 }
 
 export function IconGuest({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="8" r="4" />
@@ -77,6 +84,7 @@ export function IconGuest({ size = 14 }: IconProps) {
 }
 
 export function IconOther({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -86,6 +94,7 @@ export function IconOther({ size = 14 }: IconProps) {
 }
 
 export function IconSignal({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 20h.01M7 20v-4M12 20v-8M17 20v-12M22 20V4" />
@@ -94,6 +103,7 @@ export function IconSignal({ size = 14 }: IconProps) {
 }
 
 export function IconSearch({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="11" r="8" />
@@ -103,6 +113,7 @@ export function IconSearch({ size = 14 }: IconProps) {
 }
 
 export function IconX({ size = 14 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
       <path d="M18 6 6 18M6 6l12 12" />
@@ -111,6 +122,7 @@ export function IconX({ size = 14 }: IconProps) {
 }
 
 export function IconMesh({ size = 18 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72M18.37 8.23c-4.19.87-6.37 1.32-12.07 1.23" />
@@ -120,6 +132,7 @@ export function IconMesh({ size = 18 }: IconProps) {
 }
 
 export function IconTopology({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <circle cx="12" cy="5" r="2" />
@@ -131,6 +144,7 @@ export function IconTopology({ size = 20, className }: IconProps) {
 }
 
 export function IconDevices({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <rect x="2" y="3" width="9" height="7" rx="1.5" />
@@ -142,6 +156,7 @@ export function IconDevices({ size = 20, className }: IconProps) {
 }
 
 export function IconClients({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <circle cx="9" cy="7" r="3" />
@@ -153,6 +168,7 @@ export function IconClients({ size = 20, className }: IconProps) {
 }
 
 export function IconAlerts({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
@@ -164,6 +180,7 @@ export function IconAlerts({ size = 20, className }: IconProps) {
 
 /** Diagnose tab (P7): pulse line in a magnifier. */
 export function IconDiagnose({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <circle cx="10.5" cy="10.5" r="7" />
@@ -174,6 +191,7 @@ export function IconDiagnose({ size = 20, className }: IconProps) {
 }
 
 export function IconSettings({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <circle cx="12" cy="12" r="3" />
@@ -183,6 +201,7 @@ export function IconSettings({ size = 20, className }: IconProps) {
 }
 
 export function IconFitView({ size = 16, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
@@ -191,6 +210,7 @@ export function IconFitView({ size = 16, className }: IconProps) {
 }
 
 export function IconChevronLeft({ size = 16, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <polyline points="15 18 9 12 15 6" />
@@ -199,6 +219,7 @@ export function IconChevronLeft({ size = 16, className }: IconProps) {
 }
 
 export function IconTraffic({ size = 16, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -207,6 +228,7 @@ export function IconTraffic({ size = 16, className }: IconProps) {
 }
 
 export function IconChevronRight({ size = 16, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <polyline points="9 18 15 12 9 6" />
@@ -215,6 +237,7 @@ export function IconChevronRight({ size = 16, className }: IconProps) {
 }
 
 export function IconVlan({ size = 16 }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
       <rect x="1" y="3" width="14" height="4" rx="1" />
@@ -226,6 +249,7 @@ export function IconVlan({ size = 16 }: IconProps) {
 }
 
 export function IconCompare({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" />
@@ -236,6 +260,7 @@ export function IconCompare({ size = 20, className }: IconProps) {
 }
 
 export function IconWiring({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <rect x="2" y="6" width="6" height="12" rx="1" />
@@ -249,6 +274,7 @@ export function IconWiring({ size = 20, className }: IconProps) {
 }
 
 export function IconEnterprise({ size = 20, className }: IconProps) {
+  useLanguage();
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <polygon points="12 2 2 7 12 12 22 7 12 2" />

@@ -1,3 +1,5 @@
+[Deutsch](REFERENZ.md) · [English](REFERENZ.en.md)
+
 # OpenWrt Router – Technische Referenz
 
 > Diese Seite bewahrt die ausführliche Dokumentation der bisherigen README. Sie entspricht dem Stand zum Zeitpunkt der Umgestaltung und wird möglicherweise nicht laufend aktualisiert. Für aktuelle Informationen siehe [README](../README.md), [TODO](../TODO.md) und [Changelog](../CHANGELOG.md).

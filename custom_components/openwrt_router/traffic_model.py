@@ -411,7 +411,7 @@ class Bucket:
     """Aggregate of one point over one aligned interval (filled in Phase I).
 
     Coverage is ``covered_s / resolution_s``; below 0.5 the bucket is
-    "lückenhaft" and counts in neither P95 nor baselines (plan §3.3).
+    "incomplete" and counts in neither P95 nor baselines (plan §3.3).
     """
 
     start: int  # aligned unix seconds

@@ -84,7 +84,7 @@ SENSOR_DOMAIN = "sensor"
 SOURCE = "traffic_analytics"
 PEAK_WINDOW_S = 86_400
 PEAK_RESOLUTION_S = 300
-MIN_BUCKET_COVERAGE = 0.5  # a bucket below is "lückenhaft" (plan §3.3)
+MIN_BUCKET_COVERAGE = 0.5  # a bucket below is "discontinuous" (plan §3.3)
 
 # Router sensor keys (part of the unique id): kept short and free of the
 # legacy patterns (no "_rate", "_port_" ...).

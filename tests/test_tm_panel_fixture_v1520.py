@@ -1,4 +1,4 @@
-"""1.52.0: the sample answers of the tab's views "Zustand" and "Vergleich"
+"""1.52.0: the sample answers of the tab's views "State" and "Comparison"
 and of its export are real route answers.
 
 The frontend tests read ``tmFixtureState.json``. It is not written by hand:

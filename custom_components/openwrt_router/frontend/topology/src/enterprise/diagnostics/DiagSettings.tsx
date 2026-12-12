@@ -1,3 +1,5 @@
+import { t as tr } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * DiagSettings — module on/off and the settings the backend accepts that are
  * safe to edit here: periodic measurement, its interval, and whether the HA
@@ -9,15 +11,16 @@
  * this panel never lets a user type in (they are changed outside the panel).
  */
 
-import React, { useEffect, useState } from 'react';
-import type { DiagApi, SettingsDraft, SettingsView } from './diagnosticsTypes';
+import { useEffect, useState } from 'react';
 import {
-  INTERVAL_MAX_S, INTERVAL_MIN_S, buildSettingsUpdate, draftFromSettings, formatCount, formatWait, moduleView,
-  targetReasonText,
+	INTERVAL_MAX_S, INTERVAL_MIN_S, buildSettingsUpdate, draftFromSettings, formatCount, formatWait, moduleView,
+	targetReasonText,
 } from './diagnosticsLogic.ts';
+import type { DiagApi, SettingsDraft, SettingsView } from './diagnosticsTypes';
 import { ErrorBox, Fact, Notice, SectionBox, Skeleton, ToneBadge, Unknown, useAction, useResource } from './diagUi';
 
 export function DiagSettings({ api, rev, onChanged }: { api: DiagApi; rev: number; onChanged: () => void }) {
+  useLanguage();
   const res = useResource<SettingsView>(() => api.settings(), true, rev);
   const [draft, setDraft] = useState<SettingsDraft | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -54,56 +57,53 @@ export function DiagSettings({ api, rev, onChanged }: { api: DiagApi; rev: numbe
     <div className="cfg-stack">
       {res.error !== null && <ErrorBox error={res.error} onRetry={res.reload} />}
       <form className="cfg-stack" onSubmit={e => { e.preventDefault(); void save(); }}>
-        <SectionBox title="Netzwerkdiagnose">
+        <SectionBox title={tr("m_e5ca67c53d16")}>
           <label className="diag-check cfg-confirm">
             <input type="checkbox" checked={draft.enabled} disabled={action.busy}
               onChange={e => patch({ enabled: e.target.checked })} />
             <span>
-              Netzwerkdiagnose einschalten. Home Assistant misst dann die bestätigten Ziele und wertet die Daten der Router aus.
-              Ist sie aus, wird nichts gemessen und kein Wert berechnet.
-            </span>
+              {tr("m_040c46de0873")}</span>
           </label>
           <Fact name="Zustand"><ToneBadge tone={module.tone}>{module.label}</ToneBadge>{module.reasons.length > 0 ? ` ${module.reasons.join(' · ')}` : ''}</Fact>
         </SectionBox>
 
-        <SectionBox title="Regelmäßige Messung">
+        <SectionBox title={tr("m_f0171e16d7d3")}>
           <label className="diag-check cfg-confirm">
             <input type="checkbox" checked={draft.periodic} disabled={action.busy}
               onChange={e => patch({ periodic: e.target.checked })} />
-            <span>Regelmäßig messen. Sonst misst Home Assistant nur auf Knopfdruck („Manuelle Diagnose“).</span>
+            <span>{tr("m_098eb6ecc555")}</span>
           </label>
           <label className="dg-field">
-            <span>Intervall in Sekunden ({INTERVAL_MIN_S} bis {INTERVAL_MAX_S})</span>
+            <span>{tr("m_4c8f46d4baab")}{INTERVAL_MIN_S}{tr("m_cffcbd9e175f")}{INTERVAL_MAX_S})</span>
             <input type="text" inputMode="numeric" autoComplete="off" value={draft.intervalS}
               disabled={action.busy || !draft.periodic} onChange={e => patch({ intervalS: e.target.value })} />
           </label>
           <label className="diag-check cfg-confirm">
             <input type="checkbox" checked={draft.haResolverInternal} disabled={action.busy}
               onChange={e => patch({ haResolverInternal: e.target.checked })} />
-            <span>Der Namensserver von Home Assistant ist ein interner (lokaler) Server.</span>
+            <span>{tr("m_c1e0a4fd5ae8")}</span>
           </label>
           {view.load && (
             <div className="cfg-hint">
-              Last: {view.load.roundsPerDay === null ? <Unknown /> : `etwa ${formatCount(view.load.roundsPerDay)} Runden`}
-              {' und '}{view.load.packetsPerDay === null ? <Unknown /> : `etwa ${formatCount(view.load.packetsPerDay)} Pakete`} pro Tag.
-              {view.load.runLimitMax !== null && view.load.runLimitWindowS !== null
-                && ` Manuelle Diagnosen: höchstens ${view.load.runLimitMax} in ${formatWait(view.load.runLimitWindowS)}.`}
+              {tr("m_d7e6ea5d1c3e")}{view.load.roundsPerDay === null ? <Unknown /> : `etwa ${formatCount(view.load.roundsPerDay)} Runden`}
+{tr("m_23cc156deffb")}{view.load.packetsPerDay === null ? <Unknown /> : `etwa ${formatCount(view.load.packetsPerDay)} Pakete`}{tr("m_d12194955545")}{view.load.runLimitMax !== null && view.load.runLimitWindowS !== null
+                && tr("m_3e1e7cd60b95", { p0: view.load.runLimitMax, p1: formatWait(view.load.runLimitWindowS) })}
             </div>
           )}
         </SectionBox>
 
         <div className="dg-actions">
           <button type="submit" className="diag-btn diag-btn--primary cfg-btn" disabled={action.busy || !dirty}>
-            {action.busy ? 'Speichert…' : 'Speichern'}
+            {action.busy ? 'Speichert…' : tr("m_f6b2ff39f540")}
           </button>
-          {saved && !dirty && <span className="dg-muted" role="status">Gespeichert.</span>}
+          {saved && !dirty && <span className="dg-muted" role="status">{tr("m_7f0867944b56")}</span>}
         </div>
         {formError !== null && <Notice tone="warn">{formError}</Notice>}
         {action.error !== null && <ErrorBox error={action.error} />}
       </form>
 
-      <SectionBox title="Weitere Einstellungen (nur Anzeige)"
-        hint="Messziele und Adressbereiche enthalten Rechnernamen und Adressen. Sie werden nicht in diesem Panel bearbeitet.">
+      <SectionBox title={tr("m_bc1572108618")}
+        hint={tr("m_b0564a1741c9")}>
         <Fact name="Messziele">{s.targets.length === 0 ? <Unknown text="keine eingerichtet" /> : s.targets.length}</Fact>
         {view.targets.length > 0 && (
           <ul className="dg-rows">

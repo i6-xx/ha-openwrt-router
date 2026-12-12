@@ -1,6 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { getLocale, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 import { TopologyData, TopologySnapshot } from '../types';
-import { diffSnapshots, liveSnapshot as buildLiveSnapshot } from '../utils/compare';
+import { liveSnapshot as buildLiveSnapshot, diffSnapshots } from '../utils/compare';
 
 interface Props {
   data: TopologyData;
@@ -8,8 +10,8 @@ interface Props {
 
 function formatTs(ts: number): string {
   const d = new Date(ts * 1000);
-  return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
-    + ' ' + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  return d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })
+    + ' ' + d.toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit' });
 }
 
 function formatAgo(ts: number): string {
@@ -20,6 +22,7 @@ function formatAgo(ts: number): string {
 }
 
 export function CompareView({ data }: Props) {
+  useLanguage();
   const snapshots = data.gateway.topologySnapshots ?? [];
 
   const [idxA, setIdxA] = useState<number>(0);
@@ -28,7 +31,7 @@ export function CompareView({ data }: Props) {
   // Live state in the same form as the stored snapshots: the gateway's WLAN clients.
   const liveSnapshot: TopologySnapshot = useMemo(
     () => buildLiveSnapshot(data, Math.floor(Date.now() / 1000)),
-    [data],
+    [data, getLocale()],
   );
 
   const snapshotA = snapshots[idxA];
@@ -37,17 +40,16 @@ export function CompareView({ data }: Props) {
   const diffs = useMemo(() => {
     if (!snapshotA || !snapshotB) return [];
     return diffSnapshots(snapshotA, snapshotB);
-  }, [snapshotA, snapshotB]);
+  }, [snapshotA, snapshotB, getLocale()]);
 
   if (snapshots.length === 0) {
     return (
       <div className="compare-view compare-view--empty">
         <div className="compare-view__empty-icon">📷</div>
-        <div className="compare-view__empty-title">Noch keine Snapshots vorhanden</div>
+        <div className="compare-view__empty-title">{tr("m_bbce38d91b4f")}</div>
         <div className="compare-view__empty-hint">
-          Snapshots werden automatisch alle 5 Minuten gespeichert.<br />
-          Nach dem ersten Snapshot ist der Vergleich verfügbar.
-        </div>
+          {tr("m_113a0b424258")}<br />
+          {tr("m_e5306b0a91d5")}</div>
       </div>
     );
   }
@@ -55,14 +57,14 @@ export function CompareView({ data }: Props) {
   return (
     <div className="compare-view">
       <div className="compare-view__header">
-        <h2 className="compare-view__title">Vorher / Nachher Vergleich</h2>
-        <p className="compare-view__sub">Wähle zwei Zeitpunkte und sieh, welche WLAN-Clients am Gateway dazugekommen oder weg sind.</p>
+        <h2 className="compare-view__title">{tr("m_36830ab7d511")}</h2>
+        <p className="compare-view__sub">{tr("m_f46c9d205d28")}</p>
       </div>
 
       {/* Selector Row */}
       <div className="compare-view__selectors">
         <div className="compare-selector">
-          <div className="compare-selector__label">VORHER</div>
+          <div className="compare-selector__label">{tr("m_13a84b2aace6")}</div>
           <select
             className="compare-selector__select"
             value={idxA}
@@ -76,7 +78,7 @@ export function CompareView({ data }: Props) {
           </select>
           {snapshotA && (
             <div className="compare-selector__meta">
-              {snapshotA.client_count} WLAN-Clients am Gateway · WAN {snapshotA.wan_connected ? '✓' : '✗'}
+              {snapshotA.client_count}{tr("m_e8910d0498f2")}{snapshotA.wan_connected ? '✓' : '✗'}
             </div>
           )}
         </div>
@@ -84,13 +86,13 @@ export function CompareView({ data }: Props) {
         <div className="compare-selector__arrow">→</div>
 
         <div className="compare-selector">
-          <div className="compare-selector__label">NACHHER</div>
+          <div className="compare-selector__label">{tr("m_b6ea8361a0c8")}</div>
           <select
             className="compare-selector__select"
             value={idxB === 'live' ? 'live' : idxB}
             onChange={e => setIdxB(e.target.value === 'live' ? 'live' : Number(e.target.value))}
           >
-            <option value="live">Jetzt (Live)</option>
+            <option value="live">{tr("m_6f4dcbc7bf46")}</option>
             {snapshots.map((s, i) => (
               <option key={s.ts} value={i}>
                 {formatTs(s.ts)} ({formatAgo(s.ts)})
@@ -98,7 +100,7 @@ export function CompareView({ data }: Props) {
             ))}
           </select>
           <div className="compare-selector__meta">
-            {snapshotB.client_count} WLAN-Clients am Gateway · WAN {snapshotB.wan_connected ? '✓' : '✗'}
+            {snapshotB.client_count}{tr("m_e8910d0498f2")}{snapshotB.wan_connected ? '✓' : '✗'}
           </div>
         </div>
       </div>
@@ -106,14 +108,13 @@ export function CompareView({ data }: Props) {
       {/* Diff Result */}
       <div className="compare-diff">
         <div className="compare-diff__title">
-          Änderungen ({diffs.length})
+          {tr("m_05e53fa5f49c")}{diffs.length})
         </div>
 
         {diffs.length === 0 ? (
           <div className="compare-diff__none">
             <span className="compare-diff__none-icon">✓</span>
-            Keine Änderungen zwischen diesen Zeitpunkten
-          </div>
+            {tr("m_c26e50ddeb7c")}</div>
         ) : (
           <div className="compare-diff__list">
             {diffs.map(d => (
@@ -131,7 +132,7 @@ export function CompareView({ data }: Props) {
 
       {/* Snapshot Timeline */}
       <div className="compare-timeline">
-        <div className="compare-timeline__title">Gespeicherte Snapshots ({snapshots.length}/20)</div>
+        <div className="compare-timeline__title">{tr("m_6579a1b7759b")}{snapshots.length}/20)</div>
         <div className="compare-timeline__list">
           {[...snapshots].reverse().map((s, i) => {
             const origIdx = snapshots.length - 1 - i;
@@ -143,21 +144,21 @@ export function CompareView({ data }: Props) {
                 className={`compare-timeline__item${isA ? ' is-a' : ''}${isB ? ' is-b' : ''}`}
               >
                 <span className="compare-timeline__ts">{formatTs(s.ts)}</span>
-                <span className="compare-timeline__clients">{s.client_count} Clients</span>
+                <span className="compare-timeline__clients">{s.client_count}{tr("m_ee9b417d22ca")}</span>
                 <span className={`compare-timeline__wan${s.wan_connected ? ' up' : ' down'}`}>
-                  WAN {s.wan_connected ? '●' : '○'}
+                  {tr("m_65e9f485656c")}{s.wan_connected ? '●' : '○'}
                 </span>
                 <div className="compare-timeline__actions">
                   <button
                     className={`compare-timeline__btn${isA ? ' active' : ''}`}
                     onClick={() => setIdxA(origIdx)}
-                    title="Als VORHER wählen"
-                  >A</button>
+                    title={tr("m_50583750fc9d")}
+                  >{tr("m_559aead08264")}</button>
                   <button
                     className={`compare-timeline__btn${isB ? ' active' : ''}`}
                     onClick={() => setIdxB(origIdx)}
-                    title="Als NACHHER wählen"
-                  >B</button>
+                    title={tr("m_033bde663e6a")}
+                  >{tr("m_df7e70e50215")}</button>
                 </div>
               </div>
             );

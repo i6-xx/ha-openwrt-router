@@ -1,3 +1,4 @@
+import { getLocale } from "../i18n/index.ts";
 /**
  * format.ts — Shared number formatting for rates and byte counters.
  *
@@ -14,7 +15,7 @@ export function num(value: number | null | undefined, digits = 0): string {
   if (value == null || !Number.isFinite(value)) return '–';
   const scale = 10 ** digits;
   const rounded = Math.round(value * scale) / scale || 0; // no "-0"
-  return rounded.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return rounded.toLocaleString(getLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 /** Format a rate in bit/s. Backend `*_bps` values are true bit/s. */

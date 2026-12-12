@@ -1,3 +1,5 @@
+[Deutsch](CLAUDE_CODE_SETUP.md) · [English](CLAUDE_CODE_SETUP.en.md)
+
 # Claude Code Setup — ha-openwrt-router
 
 > Verschoben aus dem früheren `INSTALL.md` (2026-07) — Entwickler-Doku,

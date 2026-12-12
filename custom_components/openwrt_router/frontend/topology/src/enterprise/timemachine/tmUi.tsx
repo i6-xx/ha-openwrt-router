@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * tmUi.tsx — pieces shared by the views of the "Zeitreise" tab: the frame
  * of the tab, error box, chips, spinner, the "off" box, the router select,
@@ -10,9 +12,9 @@ import configCSS from '../config/config.css?inline';
 import wifiCSS from '../wifi/wifi.css?inline';
 import tmCSS from './timemachine.css?inline';
 import {
-  INTRO, OFF_HOW, OFF_TITLE, TAB_TITLE, clientLabel, clientTitle, detailText, errorInfo, groupText, isoUtc,
-  routerOptionLabel, routerOptions, routerText, severityView, sourceText, standText, startText, timeText, titleOf,
-  type ErrorOf, type RouterNames,
+	INTRO, OFF_HOW, OFF_TITLE, TAB_TITLE, clientLabel, clientTitle, detailText, errorInfo, groupText, isoUtc,
+	routerOptionLabel, routerOptions, routerText, severityView, sourceText, standText, startText, timeText, titleOf,
+	type ErrorOf, type RouterNames,
 } from './tmLogic.ts';
 import { DERIVED_TITLE, isClient, jumpLabel, markTarget, shownTarget } from './tmState.ts';
 import type { JumpTarget, Mark } from './tmTypes';
@@ -35,6 +37,7 @@ export const ClientFilterContext = createContext<((client: string) => void) | nu
 
 /** "Im Tab … öffnen →": only for a target of a tab this user has, never this tab itself. */
 export function JumpButton({ target }: { target: JumpTarget | null }) {
+  useLanguage();
   const jump = useContext(JumpContext);
   const shown = jump ? shownTarget(target, tab => jump.canOpen(tab)) : null;
   if (!jump || !shown) return null;
@@ -46,18 +49,20 @@ export function JumpButton({ target }: { target: JumpTarget | null }) {
 }
 
 export function DerivedBadge() {
-  return <span className="cfg-badge cfg-badge--info tm-derived" title={DERIVED_TITLE}>abgeleitet</span>;
+  useLanguage();
+  return <span className="cfg-badge cfg-badge--info tm-derived" title={DERIVED_TITLE}>{tr("m_daede5c39d50")}</span>;
 }
 
 // ── Pieces ───────────────────────────────────────────────────────────────
 
 export function ErrorBox({ error, onRetry, of = 'timeline' }: { error: unknown; onRetry?: () => void; of?: ErrorOf }) {
+  useLanguage();
   const info = errorInfo(error, of);
   return (
     <div className={`cfg-notice cfg-notice--${info.kind === 'failed' ? 'warn' : 'error'}`} role="alert">
-      <span>{info.message}</span>
+      <span>{translateMessage(info.message)}</span>
       {onRetry && info.retry && (
-        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>Erneut versuchen</button>
+        <button type="button" className="diag-btn cfg-btn" onClick={onRetry}>{tr("m_948643cb59e8")}</button>
       )}
     </div>
   );
@@ -66,19 +71,22 @@ export function ErrorBox({ error, onRetry, of = 'timeline' }: { error: unknown; 
 export function Chip({ on, disabled, onClick, children, title, label }: {
   on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode; title?: string; label?: string;
 }) {
+  useLanguage();
   return (
     <button type="button" className={`wifi-nav__btn tm-chip${on ? ' active' : ''}`} aria-pressed={on}
-      disabled={disabled} title={title} aria-label={label} onClick={onClick}>
+      disabled={disabled} title={title} aria-label={translateMessage(label)} onClick={onClick}>
       {children}
     </button>
   );
 }
 
 export function Spinner({ text }: { text: string }) {
-  return <div className="cfg-spinner tm-loading" aria-busy="true"><span className="cfg-spinner__dot" />{text}</div>;
+  useLanguage();
+  return <div className="cfg-spinner tm-loading" aria-busy="true"><span className="cfg-spinner__dot" />{translateMessage(text)}</div>;
 }
 
 export function OffBox() {
+  useLanguage();
   return (
     <div className="cfg-notice cfg-notice--info tm-off" role="status">
       <strong>{OFF_TITLE}</strong>
@@ -91,6 +99,7 @@ export function Frame({ loading, onRefresh, viewSwitch, generatedAt, children }:
   loading: boolean; onRefresh: () => void; viewSwitch?: React.ReactNode; generatedAt: number | null | undefined;
   children: React.ReactNode;
 }) {
+  useLanguage();
   return (
     <div className="cfg wifi tm">
       <style>{configCSS}</style>
@@ -99,8 +108,7 @@ export function Frame({ loading, onRefresh, viewSwitch, generatedAt, children }:
       <div className="cfg-header">
         <span className="view-title">{TAB_TITLE}</span>
         <button type="button" className="diag-btn cfg-btn cfg-header__refresh" disabled={loading} onClick={onRefresh}>
-          Aktualisieren
-        </button>
+          {tr("m_96bf0098166f")}</button>
       </div>
       {viewSwitch}
       <div className="cfg-hint">{INTRO}</div>
@@ -111,13 +119,14 @@ export function Frame({ loading, onRefresh, viewSwitch, generatedAt, children }:
 }
 
 export function RouterSelect({ value, routers, onChange }: { value: string | null; routers: RouterNames; onChange: (id: string | null) => void }) {
+  useLanguage();
   const options = routerOptions(routers);
   if (value && !options.some(o => o.value === value)) options.push({ value, label: routerOptionLabel(value, null) });
   return (
     <label className="tm-filter tm-field">
-      <span className="tm-filter__name">Router</span>
+      <span className="tm-filter__name">{tr("m_065d8e6c0bf7")}</span>
       <select value={value ?? ''} onChange={e => onChange(e.target.value || null)}>
-        <option value="">Alle Router</option>
+        <option value="">{tr("m_cdb4175b952c")}</option>
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </label>
@@ -126,6 +135,7 @@ export function RouterSelect({ value, routers, onChange }: { value: string | nul
 
 /** A client by the server's name or the pseudonym's end; for administrators in the timeline a filter button. */
 export function ClientLabel({ client, name }: { client: string | null; name: string | null }) {
+  useLanguage();
   const filter = useContext(ClientFilterContext);
   const label = clientLabel(client, name);
   // the full name (a row clamps it) and the full pseudonym (an administrator copies it for the forget service)
@@ -133,30 +143,31 @@ export function ClientLabel({ client, name }: { client: string | null; name: str
   if (filter && client && isClient(client)) {
     return (
       <button type="button" className="tm-client tm-client--filter" title={title}
-        aria-label={`Zeitleiste nach ${label} filtern`} onClick={() => filter(client)}>
-        {label}
+        aria-label={tr("m_9aaadba79315", { p0: label })} onClick={() => filter(client)}>
+        {translateMessage(label)}
       </button>
     );
   }
-  return <span className="tm-client" title={title}>{label}</span>;
+  return <span className="tm-client" title={title}>{translateMessage(label)}</span>;
 }
 
 /** One mark of the timeline (also the intervals of "Zustand"); its jump button below the title. */
 export function MarkRow({ m, nowMs, start = false }: { m: Mark; nowMs: number; start?: boolean }) {
+  useLanguage();
   const sev = severityView(m.severity);
   const detail = detailText(m, nowMs, { client: false, inBlock: start });
   const hasClient = !!(m.client || m.clientName);
   const iso = isoUtc(m.ts);
   const router = routerText(m);
   return (
-    <li className={start ? 'tm-mark tm-mark--start' : 'tm-mark'} data-source={m.source}>
+    <li className={start ? "tm-mark tm-mark--start" : 'tm-mark'} data-source={m.source}>
       <time className="tm-mark__time" dateTime={iso} title={iso}>{start ? startText(m.ts) : timeText(m.ts)}</time>
       <span className={`tm-mark__sev tm-sev tm-sev--${sev.tone}`}>
         <span className="tm-sev__dot" aria-hidden="true" />{sev.label}
       </span>
       <span className="tm-mark__group">
         <span className="cfg-badge cfg-badge--muted">{groupText(m.group)}</span>
-        {m.derived && <span className="cfg-badge cfg-badge--info">abgeleitet</span>}
+        {m.derived && <span className="cfg-badge cfg-badge--info">{tr("m_daede5c39d50")}</span>}
       </span>
       <span className="tm-mark__main">
         <span className="tm-mark__title">{titleOf(m)}</span>

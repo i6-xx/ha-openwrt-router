@@ -1,14 +1,16 @@
+import { t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * EdgeTooltip — fixed-position overlay shown when hovering over a topology edge.
  * Displays link type, signal, client count, and traffic info per edge kind.
  */
 
 import React from 'react';
+import { uplinkTrafficRows } from '../enterprise/traffic/trafficTopology';
+import { PROVENANCE_TEXT, conflictText, switchPortText, uplinkProvenanceText } from '../switch/switchModel';
 import { EdgeLayout, TopologyData } from '../types';
 import { formatBitRate } from '../utils/format';
 import { STALE_HINT, parallelLinkLabel } from '../utils/hints';
-import { uplinkTrafficRows } from '../enterprise/traffic/trafficTopology';
-import { PROVENANCE_TEXT, conflictText, switchPortText, uplinkProvenanceText } from '../switch/switchModel';
 
 interface Props {
   edgeId: string;
@@ -19,6 +21,7 @@ interface Props {
 }
 
 export function EdgeTooltip({ edgeId, x, y, edges, data }: Props) {
+  useLanguage();
   const edge = edges.find(e => e.id === edgeId);
   if (!edge) return null;
 
@@ -30,7 +33,7 @@ export function EdgeTooltip({ edgeId, x, y, edges, data }: Props) {
   const rows: { label: string; value: string }[] = [];
 
   if (edge.kind === 'internet') {
-    title  = 'Internet';
+    title  = tr("m_57e8a431deec");
     badge  = 'WAN';
     badgeMod = 'internet';
 
@@ -39,20 +42,20 @@ export function EdgeTooltip({ edgeId, x, y, edges, data }: Props) {
       rows.push({ label: '↓', value: formatBitRate(wt.downstream_bps ?? 0) });
       rows.push({ label: '↑', value: formatBitRate(wt.upstream_bps   ?? 0) });
     }
-    if (data.gateway.wanIp) rows.push({ label: 'WAN IP', value: data.gateway.wanIp });
+    if (data.gateway.wanIp) rows.push({ label: tr("m_eb27f5d8b7a9"), value: data.gateway.wanIp });
 
   } else if (edge.kind === 'gateway-wired') {
     const ap = data.accessPoints.find(a => a.id === edge.targetId);
-    title  = ap?.name ?? 'Access Point';
+    title  = ap?.name ?? tr("m_99e40d179a41");
 
     if (ap?.uplinkType === 'repeater') {
-      badge    = 'WLAN Repeater';
+      badge    = tr("m_c3fba050ff9e");
       badgeMod = 'repeater';
-      if (ap.backhaulSignal) rows.push({ label: 'Signal', value: `${ap.backhaulSignal} dBm` });
+      if (ap.backhaulSignal) rows.push({ label: tr("m_1e9806e4227b"), value: `${ap.backhaulSignal} dBm` });
     } else if (ap?.uplinkType === 'mesh') {
       badge    = 'Mesh?';
       badgeMod = 'mesh';
-      if (ap.backhaulSignal) rows.push({ label: 'Signal', value: `${ap.backhaulSignal} dBm` });
+      if (ap.backhaulSignal) rows.push({ label: tr("m_1e9806e4227b"), value: `${ap.backhaulSignal} dBm` });
     } else {
       badge    = 'LAN-Kabel';
       badgeMod = 'wired';
@@ -77,9 +80,9 @@ export function EdgeTooltip({ edgeId, x, y, edges, data }: Props) {
         });
       }
     }
-    rows.push({ label: 'Clients', value: String(ap?.clientCount ?? 0) });
+    rows.push({ label: tr("m_65a7256542c3"), value: String(ap?.clientCount ?? 0) });
     if (ap?.ip)     rows.push({ label: 'IP',     value: ap.ip });
-    if (ap?.status) rows.push({ label: 'Status', value: ap.status });
+    if (ap?.status) rows.push({ label: tr("m_920e413c7d41"), value: ap.status });
 
   } else if (edge.kind === 'router-uplink') {
     const ap = data.accessPoints.find(a => a.id === edge.targetId);
@@ -88,18 +91,18 @@ export function EdgeTooltip({ edgeId, x, y, edges, data }: Props) {
     badge    = 'LLDP';
     badgeMod = 'lldp';
 
-    if (lldp?.neighborName)   rows.push({ label: 'Nachbar', value: lldp.neighborName });
+    if (lldp?.neighborName)   rows.push({ label: tr("m_af3f10335604"), value: lldp.neighborName });
     if (lldp?.managementIp)   rows.push({ label: 'Management-IP', value: lldp.managementIp });
     const localPort = edge.fromPort ?? lldp?.fromPort;
     const remotePort = edge.toPort ?? lldp?.toPort;
     if (localPort || remotePort) {
       rows.push({
-        label: 'Port',
+        label: tr("m_72e9a59f5a1d"),
         value: `${(localPort ?? '?').toUpperCase()} ↔ ${(remotePort ?? '?').toUpperCase()}`,
       });
     }
     for (const d of lldp?.duplicates ?? []) {
-      rows.push({ label: 'Parallel', value: parallelLinkLabel(d) });
+      rows.push({ label: tr("m_d97c090927f2"), value: parallelLinkLabel(d) });
     }
     if (lldp?.neighborMac)        rows.push({ label: 'Nachbar-MAC', value: lldp.neighborMac });
     else if (lldp?.neighborChassisId) rows.push({ label: 'Chassis-ID', value: lldp.neighborChassisId });
@@ -107,30 +110,30 @@ export function EdgeTooltip({ edgeId, x, y, edges, data }: Props) {
     if (vlans && vlans.length > 0) {
       rows.push({ label: 'VLAN', value: vlans.length > 1 ? `Trunk ${vlans.join(', ')}` : `${vlans[0]}` });
     }
-    rows.push({ label: 'Verbindung', value: (lldp?.linkType ?? 'lldp').toUpperCase() });
-    if (lldp?.confidence) rows.push({ label: 'Vertrauen', value: lldp.confidence });
-    if (lldp?.direction)  rows.push({ label: 'Richtung', value: lldp.direction === 'one_way' ? 'einseitig' : 'beidseitig' });
+    rows.push({ label: tr("m_036781f17340"), value: (lldp?.linkType ?? 'lldp').toUpperCase() });
+    if (lldp?.confidence) rows.push({ label: tr("m_25f8a537084c"), value: lldp.confidence });
+    if (lldp?.direction)  rows.push({ label: tr("m_73ea47c950ba"), value: lldp.direction === 'one_way' ? 'einseitig' : 'beidseitig' });
     if (lldp?.capabilities && lldp.capabilities.length > 0) {
-      rows.push({ label: 'Rolle', value: lldp.capabilities.join(', ') });
+      rows.push({ label: tr("m_0038a9cf8661"), value: lldp.capabilities.join(', ') });
     }
     if ((lldp?.conflicts?.length ?? 0) > 0) {
-      rows.push({ label: '⚠ Konflikt', value: 'LLDP-Port weicht von Bridge-FDB ab' });
+      rows.push({ label: '⚠ Konflikt', value: tr("m_4066ebd6edf3") });
     }
-    if (ap?.clientCount != null) rows.push({ label: 'Clients', value: String(ap.clientCount) });
+    if (ap?.clientCount != null) rows.push({ label: tr("m_65a7256542c3"), value: String(ap.clientCount) });
     rows.push(...uplinkTrafficRows(ap?.uplinkTraffic)); // only while Traffic Analytics runs
 
   } else if (edge.kind === 'switch-uplink') {
     const sw = (data.switchNodes ?? []).find(s => s.id === edge.sourceId || s.id === edge.targetId);
     const ap = data.accessPoints.find(a => a.id === edge.targetId);
     const provenance = edge.provenance ?? 'inferred';
-    title    = ap?.name ?? sw?.label ?? 'Switch';
+    title    = ap?.name ?? sw?.label ?? tr("m_39921a740bf2");
     badge    = `Switch · ${!ap && sw?.uplink ? uplinkProvenanceText(sw.uplink) : PROVENANCE_TEXT[provenance]}`;
     badgeMod = `switch-${provenance}`;
     if (ap) {
-      if (sw) rows.push({ label: 'Switch', value: sw.label });
+      if (sw) rows.push({ label: tr("m_39921a740bf2"), value: sw.label });
       rows.push({ label: 'Switch-Port', value: switchPortText(edge.switchPort).replace(/^Port /, '') });
       if (edge.apPort) rows.push({ label: 'AP-Port', value: edge.apPort.toUpperCase() });
-      rows.push({ label: 'Clients', value: String(ap.clientCount ?? 0) });
+      rows.push({ label: tr("m_65a7256542c3"), value: String(ap.clientCount ?? 0) });
       if (ap.ip) rows.push({ label: 'IP', value: ap.ip });
     } else {
       // gateway → switch: both observed methods prove "hinter Port P", not a direct cable
@@ -139,22 +142,22 @@ export function EdgeTooltip({ edgeId, x, y, edges, data }: Props) {
       if (sw?.host) rows.push({ label: 'IP', value: sw.host });
     }
     rows.push({
-      label: 'Herkunft',
-      value: provenance === 'observed' ? 'gemessen (Adresstabelle des Gateways)'
-        : provenance === 'configured' ? 'von dir eingetragen'
-        : 'vermutet, nicht gemessen',
+      label: tr("m_514fce97d257"),
+      value: provenance === 'observed' ? tr("m_bb321b4f5d18")
+        : provenance === 'configured' ? tr("m_6310df18b8d5")
+        : tr("m_07b5d4225cb6"),
     });
     for (const c of edge.conflict ?? []) rows.push({ label: '⚠ Widerspruch', value: conflictText(c) });
 
   } else {
     // ap-mesh (parent-AP → child-AP edge)
     const ap = data.accessPoints.find(a => a.id === edge.targetId);
-    title  = ap?.name ?? 'Access Point';
-    badge  = 'WiFi Mesh';
+    title  = ap?.name ?? tr("m_99e40d179a41");
+    badge  = tr("m_b28700a5b944");
     badgeMod = 'mesh';
 
-    if (ap?.backhaulSignal) rows.push({ label: 'Signal', value: `${ap.backhaulSignal} dBm` });
-    rows.push({ label: 'Clients', value: String(ap?.clientCount ?? 0) });
+    if (ap?.backhaulSignal) rows.push({ label: tr("m_1e9806e4227b"), value: `${ap.backhaulSignal} dBm` });
+    rows.push({ label: tr("m_65a7256542c3"), value: String(ap?.clientCount ?? 0) });
     if (ap?.ip) rows.push({ label: 'IP', value: ap.ip });
   }
 

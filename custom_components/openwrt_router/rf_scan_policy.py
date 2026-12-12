@@ -54,7 +54,7 @@ _NON_UPLINK_MODES = frozenset({"ap", "master", "monitor"})
 _SCAN_POSSIBLE = frozenset(
     {CapabilityState.MEASURED, CapabilityState.NO_DATA, CapabilityState.STALE}
 )
-# A scan counts as "nicht verfügbar" until it is proven on the radio.
+# A scan counts as “not available” until it is proven on the radio.
 DEFAULT_SCAN_CAPABILITY = CapabilityState.UNSUPPORTED
 
 # Plan document 6.4: at most once per hour and radio.
@@ -62,10 +62,10 @@ DEFAULT_MIN_INTERVAL_MANUAL_S = 3600.0
 # Automatic scans, if ever enabled: at most once a day per radio.
 DEFAULT_MIN_INTERVAL_AUTO_S = 24 * 3600.0
 # Gap between scans on any radio of one router; rpcd can block for ~19 s per
-# scan (plan document 6.2). Startwert, nicht kalibriert.
+# scan (plan document 6.2). Starting value, not calibrated.
 DEFAULT_MIN_GAP_PER_ROUTER_S = 300.0
 
-# Cap on kept foreign neighbors. Startwert, nicht kalibriert.
+# Cap on kept foreign neighbors. Starting value, not calibrated.
 DEFAULT_MAX_NEIGHBORS = 50
 
 

@@ -24,7 +24,7 @@ RAW_RESOLUTION_S = 60
 HOUR_S = 3600
 DAY_S = 86400
 # Hard limit of points per returned series (keeps payloads for the panel
-# small). Startwert, nicht kalibriert.
+# small. Starting value, not calibrated.
 MAX_POINTS = 500
 
 WINDOWS: Mapping[str, int] = {

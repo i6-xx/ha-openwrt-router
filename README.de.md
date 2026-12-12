@@ -1,0 +1,247 @@
+[Deutsch](README.de.md) · [English](README.md)
+
+<p align="center">
+  <img src="docs/images/readme-banner.svg" alt="OpenWrt Router – Dein Netzwerk. Dein Home Assistant." width="100%">
+</p>
+
+<p align="center">
+  <strong>Dein OpenWrt-Netzwerk im Blick – direkt in Home Assistant.</strong><br>
+  Eine Community-Integration für Router, Access Points und verbundene Geräte.
+</p>
+
+<p align="center">
+  <a href="https://github.com/magicx78/ha-openwrt-router/releases/latest"><img src="https://img.shields.io/github/v/release/magicx78/ha-openwrt-router?label=RELEASE&amp;color=aaff00&amp;labelColor=060412" alt="Aktueller Release"></a>
+  <a href="https://github.com/magicx78/ha-openwrt-router"><img src="https://img.shields.io/badge/HACS-CUSTOM-aaff00?labelColor=060412" alt="HACS Custom Repository"></a>
+  <a href="https://github.com/magicx78/ha-openwrt-router/actions/workflows/tests.yaml"><img src="https://img.shields.io/github/actions/workflow/status/magicx78/ha-openwrt-router/tests.yaml?branch=main&amp;label=TESTS&amp;labelColor=060412&amp;color=00ffaa" alt="Tests"></a>
+  <a href="https://github.com/magicx78/ha-openwrt-router/issues"><img src="https://img.shields.io/badge/COMMUNITY-WELCOME-ff0088?labelColor=060412" alt="Community willkommen"></a>
+</p>
+
+<p align="center">
+  <a href="#01--auf-einen-blick">Übersicht</a> ·
+  <a href="#03--installation">Installation</a> ·
+  <a href="#04--projektstand">Projektstand</a> ·
+  <a href="#05--mitmachen">Mitmachen</a> ·
+  <a href="https://github.com/magicx78/ha-openwrt-router/blob/main/INSTALL.md">Dokumentation</a>
+</p>
+
+---
+
+> [!IMPORTANT]
+> **Wir lernen noch – und freuen uns über Hilfe!** Wir sind Anfänger und entwickeln dieses Projekt mit viel Neugier, Ausprobieren und Unterstützung durch KI: eben **Vibe Coding**. Das Projekt wächst aktiv weiter. Fehler, Verbesserungsideen, Code-Reviews und freundliche Hinweise sind ausdrücklich willkommen.
+
+## `01 /` Auf einen Blick
+
+**OpenWrt Router** verbindet deine OpenWrt-Geräte über die lokale **ubus/rpcd-Schnittstelle** mit Home Assistant. So siehst du wichtige Informationen über dein Netzwerk an einem Ort und kannst ausgewählte Funktionen direkt aus Home Assistant bedienen.
+
+| | Was dich erwartet |
+| :--- | :--- |
+| 🕸️ **Netzwerk-Topologie** | Eine interaktive Karte für Gateway, Access Points, Verbindungen und Clients. |
+| 📊 **Monitoring** | Sensoren für Systemzustand, Netzwerkverkehr, WLAN und weitere Routerdaten. |
+| 📡 **WLAN & Geräte** | Verbundene Clients und Gerätestatus im Blick; WLAN-Funktionen steuern. |
+| 🩺 **Netzwerkdiagnose** | Ereignisse, Vorfälle und Health-Scores helfen bei der Fehlersuche. |
+| 🗂️ **Konfiguration** | Optionale Backups, Versionsvergleich und Erkennung von Änderungen. |
+| 🛡️ **Security Center** | Optionale, beobachtende Sicherheitshinweise für das Netzwerk. |
+| 🔎 **Network Diagnostics** | Optionale Prüfung der Kette Router, Gateway, WAN, Internet und DNS (Panel: „Netzwerkdiagnose“). |
+| 📈 **Traffic Analytics** | Optionale Verkehrsanalyse je Router: WAN, Ports, VLANs, WLAN-Clients (nur als Pseudonym), Verlauf und Auffälligkeiten. |
+| 🔌 **Verwalteter Switch** | Optional ein Switch per SNMP v2c, nur lesend: Ports, Link, Raten, Platz in der Topologie (ab 1.54.0). |
+| 👑 **Master-Router** | Optional schalten gewählte Router ein WLAN-Netz (etwa das Gast-WLAN) mit, wenn du es am Master schaltest (ab 1.55.0). |
+| 🔍 **Automatische Erkennung** | Neue OpenWrt-Geräte im LAN erscheinen unter „Entdeckt“; du gibst nur noch die Zugangsdaten ein (ab 1.56.0). |
+
+Welche Daten verfügbar sind, hängt unter anderem vom Router, seinen Berechtigungen und der Einrichtung ab.
+
+## `02 /` Ein Netzwerk. Mehr Überblick.
+
+### 🕸️ Topologie-Panel
+
+Die Netzwerkansicht zeigt Router und Access Points, ihre Verbindungen und Clients. Suche, Filter und Detailansichten helfen dabei, einzelne Geräte näher zu betrachten. Unterstützt werden unter anderem Ansichten für Status, VLANs und Datenverkehr.
+
+Seit 1.59.0 haben Gateway und alle Access Points dieselbe **Router-Karte**: Status, LAN/WAN/Uptime, CPU und RAM mit Verlauf, VLANs, eine Kachel je echter Buchse (WLAN-, Tunnel- und interne Schnittstellen zählen seit 1.59.1 nicht mehr) und eine gezeichnete Rückseite mit Buchsen und LEDs (leere Buchsen bleiben dunkel). Jeder Router hat genau einen Uplink, gemessen geht vor abgeleitet; eine Verbindung ohne belegte Richtung steht als „Richtung unbekannt“ in der Verkabelung. **Kabel laufen von Buchse zu Buchse** und lassen sich antippen. **Router lassen sich verschieben** (Maus, Finger, Pfeiltasten); die Anordnung merkt sich nur der jeweilige Browser. Animationen lassen sich in der Statusleiste abschalten. Die Switch-Karte bleibt, wie sie ist.
+
+Das Panel trägt das IoT-OWL-Design (dunkel, Acid-Grün, Syncopate, Barlow, JetBrains Mono); die Schriften liefert die Integration selbst mit, das Panel lädt nichts aus dem Internet. Vorher/Nachher-Bilder: [`docs/images/owl-brand/`](docs/images/owl-brand/). Noch offen: ein Symbol oder Text neben den Statusfarben für farbenblinde Nutzer.
+
+**Gut zu wissen:** Das Panel und seine Snapshot-API sind standardmäßig nur für Administratoren zugänglich. Der Zugriff kann in den Integrationsoptionen erweitert werden; normale Home-Assistant-Entitäten folgen den üblichen Zugriffsregeln von Home Assistant.
+
+### 🩺 Network Intelligence & Client-Stabilität
+
+Die Diagnose wertet vorhandene Daten aus und zeigt Ereignisse, Vorfälle und mögliche Ursachen. Ein Health-Score fasst den Zustand zusammen, sofern genügend aktuelle Daten vorliegen. Für WLAN-Clients gibt es zusätzlich eine Stabilitätsansicht.
+
+➡️ [Network Intelligence](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/network-intelligence.md) · [Client-Stabilität](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/client-stability.md)
+
+### 🗂️ Configuration Manager
+
+Routerkonfigurationen sichern, Versionen vergleichen und Änderungen erkennen: Der Configuration Manager ist pro Router optional und standardmäßig ausgeschaltet. **Die Wiederherstellung erfolgt derzeit manuell.**
+
+➡️ [Zum Configuration Manager](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/configuration-manager.md)
+
+### 🛡️ Security Center
+
+Das optionale Security Center sammelt und bewertet Sicherheitshinweise. Es ist standardmäßig deaktiviert und arbeitet beobachtend.
+
+➡️ [Zum Security Center](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/security-center.md)
+
+### 🔎 Network Diagnostics (Netzwerkdiagnose, ab 1.47.0)
+
+Prüft die Kette Router → Gateway → WAN → Internet → DNS und nennt je Glied „gesund“, „beeinträchtigt“, „ausgefallen“ oder „unbekannt“; fehlende Daten gelten nie als gesund. Das Modul ist standardmäßig ausgeschaltet; dann gibt es keine Messung und keine Schreibvorgänge. Es macht keinen zusätzlichen Router-Aufruf je Poll und braucht keine neuen Router-Rechte. Gemessen wird nur von Home Assistant aus (TCP, DNS, HTTP) gegen Ziele, die ein Administrator einrichtet; Tests auf dem Router gibt es noch nicht.
+
+➡️ [Zur Netzwerkdiagnose](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/network-diagnostics.md)
+
+### 📈 Traffic Analytics (ab 1.49.0)
+
+Zeigt den Verkehr über WAN, Ports, Schnittstellen, VLANs und WLAN-Clients, mit Verlauf, Top Talkers, Auffälligkeiten und Uplink-Auslastung (Panel-Tab „Traffic Analytics“). Die Zahlen kommen aus den Zählern, die die Integration ohnehin abfragt; es gibt keine Paketanalyse und keine DNS- oder Webadressen.
+
+- **Einschalten je Router** in den Integrationsoptionen (`traffic_enabled`, standardmäßig aus). Ausgeschaltet gibt es keinen Speicher und keine Entität. Drei Zusatzabfragen (iwinfo, sysfs, Flow-Offloading) haben eigene Schalter; neue Router-Rechte braucht keine davon.
+- **Sensoren**: WAN-Download, WAN-Upload, WAN-Verkehr gesamt und Spitze (24 h) am Gateway, Uplink-Auslastung und -Fehler je Router, zwei Flottensensoren, optional bis zu 20 Client-Sensoren „WLAN-Verkehr am AP“.
+- **Verlauf**: Profil `compact` (Standard) oder `standard`, beide mit stündlichen Werten für 14 Tage. Gemessen: zusammen ca. 1,7 MB (`compact`) bzw. 3,3 MB (`standard`) auf der Platte für eine Testflotte mit 6 Routern.
+- **Externer Collector** (optional): schickt Flows über HTTPS mit einem eigenen Benutzer ohne Admin-Rechte und langlebigem Token. Home Assistant ruft keinen Collector auf. Zusammengefasste Collector-Werte werden in dieser Version abgelehnt.
+- **Datenschutz**: Clients, Router und Benutzer erscheinen nur als Pseudonym, auch für Administratoren. Keine MAC, kein Hostname und keine IP in Entitäten, Log oder Diagnose.
+- **Zusammenspiel** (ab 1.49.1): Engpass-Befunde nennen je Funk-Radio Airtime und Wiederholungen aus WiFi RF; das Security Center trägt Traffic-Hinweise in seine Zeitleiste ein (nie allein ein Vorfall).
+- **Grenzen**: Client-Zähler am AP sind kein Internetverbrauch. Noch nicht an echten Routern und nicht im Browser geprüft.
+
+➡️ [Zu Traffic Analytics](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/traffic-analytics.md)
+
+### 🕰️ Zeitreise (Network Time Machine, ab 1.50.0, eigener Verlauf ab 1.51.0, Zustand und Vergleich ab 1.52.0)
+
+Legt die Ereignisse der vorhandenen Module auf eine Zeitleiste (Panel-Tab „Zeitreise“): Audit-Log, Konfigurationsversionen, Ereignisse und Vorfälle von Network Intelligence und die Zeitleiste des Security Center, neueste zuerst und nach Tagen geordnet. Seit 1.51.0 kommt ein **eigener Verlauf** dazu, der HA-Neustarts übersteht.
+
+- **Einschalten** mit einem Schalter für alle Router in den Integrationsoptionen („Network Time Machine für alle Router“, `time_machine_enabled`, standardmäßig aus).
+- **Eigener Verlauf** (1.51.0): Router- und Flottenausfälle mit Dauer, HA- und Beobachtungslücken, Kanal-/DFS-Wechsel, fehlende Funkmodule, Uplink- und Rollenwechsel, Konfigurationsänderungen und Verweise auf Audit-Einträge, 14 Tage lang. Ausfälle, die vor dem Zeitfenster begannen, stehen oben im Block „Läuft seit vor dem Zeitfenster“.
+- **Client-Verläufe** (1.51.0) hinter einem eigenen Schalter (`time_machine_clients`, standardmäßig aus): Sitzungen je Client mit Router, Band und Wechseln in der Ansicht „Client-Sitzungen“, nur für Administratoren. Clients nur als Pseudonym. **Ausschalten** des Schalters oder der Time Machine **löscht alle Client-Verläufe sofort**; der Verlauf der Infrastruktur bleibt.
+- **Zustand zum Zeitpunkt** (1.52.0, Ansicht „Zustand“): je Router erreichbar, Rolle, Uplink und Funk zu einem gewählten Zeitpunkt, dazu laufende Ausfälle, offene Vorfälle, Stundenwerte von Verkehr und Funkauslastung, für Administratoren Konfigurationsversionen und verbundene Clients. Erschlossenes heißt „abgeleitet“, Unsicheres „unbekannt“ mit Grund. Bekannt erst für Zeiten ab dem Update auf 1.52.0.
+- **Vergleich** (1.52.0): zwei Zeitpunkte nebeneinander, nur was sich geändert hat, Ereignisse, Vorfälle und (Admins) Konfigurationsänderungen dazwischen.
+- **Export** (1.52.0, nur Administratoren): die Marken des Zeitfensters als JSON-Datei, ohne Namen und ohne Client-Verläufe, jeder Export im Audit-Protokoll.
+- **Sprünge**: „Im Tab … öffnen →“ führt zu Security Center (Vorfall), Konfiguration (Router), WiFi Intelligence, Netzwerkdiagnose oder Traffic Analytics, sofern der Benutzer den Tab hat.
+- **Kein zusätzlicher Router-Aufruf**: alles entsteht aus den Daten, die die Integration ohnehin abruft. Keine Entitäten.
+- **Filter**: Zeitfenster (1 Stunde bis 14 Tage oder ein eigenes Fenster aus Zustand und Vergleich), Quelle, Schwere, Router, Art und (Admins) Client; „Ältere laden“ blättert zurück.
+- **Rechte**: Administratoren sehen alles; andere Benutzer nur bei freigegebenem Panel und ohne Audit-Log, Konfiguration, Verweise und Client-Verläufe.
+- **Datenschutz**: keine MAC, keine IP, kein Hostname gespeichert. Hostnamen zeigt nur die Ansicht für Administratoren, solange die Client-Stabilität den Client kennt.
+- **Grenzen**: nicht rückwirkend; solange die Time Machine aus ist, wird nichts gekürzt; Konfigurationsänderungen nur als Anzahl. kein WAN-Zustand zum Zeitpunkt; der Export enthält keine Client-Verläufe. Noch nicht an echten Routern und nicht in einer echten Instanz geprüft; die Ansichten bis 1.51.0 wurden headless in Firefox angesehen, Zustand und Vergleich noch nicht.
+
+➡️ [Zur Time Machine](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/time-machine.md)
+
+### 🩹 Self-Healing (ab 1.53.0, nur beobachten)
+
+Wertet die Wurzelvorfälle von Network Intelligence aus und zeigt, welche Reparatur passen würde. **Self-Healing ändert nichts an einem Router**: kein eigener Router-Aufruf, keine Reparatur, keine Freigabe, nichts geschieht von selbst. Seit 1.59.2 ist ein Weg für einen vom Administrator freigegebenen dnsmasq-Neustart im Code vorbereitet, aber durch einen Auslieferungs-Riegel gesperrt: Die schreibenden Routen lehnen jeden Aufruf ab, und kein Router lässt sich auf „Freigabe“ stellen. Geöffnet wird er erst nach einer Abnahme an echter Hardware. Seit 1.59.3 ist der Weg fertig gebaut (Admin-Schritte, Vorabprüfung höchstens alle 30 s je Router), der Riegel `WRITE_PATH_RELEASED` bleibt aber zu; der Tab zeigt dann nur den Hinweis, dass Self-Healing beobachtet. Seit 1.59.4 füllt Self-Healing die Belege für einen dnsmasq-Neustart aus den vorhandenen Poll-Daten und schlägt ihn an einem Access Point ohne eigenen DHCP-Pool zur Freigabe vor; am Gateway mit Pool bleibt er gesperrt. Ausgeführt wird auch in 1.59.4 nichts. Seit 1.59.0 zeigt die Route `plans` im Block `preflight` die echten Sperrgründe der Vorabprüfung, und der Speicher nutzt Format 1.3.
+
+- **Einschalten** mit einem Schalter für alle Router in den Integrationsoptionen („Self-Healing für alle Router“, `self_healing_enabled`, standardmäßig an); jeder Router steht im Modus „Beobachten“.
+- **Panel-Tab „Self-Healing“** unter Enterprise, nur lesend: Übersicht, Router und Modus (mit Sperren), Datensätze mit Verlauf, Erklärung und „Was würde blockieren“, Einstellungen zur Anzeige. Kein Knopf, der etwas ändert; fehlt ein Wert, steht „unbekannt“.
+- **Entitäten, nur lesend**: sieben für die ganze Flotte (Modus, aktive, wartende, erfolgreiche und fehlgeschlagene Reparaturen, letztes Ergebnis, „Auto-Heal aktiv“) und je Router ein Diagnose-Sensor „Self-Healing-Modus“. Ausschalten entfernt sie.
+- **Ereignis** `openwrt_router_remediation_event` für jeden neuen Vorschlag, dazu Einträge im Audit-Log.
+- **Vorhandene Knöpfe und Schalter** (Neustart, Dienste, WLAN) arbeiten wie bisher; jeder Druck wird im Audit-Log festgehalten, auch mit ausgeschaltetem Self-Healing.
+- **Datenschutz**: gespeichert werden nur Kennungen und Ursachen-Codes, keine MAC, keine IP, kein Hostname; die Einträge sehen nur Administratoren.
+- **Grenzen**: noch nicht an echten Routern und nicht in einer echten Instanz geprüft. Reparaturen mit Freigabe sind gebaut, aber bis zur Hardware-Abnahme gesperrt.
+
+➡️ [Zu Self-Healing](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/self-healing.md)
+
+### 🔌 Verwalteter Switch (ab 1.54.0, SNMP v2c, nur lesend)
+
+Bindet einen verwalteten Switch ein, der SNMP v2c beantwortet (entwickelt am TP-Link TL-SG3424). Die Integration liest ihn nur, **sie ändert nie etwas am Switch** und an Routern ändert sich nichts.
+
+- **Einrichten:** auf dem Switch SNMP mit einer Lese-Community einschalten. Dann **OpenWrt Router** hinzufügen, „Verwalteter Switch“ wählen und Adresse, UDP-Port (meist 161) und Community eingeben. Der Dialog zeigt, was er gefunden hat; die Community wird wie ein Passwort gespeichert und in der Diagnose geschwärzt.
+- **Optionen des Switches:** Abfrage-Intervall (Standard 30 s), „Ports automatisch zuordnen“ (Standard an), „Verbindung ändern“ und **„Port-Belegung“**: je Router der Switch-Port, an dem er steckt, und der Gateway-Port, an dem der Switch hängt.
+- **Port-Belegung automatisch (ab 1.57.0, nur TL-SG3424):** Die Integration liest die private MAC-Tabelle des Switches nur lesend in kleinen Stücken (eine Runde alle 5 Minuten, Seiten zu höchstens 32 Zeilen, eine Seite je Aktualisierung). Daraus erkennt sie den Uplink-Port (dort stehen die MACs des Gateways), Router, die nur hinter einem anderen Port stehen („gemessen“), und bekannte WLAN-Geräte je Port (nur als Liste am Port, sie werden im Bild nicht verschoben; andere MACs nur als Anzahl). **Die manuelle Port-Belegung hat immer Vorrang:** stimmt die Messung mit ihr überein, heißt die Linie „gemessen, bestätigt Eintragung“; weicht sie ab, bleibt die Eintragung und ein Widerspruch wird angezeigt. Keine MAC-Adresse aus der Tabelle landet in Entitäten oder in der Diagnose (dort nur Anzahlen).
+- **Was angezeigt wird:** ein Gerät mit „Erreichbar“, „Betriebszeit“ und „Ports mit Link“; je Port „Link“, Empfangs- und Senderate (weitere Port-Werte wie Geschwindigkeit, Fehler und verworfene Pakete sind standardmäßig aus). Im Topologie-Panel eine Karte mit Frontplatte und Port-LEDs; jede Linie zum Switch sagt, ob sie gemessen, eingetragen, abgeleitet oder vermutet ist, Widersprüche sind markiert. Seit 1.59.3 wird der Gateway-Port auch dann abgeleitet, wenn der Switch selbst nie mit dem Gateway spricht: Stehen mindestens zwei Geräte hinter dem Switch am Gateway an einem Port, ist das der Port zum Switch (gestrichelte Linie „abgeleitet“); ohne Beleg nennt die Karte den Grund. Ein unbekannter Wert ist „unbekannt“, nie 0.
+- **Warnungen (ab 1.55.0):** Binärsensor „Broadcast-Sturm“ und das Ereignis `openwrt_router_switch_storm_event` (Beginn/Ende, feste Schwellen 1000 Broadcasts/s bzw. 5000 Multicasts/s oder das 20-Fache des gewohnten Werts, mindestens 60 s lang); beim TL-SG3424 zusätzlich „Schleife erkannt“, „Schleifenschutz“ und Reparaturhinweise, wenn kein Schleifenschutz eingeschaltet ist oder der Switch eine Schleife meldet. Auch das ist nur lesend: die Integration schaltet keinen Schutz ein und sperrt keine Ports.
+- **Grenzen:** nur lesend und nur SNMP v2c (kein v3). Der TL-SG3424 kennt **kein LLDP** und liefert über die Standard-MIBs **keine MAC-Tabelle**; die automatische Port-Belegung nutzt seine private Tabelle und gibt es nur für dieses Modell. Für andere Switches wird die **Port-Belegung manuell in den Optionen** eingetragen. Die automatische Port-Belegung ist nur am simulierten Switch geprüft, noch nicht am echten Switch in einer echten Home-Assistant-Instanz.
+
+➡️ [Zum verwalteten Switch](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/managed-switch.md)
+
+### 👑 Master-Router (ab 1.55.0)
+
+Ein Router wird zum **Master**: Schaltest du an ihm ein ausgewähltes WLAN-Netz (zum Beispiel das Gast-WLAN) ein oder aus, schalten die gewählten anderen Router dasselbe Netz mit. Du bedienst weiter den gewohnten WLAN-Schalter am Master; es entsteht keine neue Entität.
+
+- **Einschalten** in den Optionen des Routers: „Master für andere Router“ (`follow_master_enabled`, standardmäßig aus). Ein zweiter Schritt fragt die **folgenden Router** und die **Netze** (Gastnetze vorausgewählt), ob offline gewesene Router **nachgezogen** werden und ob die Folger **jetzt einmal angeglichen** werden sollen.
+- **Welches Netz:** erkannt an der SSID, bandgenau, wo der Master das Band auch hat, sonst auf allen Bändern des Folgers. Geschaltet werden nur Access-Point-Netze. Ein Netz, das irgendein Router als **Uplink** nutzt, ist nicht wählbar, damit sich kein Router selbst aussperrt. Home Assistant merkt sich jeden gesehenen Uplink, solange der Router-Eintrag besteht, auch wenn der Router gerade nicht geladen ist.
+- **Wie geschaltet wird:** nacheinander mit etwa 5 s Pause, über denselben Weg wie ein Klick am Schalter des Folgers (mit Sperre bei laufender Reparatur und Audit-Eintrag). Auch eine Änderung direkt am Master (zum Beispiel in LuCI) wird beim nächsten Abruf weitergegeben.
+- **Wenn etwas nicht klappt:** Das Attribut `follow` am WLAN-Schalter des Masters zeigt je Folger den Stand (`in_sync`, `differs`, `not_present`, `offline`, `not_switchable`, `refused_busy`, `failed`). Ist ein Folger offline, gesperrt oder fehlgeschlagen, erscheint ein Reparaturhinweis, der von selbst verschwindet. Ein Folger, der offline war, wird bei seiner Rückkehr nachgezogen (Änderungen bis 24 h alt). Schaltest du einen Folger von Hand, bleibt das so (`differs`), ohne Hinweis.
+- **Regeln:** Jeder Router folgt höchstens einem Master, ein Master folgt nie einem anderen (keine Ketten); mehrere Master in einer Flotte sind möglich.
+- **Ohne dieses Feature:** Eine HA-**Schaltergruppe** (Helfer „Gruppe“ → „Schalter“) aus den Gast-WLAN-Schaltern aller Router schaltet ebenfalls alle gemeinsam. Sie musst du aber bei neuen Routern selbst pflegen, sie gibt Änderungen direkt am Router nicht weiter, zieht keine Router nach, die offline waren, und zeigt nicht, welcher Router gescheitert ist.
+- **Grenzen:** noch nicht an echten Routern und nicht in einer echten Home-Assistant-Instanz geprüft. Jedes Schalten startet das Netz des Folgers neu, seine Clients verlieren kurz die Verbindung.
+
+### 🔍 Automatische Erkennung (ab 1.56.0)
+
+Taucht im LAN ein OpenWrt-Gerät auf, das noch keinen Eintrag hat, zeigt Home Assistant unter **Einstellungen → Geräte & Dienste** die Karte „Entdeckt: OpenWrt Router“. Ein Klick öffnet einen Schritt mit fester Adresse; Port und Protokoll sind vorausgefüllt, **Benutzer und Passwort gibst du selbst ein**. Danach folgt die gewohnte Checkliste. Bereits eingerichtete Router und der verwaltete Switch erzeugen keine Karte.
+
+- **Wie Geräte gefunden werden:**
+  1. **Home Assistant selbst** (Manifest): ein Hostname, der mit `openwrt` beginnt (DHCP-Paket, ARP plus Rückwärts-DNS, oder ein WLAN-Client unserer Router), oder die Zeroconf-Ankündigung `_ssh._tcp` von dropbear, falls auf dem Gerät `umdns` läuft.
+  2. **Die eigenen Router**: Nach jedem Abruf schaut die Integration in die DHCP-Leases und LLDP-Nachbarn der Router nach Geräten mit Hostname `openwrt…` oder der LLDP-Beschreibung „OpenWrt“. Das findet auch umbenannte, per Kabel angeschlossene Router mit fester IP, sofern auf ihnen `lldpd` läuft. Abschaltbar je Router in den Optionen: „Weitere OpenWrt-Geräte im LAN vorschlagen“ (`discovery_suggest`, standardmäßig an).
+- **Prüfung vor der Karte:** Jeder Kandidat bekommt höchstens einmal pro Home-Assistant-Lauf eine anonyme Anfrage an `/ubus` (zuerst HTTPS/443, dann HTTP/80, 5 s). Sie enthält kein Passwort und legt auf dem Router keine Sitzung an. Nur wenn das Gerät wie OpenWrt antwortet, erscheint die Karte.
+- **Kein Netzwerk-Scan:** kein Ping- oder Port-Sweep, kein eigener mDNS-Dienst. Ein Gerät ohne eines der Signale oben wird nie angefragt.
+- **Ignorieren** auf der Karte gilt dauerhaft für dieses Gerät (MAC).
+- **Damit die Erkennung greift:** Werks-Hostname `OpenWrt` lassen, `lldpd` installieren (empfohlen ohnehin für die Topologie) oder `umdns` installieren.
+- **Grenzen:** Zieht ein eingerichteter Router auf eine neue IP um, erscheint er als neue Karte; der alte Eintrag bleibt und versucht es weiter. Noch nicht mit einem echten, nicht eingerichteten OpenWrt-Gerät geprüft.
+
+### Read-only LLM connector (MCP, English section)
+
+Lets a language model answer questions about your network ("Which router has the most clients?", "Where is the device with IP 192.0.2.40?") through **seven read-only tools**: `network_overview`, `router_detail`, `find_device`, `list_clients`, `radio_plan`, `incidents` and `self_healing_status`. The tools only read what the integration already has; **they never contact a router and never change anything**.
+
+- **Requirements:** Home Assistant 2026.11 or newer (older versions do not show the option) and an administrator user; a dedicated administrator just for the language model is recommended.
+- **Switching it on:** in the integration options of any router, "Read-only LLM access for all routers" (`llm_connector_enabled`, off by default). One switch for the whole fleet, applied at once without a restart.
+- **Connecting:** add Home Assistant's "Model Context Protocol Server" integration, then connect the client (e.g. Claude Desktop or Claude Code) to `https://<your-ha>/api/mcp/openwrt_router` only, signing in with OAuth. Do not use the general `/api/mcp` endpoint.
+- **If a client already uses `/api/mcp`:** by default the Model Context Protocol Server exposes all AI tools there, so after switching the connector on these tools sit next to Assist tools that switch devices. In its options either switch off "Expose all AI tools" and choose only the tool sets that belong there, without OpenWrt Router, or switch on "Read-only". A repair issue says so while it is not fixed. Do not combine Assist and OpenWrt Router in a conversation agent either.
+- **Privacy:** every answer goes to the provider of the language model, and it is personal data. Host names (often "iPhone-of-…") and IPv4 addresses are sent in plain text; MAC addresses never, only as a pseudonymous `device_ref`. That pseudonym stays the same, so the provider can build a long-term profile of a device. A local language model is the strongest protection.
+- **Protection:** administrators only (no system users), checked by Home Assistant and again by every tool; at most 30 calls per minute and user (`rate_limited`); answers at most 6 KB (`output_too_large` if even a cut answer does not fit); a final check for anything shaped like a MAC address (`output_rejected`); errors as fixed codes only; usage counted per hour in the audit log.
+- **Residual risk:** host names, SSIDs and device names come from the network and may contain text that tries to steer the model. They are cut to 64 characters and placed under `untrusted`, and the model is told they are data, not instructions, but this cannot be ruled out completely. **Do not combine this API with tools that can change things in the same client.**
+- **Limits:** data is as old as the last poll; not yet tested in a real Home Assistant instance or with a real MCP client.
+
+➡️ [LLM connector (German)](https://github.com/magicx78/ha-openwrt-router/blob/main/docs/llm-connector.md)
+
+## `03 /` Installation
+
+**Voraussetzungen**
+
+- Home Assistant **2026.2.0 oder neuer**
+- OpenWrt **19.07 oder neuer**; laut Projektdokumentation auf 25.12.1 getestet
+- `rpcd` und `rpcd-mod-rpcsys` auf dem Router sowie passende Berechtigungen
+- Optional `lldpd` und SSH für eine genauere Erkennung der Verbindungen zwischen Routern
+- Optional ein verwalteter Switch mit eingeschaltetem SNMP v2c (Lese-Community)
+
+### Über HACS
+
+[![Repository in HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=magicx78&repository=ha-openwrt-router&category=integration)
+
+1. Öffne den Button oder füge `https://github.com/magicx78/ha-openwrt-router` in HACS unter **Benutzerdefinierte Repositories** als Integration hinzu.
+2. Suche nach **OpenWrt Router** und installiere die Integration.
+3. Starte Home Assistant neu.
+4. Füge **OpenWrt Router** unter **Einstellungen → Geräte & Dienste** hinzu und folge dem Einrichtungsdialog.
+
+Eine manuelle Installation ist ebenfalls möglich. Routervorbereitung, Berechtigungen und weitere Details findest du in der [Installationsanleitung](https://github.com/magicx78/ha-openwrt-router/blob/main/INSTALL.md).
+
+## `04 /` Projektstand
+
+> [!NOTE]
+> **Aktiv in Entwicklung.** Viele Funktionen aus unserer TODO-Liste sind bereits umgesetzt. Gleichzeitig gibt es offene Punkte, weitere Ideen und Tests auf echter Hardware, an denen wir arbeiten.
+
+**Bereits umgesetzt:** Topologie-Panel, Network Intelligence, Client-Stabilität sowie die ersten Versionen von Configuration Manager, Security Center, Network Diagnostics, Traffic Analytics und Zeitreise (Phasen A bis F).
+
+**Daran arbeiten wir unter anderem:** weitere Hardware- und Frontend-Tests, Verbesserungen bei Sicherheit und Zuverlässigkeit sowie zusätzliche Funktionen. Ein automatischer Restore und die Verschlüsselung lokaler Konfigurationsarchive stehen noch aus.
+
+➡️ [Aktuelle TODO-Liste](https://github.com/magicx78/ha-openwrt-router/blob/main/TODO.md) · [Änderungsprotokoll](https://github.com/magicx78/ha-openwrt-router/blob/main/CHANGELOG.md) · [Releases](https://github.com/magicx78/ha-openwrt-router/releases)
+
+## `05 /` Mitmachen
+
+**Du kennst dich mit Home Assistant, OpenWrt, Python oder Frontend-Entwicklung aus – oder möchtest mit uns lernen?** Wir freuen uns über Unterstützung jeder Art.
+
+- 🐛 **Fehler gefunden?** [Erstelle ein Issue](https://github.com/magicx78/ha-openwrt-router/issues/new) und beschreibe, was passiert ist.
+- 💡 **Eine Idee oder Verbesserung?** Teile sie in einem [Issue](https://github.com/magicx78/ha-openwrt-router/issues).
+- 🔧 **Du möchtest Code oder Dokumentation beitragen?** Ein [Pull Request](https://github.com/magicx78/ha-openwrt-router/pulls) ist willkommen.
+- 🧪 **Du testest auf anderer Hardware?** Deine Erfahrungen helfen uns, das Projekt besser zu machen.
+
+Wir sind keine Profis und behaupten auch nicht, dass schon alles perfekt ist. Wir lernen mit jedem Beitrag dazu und freuen uns über einen respektvollen Austausch. 💚
+
+## `06 /` Links
+
+| | |
+| :--- | :--- |
+| 📖 **Einrichtung** | [INSTALL.md](https://github.com/magicx78/ha-openwrt-router/blob/main/INSTALL.md) |
+| 🔍 **Technische Referenz** | [Ausführliche Funktions- und Entitätenübersicht](docs/REFERENZ.md) |
+| 🗺️ **Offene Aufgaben** | [TODO.md](https://github.com/magicx78/ha-openwrt-router/blob/main/TODO.md) |
+| 📝 **Was sich geändert hat** | [CHANGELOG.md](https://github.com/magicx78/ha-openwrt-router/blob/main/CHANGELOG.md) |
+| 🐛 **Fehler & Ideen** | [GitHub Issues](https://github.com/magicx78/ha-openwrt-router/issues) |
+| 📦 **Versionen** | [GitHub Releases](https://github.com/magicx78/ha-openwrt-router/releases) |
+| ⚖️ **Lizenz** | [Lizenzdatei](https://github.com/magicx78/ha-openwrt-router/blob/main/LICENSE) |
+
+---
+
+<p align="center"><strong>OPEN SOURCE · VIBE CODING · COMMUNITY</strong><br>Mit Neugier entwickelt. Gemeinsam besser gemacht. 💚</p>
+
+Benachrichtigungen bei Router-Ausfällen: [Blueprint auf Deutsch](blueprints/automation/openwrt_router_outage_notify.yaml) · [English](blueprints/automation/openwrt_router_outage_notify.en.yaml).

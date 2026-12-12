@@ -1,3 +1,5 @@
+[Deutsch](2026-11-17-net-diagnostics.md) · [English](2026-11-17-net-diagnostics.en.md)
+
 # Plan: Enterprise Active Network Diagnostics — Phase A (Bestandsaufnahme)
 
 <!-- Ablage: docs/plans/2026-11-17-net-diagnostics.md · Branch claude/net-diagnostics-f989ed

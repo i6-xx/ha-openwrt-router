@@ -3373,7 +3373,7 @@ class SecurityCenter:
         score = self._score(when, statuses, flat)
         reason = self.not_ready_reason
         if reason is not None:
-            # Not ready (review 3, #6): no score, never "keine Befunde".
+            # Not ready (review 3, #6): no score, never "no findings".
             score["score"] = None
             score["reason"] = f"not ready: {reason}"
         return {
@@ -3786,7 +3786,7 @@ class SecurityCenter:
         score = self._score(now, statuses, flat)
         active = [i for i in self.incidents.values() if i["status"] in _ACTIVE_STATUSES]
         # No usable source anywhere (coverage 0): the hint counts are not
-        # known either (review 2, N1); "keine Daten", never 0.
+        # known either (review 2, N1); "no data", never 0.
         any_source = any(st.usable for per in statuses.values() for st in per.values())
         counts = self.trust.counts(now)
         unknown = sum(

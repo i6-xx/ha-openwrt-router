@@ -14,7 +14,7 @@ and RAM only; Phase I replaces it (or feeds it) without touching E-G.
   window is aligned too: it ends at ``end`` rounded up to the resolution and
   holds the buckets starting at or after ``aligned_end - window_s``;
 * a bucket that saw no valid delta has ``covered_s == 0`` and ``None`` bytes
-  (unknown, never 0); a bucket below half coverage is "lückenhaft"
+  (unknown, never 0); a bucket below half coverage is "incomplete"
   (``Bucket.gappy``) and counts in neither P95 nor baselines;
 * a window the source cannot (fully) answer names why in ``reason``
   (``no_data_yet``, ``history_shorter_than_window``,

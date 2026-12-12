@@ -1,3 +1,4 @@
+import { t as tr } from "../../i18n/index.ts";
 /**
  * register.ts — hangs the Security Center under "Enterprise", next to the
  * Configuration Manager ("Konfiguration", order 10; this tab is order 20).
@@ -17,8 +18,8 @@
 import React from 'react';
 import { registerEnterpriseTab } from '../registry';
 import { createSecurityApi } from './securityApi.ts';
-import type { SecurityApi, SecurityHass } from './securityTypes';
 import { SecurityCenterView } from './SecurityCenterView';
+import type { SecurityApi, SecurityHass } from './securityTypes';
 
 let getHass: () => SecurityHass | null = () => null;
 let client: SecurityApi | null = null;
@@ -44,7 +45,7 @@ function SecurityTab() {
 
 registerEnterpriseTab({
   id: 'security',
-  title: 'Security Center',
+  title: tr("m_10d6e2392b1c"),
   order: 20,
   component: SecurityTab,
   isAvailable: () => getHass() !== null,

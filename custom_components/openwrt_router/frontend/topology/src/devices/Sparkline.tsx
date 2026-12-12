@@ -1,13 +1,15 @@
+import { useLanguage } from "../i18n/react.ts";
 /**
  * Small sparkline plus a per-device history of values the panel sees on each
  * refresh (for values without a backend history, e.g. switch throughput).
  */
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function Sparkline({
   values, className, width = 64, height = 16, max, label,
 }: { values: number[]; className?: string; width?: number; height?: number; max?: number; label?: string }) {
+  useLanguage();
   if (values.length < 2) return null;
   const top = Math.max(max ?? 0, ...values, 1e-9);
   const step = width / (values.length - 1);

@@ -1,3 +1,5 @@
+import { getLocale, localized, t as tr } from "../i18n/index.ts";
+import { useLanguage } from "../i18n/react.ts";
 /**
  * StabilityCharts — small SVG charts of the client stability detail (B6).
  *
@@ -16,12 +18,13 @@ const W = 600;
 const H = 100;
 
 function timeLabel(ts: number, long: boolean): string {
-  return new Date(ts * 1000).toLocaleString('de-DE', long
+  return new Date(ts * 1000).toLocaleString(getLocale(), long
     ? { day: '2-digit', month: '2-digit' }
     : { hour: '2-digit', minute: '2-digit' });
 }
 
 function Axis({ start, end }: { start: number; end: number }) {
+  useLanguage();
   const long = end - start > 2 * 86400;
   return (
     <div className="stab-axis">
@@ -56,10 +59,11 @@ export function TimelineBar({
   markers: Marker[];
   onOpenIncident?: (id: string) => void;
 }) {
+  useLanguage();
   return (
     <div className="stab-chart">
       <svg className="stab-svg stab-svg--bar" viewBox={`0 0 ${W} 24`} preserveAspectRatio="none" role="img"
-        aria-label="Verbindungszeitleiste">
+        aria-label={tr("m_4b95c7c571de")}>
         <defs>
           <pattern id="stab-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="6" height="6" className="stab-gap-bg" />
@@ -120,6 +124,7 @@ export function LineChart({
   unit: string;
   label: string;
 }) {
+  useLanguage();
   const yOf = (v: number) => H - ((Math.min(max, Math.max(min, v)) - min) / (max - min)) * H;
   const runs: LinePoint[][] = [];
   let run: LinePoint[] = [];
@@ -156,7 +161,7 @@ export function LineChart({
           ))}
         </svg>
       ) : (
-        <div className="stab-chart__empty">Keine Werte in diesem Zeitraum</div>
+        <div className="stab-chart__empty">{tr("m_0a6c8705d79b")}</div>
       )}
       <Axis start={start} end={end} />
     </div>
@@ -180,11 +185,12 @@ export function AvailabilityBars({
   end: number;
   step: number;
 }) {
+  useLanguage();
   const w = Math.max(1, (step / Math.max(1, end - start)) * W - 1);
   return (
     <div className="stab-chart">
       <div className="stab-chart__head">
-        <span>Online-Anteil</span>
+        <span>{tr("m_d8c942ef279a")}</span>
         <span className="stab-chart__range">100 … 0 %</span>
       </div>
       <svg className="stab-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
@@ -194,8 +200,8 @@ export function AvailabilityBars({
           const h = p.share == null ? H : p.share * H;
           return (
             <rect key={p.t} x={x} y={H - h} width={w} height={h}
-              className={p.share == null ? 'stab-bar stab-bar--none' : 'stab-bar'}>
-              <title>{`${timeLabel(p.t, step >= 86400)}: ${p.share == null ? 'keine Messung' : `${Math.round(p.share * 100)} % online`}`}</title>
+              className={p.share == null ? "stab-bar stab-bar--none" : 'stab-bar'}>
+              <title>{`${timeLabel(p.t, step >= 86400)}: ${p.share == null ? tr("m_38641faae20f") : `${Math.round(p.share * 100)} % online`}`}</title>
             </rect>
           );
         })}
@@ -228,25 +234,26 @@ export function CountBars({
   step: number;
   note?: string;
 }) {
+  useLanguage();
   const max = Math.max(0, ...points.map(p => Math.max(p.disconnects, p.reconnects ?? 0)));
   const half = Math.max(0.5, ((step / Math.max(1, end - start)) * W - 1) / 2);
   const long = step >= 86400;
   return (
     <div className="stab-chart">
       <div className="stab-chart__head">
-        <span>Abbrüche und Reconnects je {long ? 'Tag' : step >= 3600 ? 'Stunde' : `${Math.round(step / 60)} min`}</span>
+        <span>{tr("m_dead0e3d0afb")}{long ? tr("m_1503916a2ab2") : step >= 3600 ? tr("m_312bf2d3b2ed") : `${Math.round(step / 60)} min`}</span>
         <span className="stab-chart__range">{max ? `0 … ${max}` : ''}</span>
       </div>
       {max > 0 ? (
         <svg className="stab-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
-          aria-label="Abbrüche und Reconnects">
+          aria-label={tr("m_bce7717797bc")}>
           {points.map(p => {
             const x = xOf(p.t, start, end);
             const hd = (p.disconnects / max) * H;
             const hr = ((p.reconnects ?? 0) / max) * H;
             return (
               <g key={p.t}>
-                <title>{`${timeLabel(p.t, long)}: ${p.disconnects} Abbrüche`
+                <title>{tr("m_036c0bdedeae", { p0: timeLabel(p.t, long), p1: p.disconnects })
                   + `${p.reconnects != null ? `, ${p.reconnects} Reconnects` : ''}`}</title>
                 {hd > 0 && <rect x={x} y={H - hd} width={half} height={hd} className="stab-cbar stab-cbar--dc" />}
                 {hr > 0 && <rect x={x + half} y={H - hr} width={half} height={hr} className="stab-cbar stab-cbar--rc" />}
@@ -255,11 +262,11 @@ export function CountBars({
           })}
         </svg>
       ) : (
-        <div className="stab-chart__empty">Keine Abbrüche oder Reconnects in diesem Zeitraum</div>
+        <div className="stab-chart__empty">{tr("m_f1a9cf7c64fd")}</div>
       )}
       <div className="stab-legend">
-        <span className="stab-key stab-key--dc">Abbrüche</span>
-        <span className="stab-key stab-key--rc">Reconnects</span>
+        <span className="stab-key stab-key--dc">{tr("m_f9314002cf7d")}</span>
+        <span className="stab-key stab-key--rc">{tr("m_8432cd7f6aa9")}</span>
         {note && <span>{note}</span>}
       </div>
       <Axis start={start} end={end} />
@@ -267,16 +274,17 @@ export function CountBars({
   );
 }
 
-const SHARE_LABEL = { online: 'online', offline: 'offline', gap: 'nicht beobachtet', unknown: 'unbekannt' } as const;
+const SHARE_LABEL = localized({ online: 'online', offline: 'offline', gap: 'nicht beobachtet', unknown: 'unbekannt' } as const);
 
 /** Coarse 7 d / 30 d strip: per hour or day the stacked state shares. */
 export function StripBar({ cells, start, end }: { cells: StabilityStripCell[]; start: number; end: number }) {
+  useLanguage();
   const long = end - start > 8 * 86400;
   const order = ['online', 'offline', 'gap', 'unknown'] as const;
   return (
     <div className="stab-chart">
       <svg className="stab-svg stab-svg--bar" viewBox={`0 0 ${W} 24`} preserveAspectRatio="none" role="img"
-        aria-label="Grober Verlauf">
+        aria-label={tr("m_b93485afc9cf")}>
         <defs>
           <pattern id="stab-hatch-strip" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="6" height="6" className="stab-gap-bg" />
@@ -289,8 +297,8 @@ export function StripBar({ cells, start, end }: { cells: StabilityStripCell[]; s
           let y = 24;
           const shares = order.filter(k => c[k] > 0).map(k => `${Math.round(c[k] * 100)} % ${SHARE_LABEL[k]}`);
           const events = [
-            c.disconnects ? `${c.disconnects} Abbrüche` : '',
-            c.infra ? `${c.infra} durch Infrastruktur` : '',
+            c.disconnects ? tr("m_bb5b151673f0", { p0: c.disconnects }) : '',
+            c.infra ? tr("m_00606f11c3c6", { p0: c.infra }) : '',
             c.roams ? `${c.roams} AP-Wechsel` : '',
             c.flaps ? `${c.flaps} Flattern` : '',
           ].filter(Boolean);
@@ -315,7 +323,7 @@ export function StripBar({ cells, start, end }: { cells: StabilityStripCell[]; s
         {cells.filter(c => c.disconnects + c.infra > 0).map(c => (
           <span key={c.t} className="stab-marker stab-marker--static"
             style={{ left: `${(xOf(c.t + c.span_s / 2, start, end) / W) * 100}%` }}
-            title={`${timeLabel(c.t, long)}: ${c.disconnects + c.infra} Abbrüche`}>▲</span>
+            title={tr("m_036c0bdedeae", { p0: timeLabel(c.t, long), p1: c.disconnects + c.infra })}>▲</span>
         ))}
       </div>
       <Axis start={start} end={end} />
@@ -351,17 +359,18 @@ export function ApStrip({
   end: number;
   note: string;
 }) {
+  useLanguage();
   const color = new Map(legend.map(l => [l.key, l.color]));
   const label = new Map(legend.map(l => [l.key, l.label]));
   return (
     <div className="stab-chart">
       <div className="stab-chart__head">
-        <span>AP-Wechsel / Roaming</span>
+        <span>{tr("m_6a5452695a47")}</span>
         <span className="stab-chart__range">{note}</span>
       </div>
       {spans.length > 0 ? (
         <svg className="stab-svg stab-svg--bar" viewBox={`0 0 ${W} 24`} preserveAspectRatio="none" role="img"
-          aria-label="Access Point und Band">
+          aria-label={tr("m_f80166f89e84")}>
           {spans.map(s => {
             const x = xOf(Math.max(s.from, start), start, end);
             const w = Math.max(0.5, xOf(Math.min(s.to, end), start, end) - x);
@@ -373,7 +382,7 @@ export function ApStrip({
           })}
         </svg>
       ) : (
-        <div className="stab-chart__empty">Kein Access Point in diesem Zeitraum</div>
+        <div className="stab-chart__empty">{tr("m_b85a5d7443a6")}</div>
       )}
       {marks.length > 0 && (
         <div className="stab-markers">
@@ -387,8 +396,8 @@ export function ApStrip({
         {legend.map(l => (
           <span key={l.key} className="stab-key stab-key--ap" style={{ '--stab-ap': l.color } as React.CSSProperties}>{l.label}</span>
         ))}
-        <span className="stab-roam">◆ AP-Wechsel</span>
-        <span className="stab-roam stab-roam--flap">◆ Flattern (zurück innerhalb 10 min)</span>
+        <span className="stab-roam">{tr("m_98b72e41c425")}</span>
+        <span className="stab-roam stab-roam--flap">{tr("m_01e086a68c63")}</span>
       </div>
       <Axis start={start} end={end} />
     </div>

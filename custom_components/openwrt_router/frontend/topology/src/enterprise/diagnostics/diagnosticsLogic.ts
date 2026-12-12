@@ -1,3 +1,4 @@
+import { getLocale, localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * diagnosticsLogic.ts — pure logic of the Network Diagnostics tab.
  *
@@ -20,37 +21,39 @@
 
 import { routerLabel } from '../wifi/wifiLogic.ts';
 import type {
-  ChainStage,
-  Finding,
-  Fleet,
-  GatewayView,
-  HistorySeries,
-  HistoryView,
-  LastRun,
-  LoadView,
-  ModuleState,
-  Overview,
-  PointScore,
-  PointView,
-  RunResult,
-  RunResultEntry,
-  Settings,
-  SettingsDraft,
-  SettingsTarget,
-  SettingsUpdate,
-  SettingsView,
-  StageId,
-  StageState,
-  TargetStatus,
-  Tone,
-  WindowSummary,
+	ChainStage,
+	Finding,
+	Fleet,
+	GatewayView,
+	HistorySeries,
+	HistoryView,
+	LastRun,
+	LoadView,
+	ModuleState,
+	Overview,
+	PointScore,
+	PointView,
+	RunResult,
+	RunResultEntry,
+	Settings,
+	SettingsDraft,
+	SettingsTarget,
+	SettingsUpdate,
+	SettingsView,
+	StageId,
+	StageState,
+	TargetStatus,
+	Tone,
+	WindowSummary,
 } from './diagnosticsTypes';
 
 // ── Constants ────────────────────────────────────────────────────────────
 
 export const TAB_ID = 'diagnostics';
-export const TAB_TITLE = 'Netzwerkdiagnose';
-export const TAB_TITLE_EN = 'Network Diagnostics';
+export let TAB_TITLE = tr("m_e5ca67c53d16");
+onPanelLanguage(() => { TAB_TITLE = tr("m_e5ca67c53d16"); });
+export let TAB_TITLE_EN = tr("m_6630b6f374ad");
+onPanelLanguage(() => { TAB_TITLE_EN = tr("m_6630b6f374ad"); });
 
 /** Mirrors DIAG_MAX_TARGETS (const.py). */
 export const MAX_RUN_TARGETS = 16;
@@ -65,9 +68,9 @@ const TARGET_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const RETRY_AFTER_MAX_S = 86_400;
 
 export const STAGE_ORDER: readonly StageId[] = ['router', 'gateway', 'wan', 'internet', 'dns'];
-export const STAGE_LABEL: Record<string, string> = {
+export const STAGE_LABEL: Record<string, string> = localized({
   router: 'Router', gateway: 'Gateway', wan: 'WAN', internet: 'Internet', dns: 'DNS',
-};
+});
 
 // ── Small parse helpers ──────────────────────────────────────────────────
 
@@ -104,7 +107,7 @@ export function label(map: Record<string, string>, key: string | null | undefine
 export const NO_VALUE = 'k. A.';
 
 function dec(v: number): string {
-  return String(Math.round(v * 10) / 10).replace('.', ',');
+  return (Math.round(v * 10) / 10).toLocaleString(getLocale(), { maximumFractionDigits: 1 });
 }
 export function formatMs(v: unknown): string {
   const n = num(v);
@@ -127,10 +130,10 @@ export function formatCount(v: unknown): string {
 /** Epoch seconds as local date and time; null / invalid = "unbekannt". */
 export function formatTs(ts: unknown): string {
   const n = num(ts);
-  if (n === null || n <= 0) return 'unbekannt';
+  if (n === null || n <= 0) return tr("m_a418e69e9fbe");
   const d = new Date(n * 1000);
-  if (Number.isNaN(d.getTime())) return 'unbekannt';
-  return d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+  if (Number.isNaN(d.getTime())) return tr("m_a418e69e9fbe");
+  return d.toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' });
 }
 
 /** "vor 5 Minuten" for epoch seconds `ts` at `nowMs`; null when unknown. */
@@ -138,7 +141,7 @@ export function formatAge(ts: unknown, nowMs: number): string | null {
   const n = num(ts);
   if (n === null || n <= 0) return null;
   const s = Math.max(0, Math.round(nowMs / 1000 - n));
-  if (s < 60) return 'gerade eben';
+  if (s < 60) return tr("m_6df1f93830d9");
   if (s < 3600) return `vor ${Math.floor(s / 60)} Min.`;
   if (s < 86_400) return `vor ${Math.floor(s / 3600)} Std.`;
   return `vor ${Math.floor(s / 86_400)} Tagen`;
@@ -151,9 +154,9 @@ function plural(n: number, one: string, many: string): string {
 /** Wait time in plain words (rounded up). */
 export function formatWait(seconds: number): string {
   const s = Math.max(1, Math.ceil(seconds));
-  if (s < 60) return plural(s, 'Sekunde', 'Sekunden');
-  if (s < 3600) return plural(Math.ceil(s / 60), 'Minute', 'Minuten');
-  return plural(Math.ceil(s / 3600), 'Stunde', 'Stunden');
+  if (s < 60) return plural(s, tr("m_6840cd89a3f6"), tr("m_137b664ad5fb"));
+  if (s < 3600) return plural(Math.ceil(s / 60), tr("m_4b78665bec78"), tr("m_135cc4d303fb"));
+  return plural(Math.ceil(s / 3600), tr("m_312bf2d3b2ed"), tr("m_b26b52378d4f"));
 }
 
 /** Retry-After as whole seconds; anything but a plain non-negative integer is null. */
@@ -180,7 +183,7 @@ export class DiagApiError extends Error {
   readonly details: DiagErrorDetails;
 
   constructor(status: number | null, code: string, details: DiagErrorDetails = {}) {
-    super(`diagnostics api ${status ?? '-'} ${code || 'unknown'}`);
+    super(tr("m_102ae310a4ce", { p0: status ?? '-', p1: code || 'unknown' }));
     this.name = 'DiagApiError';
     this.status = status;
     this.code = code;
@@ -200,7 +203,7 @@ export interface ErrorInfo {
   waitSeconds: number | null;
 }
 
-export const ERROR_TEXT: Record<string, string> = {
+export const ERROR_TEXT: Record<string, string> = localized({
   invalid_request: 'Die Eingabe wurde vom Server nicht akzeptiert.',
   body_too_large: 'Die Eingabe ist zu groß.',
   authorization_denied: 'Das dürfen nur Administratoren.',
@@ -214,10 +217,10 @@ export const ERROR_TEXT: Record<string, string> = {
   not_available: 'Im Moment nicht verfügbar.',
   no_core: 'Der Enterprise Core läuft nicht.',
   internal: 'Der Server konnte die Anfrage nicht verarbeiten.',
-};
+});
 
 /** Reason tokens of a target (`target.<code>` or a module code). */
-export const TARGET_REASON_TEXT: Record<string, string> = {
+export const TARGET_REASON_TEXT: Record<string, string> = localized({
   ok: 'nutzbar',
   not_confirmed: 'noch nicht bestätigt',
   invalid_kind: 'Zieltyp hier nicht erlaubt',
@@ -228,7 +231,7 @@ export const TARGET_REASON_TEXT: Record<string, string> = {
   internal_name: 'Name nicht im erlaubten Bereich',
   registry_full: 'Zielliste ist voll',
   duplicate_id: 'Kennung doppelt vergeben',
-};
+});
 
 function targetReason(reason: string | null | undefined): string | null {
   if (!reason) return null;
@@ -238,7 +241,7 @@ function targetReason(reason: string | null | undefined): string | null {
 
 /** Text of a target's reason; an unknown token is "unbekannt", never echoed. */
 export function targetReasonText(reason: string | null | undefined): string {
-  return targetReason(reason) ?? 'unbekannt';
+  return targetReason(reason) ?? tr("m_a418e69e9fbe");
 }
 
 export function errorInfo(err: unknown): ErrorInfo {
@@ -246,20 +249,20 @@ export function errorInfo(err: unknown): ErrorInfo {
   if (!(err instanceof DiagApiError)) {
     const name = (err as { name?: unknown } | null)?.name;
     if (err instanceof TypeError || name === 'AbortError' || name === 'NetworkError') {
-      return { kind: 'network', message: 'Keine Verbindung zu Home Assistant. Bitte erneut versuchen.', retry: true, ...base };
+      return { kind: 'network', message: tr("m_21e84894d9e6"), retry: true, ...base };
     }
-    return { kind: 'other', message: 'Unerwarteter Fehler im Panel.', retry: true, ...base };
+    return { kind: 'other', message: tr("m_0d6f76c655de"), retry: true, ...base };
   }
   const known = ERROR_TEXT[err.code];
   switch (err.status) {
     case 400:
       return { kind: 'invalid', message: known ?? ERROR_TEXT.invalid_request, retry: false, ...base };
     case 401:
-      return { kind: 'session', message: 'Die Sitzung ist abgelaufen. Bitte die Seite neu laden.', retry: false, ...base };
+      return { kind: 'session', message: tr("m_a669037a22ff"), retry: false, ...base };
     case 403:
       return { kind: 'forbidden', message: known ?? ERROR_TEXT.authorization_denied, retry: false, ...base };
     case 404:
-      return { kind: 'not_found', message: known ?? 'Nicht gefunden.', retry: false, ...base };
+      return { kind: 'not_found', message: known ?? tr("m_0e30e6d289da"), retry: false, ...base };
     case 409:
       if (err.code === 'busy') return { kind: 'busy', message: ERROR_TEXT.busy, retry: true, ...base };
       if (err.code === 'disabled' || err.details.state === 'off') {
@@ -274,7 +277,7 @@ export function errorInfo(err: unknown): ErrorInfo {
       const why = targetReason(err.details.reason);
       return {
         kind: 'refused',
-        message: why ? `Die Diagnose wurde abgelehnt: Ziel ${why}.` : 'Die Diagnose wurde abgelehnt.',
+        message: why ? tr("m_d49986f7671a", { p0: why }) : tr("m_5fdce769ae3d"),
         retry: false, ...base,
       };
     }
@@ -283,8 +286,8 @@ export function errorInfo(err: unknown): ErrorInfo {
       return {
         kind: 'rate_limited',
         message: wait !== null
-          ? `Zu viele Diagnosen in kurzer Zeit. Bitte in ${formatWait(wait)} erneut versuchen.`
-          : 'Zu viele Diagnosen in kurzer Zeit. Bitte später erneut versuchen.',
+          ? tr("m_1182955b90a7", { p0: formatWait(wait) })
+          : tr("m_bcd97caf2977"),
         retry: true,
         waitSeconds: wait,
       };
@@ -292,7 +295,7 @@ export function errorInfo(err: unknown): ErrorInfo {
     case 503:
       return { kind: 'unavailable', message: known ?? ERROR_TEXT.not_running, retry: true, ...base };
     default:
-      return { kind: 'other', message: known ?? 'Die Anfrage ist fehlgeschlagen.', retry: err.status === null || err.status >= 500, ...base };
+      return { kind: 'other', message: known ?? tr("m_93ca2efd2192"), retry: err.status === null || err.status >= 500, ...base };
   }
 }
 
@@ -300,13 +303,13 @@ export function errorInfo(err: unknown): ErrorInfo {
 
 const STAGE_STATES: readonly string[] = ['healthy', 'degraded', 'failed', 'unknown', 'not_applicable'];
 
-const STAGE_VIEW: Record<StageState, { tone: Tone; text: string }> = {
+const STAGE_VIEW: Record<StageState, { tone: Tone; text: string }> = localized({
   healthy: { tone: 'ok', text: 'gesund' },
   degraded: { tone: 'warn', text: 'beeinträchtigt' },
   failed: { tone: 'critical', text: 'ausgefallen' },
   unknown: { tone: 'muted', text: 'unbekannt (nicht gemessen)' },
   not_applicable: { tone: 'muted', text: 'nicht zutreffend' },
-};
+});
 
 /** Anything but an exact known state is unknown. */
 function normState(state: unknown): StageState {
@@ -359,7 +362,7 @@ function chipFor(stage: StageId, entries: ChainStage[]): Chip {
       .map((e, i) => `${label(FAMILY_LABEL, e.family) === '–' ? '?' : label(FAMILY_LABEL, e.family)}: ${stageView(states[i]).text}${e.basis === 'indirect' ? ' (indirekt)' : ''}`)
       .join(' · ');
   } else if (indirect) {
-    detail = 'indirekt gemessen';
+    detail = tr("m_fa0f73cc1565");
   }
   return { stage: stage, label: STAGE_LABEL[stage], ...view, detail };
 }
@@ -370,15 +373,15 @@ export function chainChips(chain: unknown): Chip[] {
   return STAGE_ORDER.map(stage => chipFor(stage, entries.filter(e => e && e.stage === stage)));
 }
 
-export const POINT_STATE: Record<string, { label: string; tone: Tone }> = {
+export const POINT_STATE: Record<string, { label: string; tone: Tone }> = localized({
   ok: { label: 'Kein Fehler erkannt', tone: 'ok' },
   partial: { label: 'Teilweise gemessen', tone: 'info' },
   problem: { label: 'Problem erkannt', tone: 'critical' },
   settling: { label: 'Stabilisiert sich nach Neustart', tone: 'info' },
   unknown: { label: 'Unbekannt', tone: 'muted' },
-};
+});
 
-export const CLASS_TEXT: Record<string, string> = {
+export const CLASS_TEXT: Record<string, string> = localized({
   no_fault_detected: 'Kein Fehler erkannt',
   insufficient_data: 'Zu wenig Daten für eine Aussage',
   partially_measured: 'Nur teilweise gemessen',
@@ -397,9 +400,9 @@ export const CLASS_TEXT: Record<string, string> = {
   icmp_unanswered: 'Ping (ICMP) wird nicht beantwortet',
   gateway_changed: 'Das Gateway hat sich geändert',
   dns_server_changed: 'Der DNS-Server hat sich geändert',
-};
+});
 
-const RECOMMENDATION_TEXT: Record<string, string> = {
+const RECOMMENDATION_TEXT: Record<string, string> = localized({
   enable_more_measurements: 'Mehr Messziele einrichten, damit eine Aussage möglich wird.',
   check_router_power_and_uplink: 'Stromversorgung und Uplink des Routers prüfen.',
   check_rpcd_and_uhttpd: 'rpcd und uhttpd auf dem Router prüfen.',
@@ -415,16 +418,16 @@ const RECOMMENDATION_TEXT: Record<string, string> = {
   add_tcp_or_dns_check: 'Zusätzlich ein TCP- oder DNS-Messziel einrichten.',
   review_gateway_change: 'Prüfen, ob die Gateway-Änderung beabsichtigt war.',
   review_dns_server_change: 'Prüfen, ob die DNS-Änderung beabsichtigt war.',
-};
+});
 
-export const CAUSE_TEXT: Record<string, string> = {
+export const CAUSE_TEXT: Record<string, string> = localized({
   confirmed: 'bestätigt',
   probable: 'wahrscheinlich',
   possible: 'möglich',
   unknown: 'unbekannt',
-};
+});
 
-export const REASON_TEXT: Record<string, string> = {
+export const REASON_TEXT: Record<string, string> = localized({
   disabled: 'ausgeschaltet',
   closed: 'beendet',
   core_unavailable: 'Enterprise Core nicht verfügbar',
@@ -442,7 +445,7 @@ export const REASON_TEXT: Record<string, string> = {
   no_executor: 'Router-Messungen nicht verfügbar',
   not_measured: 'nicht gemessen',
   ...CLASS_TEXT,
-};
+});
 
 export function reasonTexts(reasons: readonly string[]): string[] {
   return reasons.map(r => label(REASON_TEXT, r));
@@ -490,7 +493,7 @@ export function findingView(f: Finding | null | undefined): FindingView | null {
   if (!f) return null;
   const text = (f.summary && CLASS_TEXT[f.summary])
     || (f.classification && CLASS_TEXT[f.classification])
-    || f.classification || f.summary || 'unbekannt';
+    || f.classification || f.summary || tr("m_a418e69e9fbe");
   const cause = f.causeClass && CAUSE_TEXT[f.causeClass] ? f.causeClass : 'unknown';
   const n = f.unmeasuredCount;
   return {
@@ -499,7 +502,7 @@ export function findingView(f: Finding | null | undefined): FindingView | null {
     causeText: f.classification === 'no_fault_detected' ? null : CAUSE_TEXT[cause],
     causeTone: cause === 'unknown' ? 'muted' : 'info',
     recommendation: f.recommendation ? RECOMMENDATION_TEXT[f.recommendation] ?? null : null,
-    unmeasuredText: n !== null && n > 0 ? `${plural(n, 'Messpunkt', 'Messpunkte')} nicht gemessen` : null,
+    unmeasuredText: n !== null && n > 0 ? tr("m_3ba4a9773839", { p0: plural(n, tr("m_d5e6dfc0bbce"), tr("m_162be2994946")) }) : null,
   };
 }
 
@@ -514,10 +517,10 @@ export interface ModuleView {
 export function moduleView(state: ModuleState | undefined, reasons: readonly string[]): ModuleView {
   const texts = reasonTexts(reasons);
   switch (state) {
-    case 'off': return { label: 'Aus', tone: 'muted', reasons: texts };
-    case 'not_ready': return { label: 'Nicht bereit', tone: 'warn', reasons: texts };
-    case 'ready': return { label: 'Bereit', tone: 'ok', reasons: texts };
-    default: return { label: 'Unbekannt', tone: 'muted', reasons: texts };
+    case 'off': return { label: tr("m_f0ce94502ed9"), tone: 'muted', reasons: texts };
+    case 'not_ready': return { label: tr("m_11f40b9b29df"), tone: 'warn', reasons: texts };
+    case 'ready': return { label: tr("m_8d4d4830b4da"), tone: 'ok', reasons: texts };
+    default: return { label: tr("m_276ffa1fb4f9"), tone: 'muted', reasons: texts };
   }
 }
 
@@ -534,11 +537,11 @@ export interface ScoreView {
 export function scoreView(f: { score: number | null; coveragePct: number | null; lowConfidence: boolean | null } | null | undefined): ScoreView {
   const score = f ? num(f.score) : null;
   const pct = f ? num(f.coveragePct) : null;
-  const coverageText = pct === null ? 'Abdeckung unbekannt' : `Abdeckung ${formatPct(pct)}`;
+  const coverageText = pct === null ? tr("m_5c6a3a4540f2") : `Abdeckung ${formatPct(pct)}`;
   if (score === null) {
     return {
-      value: null, text: 'keine Bewertung möglich', tone: 'muted', coverageText, low: true,
-      note: 'Es liegen noch keine ausreichenden Messwerte vor.',
+      value: null, text: tr("m_11b7e4b37df9"), tone: 'muted', coverageText, low: true,
+      note: tr("m_5d512710732b"),
     };
   }
   const low = f?.lowConfidence !== false || pct === null || pct < MIN_COVERAGE_PCT;
@@ -549,7 +552,7 @@ export function scoreView(f: { score: number | null; coveragePct: number | null;
   else if (score >= 50) tone = 'warn';
   return {
     value, text: `${value} von 100`, tone, coverageText, low,
-    note: low ? 'Geringe Aussagekraft: die Abdeckung der Messungen ist niedrig oder die Beobachtungszeit kurz.' : null,
+    note: low ? tr("m_d845c5ac0fcb") : null,
   };
 }
 
@@ -715,7 +718,7 @@ export function historyRows(series: HistorySeries, windows: readonly string[] = 
 /** Display name of a measurement point: the same short router name as the
  * other Enterprise tabs ("Router aaaa11"), never the full router id (1.49.3). */
 export function pointName(point: string): string {
-  return point === 'ha' ? 'Home Assistant' : routerLabel(point);
+  return point === 'ha' ? tr("m_2a366abb0cd4") : routerLabel(point);
 }
 
 /** Series grouped by measurement point ('ha' first, then routers by id). */
@@ -807,9 +810,9 @@ export interface Controls {
   sections: Array<{ id: SectionId; title: string }>;
 }
 
-const SECTION_TITLE: Record<SectionId, string> = {
+const SECTION_TITLE: Record<SectionId, string> = localized({
   overview: 'Übersicht', history: 'Verlauf', run: 'Manuelle Diagnose', settings: 'Einstellungen',
-};
+});
 
 /** Run and settings controls exist for administrators only (a strict `true`). */
 export function controlsFor(isAdmin: unknown): Controls {
@@ -831,11 +834,11 @@ export function usableTargets(targets: readonly TargetStatus[]): TargetStatus[] 
  */
 export function buildRunBody(selected: readonly string[], targets: readonly TargetStatus[]): { ids: string[]; error: string | null } {
   const ids = [...new Set(selected)];
-  if (ids.length === 0) return { ids: [], error: 'Bitte mindestens ein Ziel auswählen.' };
-  if (ids.length > MAX_RUN_TARGETS) return { ids: [], error: `Höchstens ${MAX_RUN_TARGETS} Ziele pro Diagnose.` };
+  if (ids.length === 0) return { ids: [], error: tr("m_b96b8d9a65df") };
+  if (ids.length > MAX_RUN_TARGETS) return { ids: [], error: tr("m_82ef324bd568", { p0: MAX_RUN_TARGETS }) };
   const allowed = new Set(usableTargets(targets).map(t => t.id));
   if (!ids.every(id => TARGET_ID_RE.test(id) && allowed.has(id))) {
-    return { ids: [], error: 'Es können nur Ziele aus der Liste gewählt werden.' };
+    return { ids: [], error: tr("m_2a42bba46199") };
   }
   return { ids, error: null };
 }
@@ -844,7 +847,7 @@ export function isTargetId(v: unknown): v is string {
   return typeof v === 'string' && TARGET_ID_RE.test(v);
 }
 
-export const OUTCOME_VIEW: Record<string, { text: string; tone: Tone }> = {
+export const OUTCOME_VIEW: Record<string, { text: string; tone: Tone }> = localized({
   ok: { text: 'erfolgreich', tone: 'ok' },
   nxdomain: { text: 'Name nicht gefunden (Antwort kam an)', tone: 'info' },
   failed: { text: 'fehlgeschlagen', tone: 'critical' },
@@ -853,10 +856,10 @@ export const OUTCOME_VIEW: Record<string, { text: string; tone: Tone }> = {
   refused: { text: 'abgelehnt', tone: 'warn' },
   error: { text: 'Messfehler', tone: 'warn' },
   skipped: { text: 'übersprungen (nicht gemessen)', tone: 'muted' },
-};
+});
 
 export function outcomeView(outcome: string | null | undefined): { text: string; tone: Tone } {
-  return (outcome ? OUTCOME_VIEW[outcome] : undefined) ?? { text: 'unbekannt', tone: 'muted' };
+  return (outcome ? OUTCOME_VIEW[outcome] : undefined) ?? { text: tr("m_a418e69e9fbe"), tone: 'muted' };
 }
 
 /** Round-trip time, only for outcomes that got an answer; otherwise "k. A.". */
@@ -864,16 +867,16 @@ export function rttText(entry: RunResultEntry): string {
   return entry.outcome === 'ok' || entry.outcome === 'nxdomain' ? formatMs(entry.rttMs) : NO_VALUE;
 }
 
-const RUN_STATUS: Record<string, { text: string; tone: Tone }> = {
+const RUN_STATUS: Record<string, { text: string; tone: Tone }> = localized({
   success: { text: 'Diagnose abgeschlossen', tone: 'info' },
   failure: { text: 'Diagnose fehlgeschlagen', tone: 'critical' },
   timeout: { text: 'Diagnose: Zeitüberschreitung', tone: 'warn' },
   cancelled: { text: 'Diagnose abgebrochen', tone: 'warn' },
   skipped_maintenance: { text: 'Diagnose übersprungen (Wartung)', tone: 'muted' },
-};
+});
 
 export function runStatusView(status: string | null | undefined): { text: string; tone: Tone } {
-  return (status ? RUN_STATUS[status] : undefined) ?? { text: 'Ergebnis unbekannt', tone: 'muted' };
+  return (status ? RUN_STATUS[status] : undefined) ?? { text: tr("m_4489499f1e64"), tone: 'muted' };
 }
 
 // ── Settings form ────────────────────────────────────────────────────────
@@ -900,7 +903,7 @@ export function buildSettingsUpdate(s: Settings, d: SettingsDraft): { update: Se
     const text = d.intervalS.trim();
     const n = /^\d{1,6}$/.test(text) ? Number(text) : NaN;
     if (!(n >= INTERVAL_MIN_S && n <= INTERVAL_MAX_S)) {
-      return { update: {}, error: `Das Intervall muss eine ganze Zahl von ${INTERVAL_MIN_S} bis ${INTERVAL_MAX_S} Sekunden sein.` };
+      return { update: {}, error: tr("m_4fca8e759ab1", { p0: INTERVAL_MIN_S, p1: INTERVAL_MAX_S }) };
     }
     update.interval_s = n;
   }

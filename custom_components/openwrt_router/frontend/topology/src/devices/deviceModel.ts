@@ -1,3 +1,4 @@
+import { getLocale, localized } from "../i18n/index.ts";
 /**
  * Pure logic for the device pictures in the topology (TL-SG3424 switch,
  * Cudy WR3000 gateway): which picture fits a model, which LED is lit and
@@ -50,8 +51,8 @@ export function switchThroughputBps(ports: readonly SwitchPort[], reachable: boo
 /** "12,3 Mbit/s", "850 kbit/s", "0 bit/s". */
 export function rateText(bps: number | null | undefined): string {
   if (bps == null || !Number.isFinite(bps)) return '–';
-  if (bps >= 1e9) return `${(bps / 1e9).toFixed(2).replace('.', ',')} Gbit/s`;
-  if (bps >= 1e6) return `${(bps / 1e6).toFixed(1).replace('.', ',')} Mbit/s`;
+  if (bps >= 1e9) return `${(bps / 1e9).toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Gbit/s`;
+  if (bps >= 1e6) return `${(bps / 1e6).toLocaleString(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mbit/s`;
   if (bps >= 1e3) return `${Math.round(bps / 1e3)} kbit/s`;
   return `${Math.round(bps)} bit/s`;
 }
@@ -61,14 +62,14 @@ export function rateText(bps: number | null | undefined): string {
 export type CudyLedKey = 'status' | 'internet' | 'wan' | 'wifi2' | 'wifi5' | 'lan';
 
 /** The six blue LEDs in device order (read from /sys/class/leds on the gateway). */
-export const CUDY_LEDS: ReadonlyArray<{ key: CudyLedKey; label: string; text: string }> = [
+export const CUDY_LEDS: ReadonlyArray<{ key: CudyLedKey; label: string; text: string }> = localized([
   { key: 'status', label: 'SYS', text: 'System' },
   { key: 'internet', label: 'Internet', text: 'Internet' },
   { key: 'wan', label: 'WAN', text: 'WAN' },
   { key: 'wifi2', label: '2.4G', text: 'WLAN 2,4 GHz' },
   { key: 'wifi5', label: '5G', text: 'WLAN 5 GHz' },
   { key: 'lan', label: 'LAN', text: 'LAN' },
-];
+]);
 
 /**
  * State of each gateway LED from what the panel already knows:

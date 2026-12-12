@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * TimeMachineView — Enterprise sub-tab "Zeitreise" (Network Time Machine,
  * read only).
@@ -35,30 +37,33 @@
  */
 
 import React, { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react';
+import { CompareContainer, StateContainer } from './TimeMachineState';
 import {
-  CLIENTS_OFF_HOW, CLIENTS_OFF_TITLE, CLIENTS_PRIVACY, CUSTOM_WINDOW, CUT_TEXT, DEFAULT_FILTERS, DEFAULT_SESSION_FILTERS,
-  EMPTY_TEXT, HIDDEN_ONLY_TEXT, LIST_INIT, LOADING_TEXT, NO_SOURCE_TEXT, PARTIAL_TEXT, POLL_MIN_MS,
-  RECORDING_OFF, RECORDING_ON, RESTART_TEXT, SPANS_CUT_TEXT, SESSIONS_CUT_TEXT, SESSIONS_EMPTY_TEXT, SESSIONS_LOADING_TEXT,
-  SESSIONS_VIEW_TITLE, SESSION_LIST_INIT, SEVERITY_FILTERS, SOURCES_NEWEST, SOURCES_TITLE, SOURCE_IDS, SPANS_TITLE,
-  TIMELINE_VIEW_TITLE, WINDOWS,
-  adminOnlySources, askedFilters, bandText, clientLabel, clientOptions, clientsOff, countText, customWindowText, dayGroups,
-  filterKey, firstQuery, firstSessionQuery, groupText, groupsOf, isoUtc, listReducer, olderQuery, olderSessionQuery,
-  omittedText, rememberClients, rememberMarkClients, rememberRouters, rememberSessionRouters, roamText,
-  routerText, sessionDays, sessionDurationText, sessionFilterKey, sessionReducer, shouldPoll,
-  shouldPollSessions, sourcePill, sourceText, timeText, unavailableText,
-  visibleMarks,
-  type ClientNames, type ListState, type RouterNames, type SessionListState,
+	CLIENTS_OFF_HOW, CLIENTS_OFF_TITLE, CLIENTS_PRIVACY, CUSTOM_WINDOW, CUT_TEXT, DEFAULT_FILTERS, DEFAULT_SESSION_FILTERS,
+	EMPTY_TEXT, HIDDEN_ONLY_TEXT, LIST_INIT, LOADING_TEXT, NO_SOURCE_TEXT, PARTIAL_TEXT, POLL_MIN_MS,
+	RECORDING_OFF, RECORDING_ON, RESTART_TEXT,
+	SESSIONS_CUT_TEXT, SESSIONS_EMPTY_TEXT, SESSIONS_LOADING_TEXT,
+	SESSIONS_VIEW_TITLE, SESSION_LIST_INIT, SEVERITY_FILTERS, SOURCES_NEWEST, SOURCES_TITLE, SOURCE_IDS,
+	SPANS_CUT_TEXT,
+	SPANS_TITLE,
+	TIMELINE_VIEW_TITLE, WINDOWS,
+	adminOnlySources, askedFilters, bandText, clientLabel, clientOptions, clientsOff, countText, customWindowText, dayGroups,
+	filterKey, firstQuery, firstSessionQuery, groupText, groupsOf, isoUtc, listReducer, olderQuery, olderSessionQuery,
+	omittedText, rememberClients, rememberMarkClients, rememberRouters, rememberSessionRouters, roamText,
+	routerText, sessionDays, sessionDurationText, sessionFilterKey, sessionReducer, shouldPoll,
+	shouldPollSessions, sourcePill, sourceText, timeText, unavailableText,
+	visibleMarks,
+	type ClientNames, type ListState, type RouterNames, type SessionListState,
 } from './tmLogic.ts';
 import {
-  COMPARE_VIEW_TITLE, EXPORT_CONFIRM_TEXT, EXPORT_FILENAME, STATE_VIEW_TITLE, activeIn, dialogFocus, dialogKey, exportEmptyText,
-  exportOmittedText, focusLost,
+	COMPARE_VIEW_TITLE, EXPORT_CONFIRM_TEXT, EXPORT_FILENAME, STATE_VIEW_TITLE, activeIn, dialogFocus, dialogKey, exportEmptyText,
+	exportOmittedText, focusLost,
 } from './tmState.ts';
 import type { CustomWindow, ExportFile, Filters, Mark, Session, SessionFilters, TimelineQuery, TmApi } from './tmTypes';
 import {
-  Chip, ClientFilterContext, ClientLabel, ErrorBox, Frame, JumpContext, MarkRow, OffBox, RouterSelect, Spinner,
-  pageVisible, saveBlob, type JumpApi,
+	Chip, ClientFilterContext, ClientLabel, ErrorBox, Frame, JumpContext, MarkRow, OffBox, RouterSelect, Spinner,
+	pageVisible, saveBlob, type JumpApi,
 } from './tmUi';
-import { CompareContainer, StateContainer } from './TimeMachineState';
 
 export { Frame, MarkRow };
 
@@ -69,10 +74,11 @@ export type TmView = 'timeline' | 'state' | 'compare' | 'sessions';
 // ── Pieces ───────────────────────────────────────────────────────────────
 
 function RestartNotice({ onDismiss }: { onDismiss: () => void }) {
+  useLanguage();
   return (
     <div className="cfg-notice cfg-notice--info tm-restart" role="status">
       <span>{RESTART_TEXT}</span>
-      <button type="button" className="diag-btn cfg-btn" onClick={onDismiss}>Ausblenden</button>
+      <button type="button" className="diag-btn cfg-btn" onClick={onDismiss}>{tr("m_042fae8a9e4a")}</button>
     </div>
   );
 }
@@ -82,8 +88,9 @@ function RestartNotice({ onDismiss }: { onDismiss: () => void }) {
  * for administrators. Wraps to two rows of two at 360 px (timemachine.css).
  */
 export function ViewSwitch({ view, onView, isAdmin = true }: { view: TmView; onView: (v: TmView) => void; isAdmin?: boolean }) {
+  useLanguage();
   return (
-    <div className="tm-chips tm-views" role="group" aria-label="Ansicht">
+    <div className="tm-chips tm-views" role="group" aria-label={tr("m_a6d6105cf99c")}>
       <Chip on={view === 'timeline'} onClick={() => onView('timeline')}>{TIMELINE_VIEW_TITLE}</Chip>
       <Chip on={view === 'state'} onClick={() => onView('state')}>{STATE_VIEW_TITLE}</Chip>
       <Chip on={view === 'compare'} onClick={() => onView('compare')}>{COMPARE_VIEW_TITLE}</Chip>
@@ -93,6 +100,7 @@ export function ViewSwitch({ view, onView, isAdmin = true }: { view: TmView; onV
 }
 
 function SourceRow({ state }: { state: ListState }) {
+  useLanguage();
   const sources = state.head?.sources ?? [];
   if (!sources.length) return null;
   return (
@@ -100,15 +108,15 @@ function SourceRow({ state }: { state: ListState }) {
       <h3 className="cfg-subtitle tm-sources__title">
         {SOURCES_TITLE}{state.older && <span className="tm-sources__newest"> {SOURCES_NEWEST}</span>}
       </h3>
-      <ul className="tm-sources" aria-label="Quellen">
-        {sources.map(s => {
+      <ul className="tm-sources" aria-label={tr("m_c7860048458f")}>
+        {translateMessage(sources.map(s => {
           const p = sourcePill(s);
           return (
-            <li key={s.id} className={`cfg-badge cfg-badge--${p.tone} tm-pill`} title={p.title}>
-              <span className="tm-pill__name">{p.name}</span>: {p.text}
+            <li key={s.id} className={`cfg-badge cfg-badge--${p.tone} tm-pill`} title={translateMessage(p.title)}>
+              <span className="tm-pill__name">{p.name}</span>: {translateMessage(p.text)}
             </li>
           );
-        })}
+        }))}
       </ul>
     </div>
   );
@@ -117,17 +125,18 @@ function SourceRow({ state }: { state: ListState }) {
 function WindowChips({ value, custom, onChange, onClearCustom }: {
   value: string; custom?: CustomWindow | null; onChange: (id: string) => void; onClearCustom?: () => void;
 }) {
+  useLanguage();
   const own = value === CUSTOM_WINDOW && custom;
   return (
     <div className="tm-filter">
-      <span className="tm-filter__name">Zeitfenster</span>
+      <span className="tm-filter__name">{tr("m_85f012d6f2cb")}</span>
       <div className="tm-chips">
         {WINDOWS.map(w => <Chip key={w.id} on={value === w.id} onClick={() => onChange(w.id)}>{w.label}</Chip>)}
         {own && (
           <span className="tm-own" role="status">
             <span className="tm-own__text">{customWindowText(custom)}</span>
-            <button type="button" className="diag-btn cfg-btn tm-own__close" aria-label="Eigenes Fenster schließen, zurück zu 24 Stunden"
-              title="Zurück zu 24 Stunden" onClick={onClearCustom}>×</button>
+            <button type="button" className="diag-btn cfg-btn tm-own__close" aria-label={tr("m_4d5f96d010d7")}
+              title={tr("m_5033b00f2edf")} onClick={onClearCustom}>×</button>
           </span>
         )}
       </div>
@@ -150,29 +159,30 @@ export interface FilterBarProps {
 }
 
 export function FilterBar({ filters, adminOnly, routers, groups, hidden, shown, total, onFilters, onToggleGroup, clients = null }: FilterBarProps) {
+  useLanguage();
   const toggleSource = (id: string) => {
     const off = filters.sourcesOff.includes(id) ? filters.sourcesOff.filter(s => s !== id) : [...filters.sourcesOff, id];
     onFilters({ ...filters, sourcesOff: off });
   };
   return (
-    <div className="tm-filters" role="group" aria-label="Filter der Zeitleiste">
+    <div className="tm-filters" role="group" aria-label={tr("m_f18ce51ab015")}>
       <WindowChips value={filters.window} custom={filters.custom} onChange={window => onFilters({ ...filters, window, custom: null })}
         onClearCustom={() => onFilters({ ...filters, window: DEFAULT_FILTERS.window, custom: null })} />
       <div className="tm-filter">
-        <span className="tm-filter__name">Quelle</span>
+        <span className="tm-filter__name">{tr("m_0378894a522e")}</span>
         <div className="tm-chips">
           {SOURCE_IDS.map(id => {
             const locked = adminOnly.includes(id);
             return (
               <Chip key={id} on={!locked && !filters.sourcesOff.includes(id)} disabled={locked} onClick={() => toggleSource(id)}>
-                {sourceText(id)}{locked && <span className="tm-chip__note"> · nur für Administratoren</span>}
+                {sourceText(id)}{locked && <span className="tm-chip__note">{tr("m_6395aa3c9154")}</span>}
               </Chip>
             );
           })}
         </div>
       </div>
       <div className="tm-filter">
-        <span className="tm-filter__name">Schwere</span>
+        <span className="tm-filter__name">{tr("m_cf94f168064a")}</span>
         <div className="tm-chips">
           {SEVERITY_FILTERS.map(s => (
             <Chip key={s.id} on={filters.severity === s.id} onClick={() => onFilters({ ...filters, severity: s.id })}>{s.label}</Chip>
@@ -183,7 +193,7 @@ export function FilterBar({ filters, adminOnly, routers, groups, hidden, shown, 
       {clients && <ClientSelect value={filters.client} clients={clients} onChange={client => onFilters({ ...filters, client })} />}
       {groups.length > 0 && (
         <div className="tm-filter">
-          <span className="tm-filter__name">Art</span>
+          <span className="tm-filter__name">{tr("m_75df3579c730")}</span>
           <div className="tm-chips">
             {groups.map(g => (
               <Chip key={g} on={!hidden.includes(g)} onClick={() => onToggleGroup(g)}>{groupText(g)}</Chip>
@@ -197,13 +207,14 @@ export function FilterBar({ filters, adminOnly, routers, groups, hidden, shown, 
 }
 
 function ClientSelect({ value, clients, onChange }: { value: string | null; clients: ClientNames; onChange: (c: string | null) => void }) {
+  useLanguage();
   const options = clientOptions(clients);
   if (value && !options.some(o => o.value === value)) options.push({ value, label: clientLabel(value, null) });
   return (
     <label className="tm-filter tm-field">
-      <span className="tm-filter__name">Client</span>
+      <span className="tm-filter__name">{tr("m_0c77fe09ab33")}</span>
       <select value={value ?? ''} onChange={e => onChange(e.target.value || null)}>
-        <option value="">Alle Clients</option>
+        <option value="">{tr("m_6abbd2cb94d8")}</option>
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </label>
@@ -254,6 +265,7 @@ export function exportStep(file: Pick<ExportFile, 'status' | 'reason' | 'marks' 
 export function ExportBox({ state, onAsk, onConfirm, onCancel, onNext }: {
   state: ExportState; onAsk: () => void; onConfirm: () => void; onCancel: () => void; onNext: () => void;
 }) {
+  useLanguage();
   const trigger = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -302,20 +314,20 @@ export function ExportBox({ state, onAsk, onConfirm, onCancel, onNext }: {
       {!state.confirm && (
         // aria-disabled, not disabled, while busy: the focus comes back to it after the confirmation
         <button type="button" className="diag-btn cfg-btn" ref={trigger} aria-disabled={state.busy || undefined}
-          onClick={() => { if (!state.busy) onAsk(); }}>Exportieren</button>
+          onClick={() => { if (!state.busy) onAsk(); }}>{tr("m_c940a378a142")}</button>
       )}
       {state.confirm && (
         // tabIndex -1 (browser check): a tap on its text focuses the dialog itself, so its keys stay here; not in the Tab order
-        <div className="cfg-notice cfg-notice--info tm-export__ask" role="alertdialog" aria-label="Export bestätigen"
+        <div className="cfg-notice cfg-notice--info tm-export__ask" role="alertdialog" aria-label={tr("m_70ff6b13ecf6")}
           aria-modal="true" aria-describedby={textId} tabIndex={-1} ref={dialog} onKeyDown={onKey}>
           <span id={textId}>{EXPORT_CONFIRM_TEXT}</span>
           <span className="tm-export__buttons">
-            <button type="button" className="diag-btn cfg-btn" disabled={state.busy} onClick={onConfirm}>Exportieren</button>
-            <button type="button" className="diag-btn cfg-btn" ref={cancel} onClick={onCancel}>Abbrechen</button>
+            <button type="button" className="diag-btn cfg-btn" disabled={state.busy} onClick={onConfirm}>{tr("m_c940a378a142")}</button>
+            <button type="button" className="diag-btn cfg-btn" ref={cancel} onClick={onCancel}>{tr("m_f7ff1178af20")}</button>
           </span>
         </div>
       )}
-      {state.busy && <span className="cfg-spinner"><span className="cfg-spinner__dot" />Export läuft …</span>}
+      {state.busy && <span className="cfg-spinner"><span className="cfg-spinner__dot" />{tr("m_238b04e6f7d9")}</span>}
       {state.error !== null && <ErrorBox of="export" error={state.error} />}
       {state.empty && state.error === null && !state.busy && (
         <span className="cfg-hint tm-export__empty" role="status">{state.empty}</span>
@@ -323,13 +335,13 @@ export function ExportBox({ state, onAsk, onConfirm, onCancel, onNext }: {
       {state.saved !== null && !state.empty && state.error === null && !state.busy && (
         <span className="cfg-hint tm-export__done" role="status">
           {state.next
-            ? `Seite ${state.saved} gespeichert. Der Export ist gekürzt; die nächste Seite folgt mit „Weitere Seite exportieren“.`
-            : `Export gespeichert${state.saved > 1 ? ` (Seite ${state.saved})` : ''}.`}
+            ? tr("m_85fe3f4339f8", { p0: state.saved })
+            : tr("m_11c2eacda908", { p0: state.saved > 1 ? ` (Seite ${state.saved})` : '' })}
           {omitted && ` ${omitted}`}
         </span>
       )}
       {state.next && !state.busy && (
-        <button type="button" className="diag-btn cfg-btn" onClick={onNext}>Weitere Seite exportieren</button>
+        <button type="button" className="diag-btn cfg-btn" onClick={onNext}>{tr("m_44c81a8620b9")}</button>
       )}
     </div>
   );
@@ -360,6 +372,7 @@ export function TimeMachineScreen({
   state, filters, hidden, routers, nowMs, viewSwitch, onFilters, onToggleGroup, onRefresh, onMore, onDismiss,
   isAdmin = false, clients, exportState, onExport,
 }: ScreenProps) {
+  useLanguage();
   const head = state.head;
   const off = head?.status === 'off';
   const adminOnly = adminOnlySources(head);
@@ -417,8 +430,8 @@ export function TimeMachineScreen({
         {state.moreError !== null && <ErrorBox error={state.moreError} onRetry={onMore} />}
         {!noSource && !firstLoad && state.nextCursor !== null && !state.cursorRefused && (
           <div className="tm-more">
-            <button type="button" className="diag-btn cfg-btn" disabled={state.loadingMore} onClick={onMore}>Ältere laden</button>
-            {state.loadingMore && <span className="cfg-spinner"><span className="cfg-spinner__dot" />lädt …</span>}
+            <button type="button" className="diag-btn cfg-btn" disabled={state.loadingMore} onClick={onMore}>{tr("m_b477f11241b3")}</button>
+            {state.loadingMore && <span className="cfg-spinner"><span className="cfg-spinner__dot" />{tr("m_be8bdcd077a2")}</span>}
           </div>
         )}
         {!noSource && state.nextCursor === null && state.truncated && <div className="cfg-hint tm-cut" role="note">{CUT_TEXT}</div>}
@@ -438,6 +451,7 @@ export function TimeMachineScreen({
 
 /** Intervals that began before the window (the first page's `spanning`), on top, start as date and time. */
 function SpansBlock({ marks, cut, nowMs }: { marks: readonly Mark[]; cut: boolean; nowMs: number }) {
+  useLanguage();
   if (!marks.length && !cut) return null;
   return (
     <section className="tm-day tm-spans" aria-label={SPANS_TITLE}>
@@ -453,10 +467,11 @@ function SpansBlock({ marks, cut, nowMs }: { marks: readonly Mark[]; cut: boolea
 }
 
 function TimelineList({ marks, total, spans, nowMs }: { marks: readonly Mark[]; total: number; spans: number; nowMs: number }) {
+  useLanguage();
   if (!marks.length) {
     // the block above alone: no "no marks" line under running intervals
     if (!total && spans) return null;
-    return <div className="cfg-empty tm-empty">{total || spans ? 'Keine Marken der gewählten Arten.' : EMPTY_TEXT}</div>;
+    return <div className="cfg-empty tm-empty">{total || spans ? tr("m_834fe2c4a9f4") : EMPTY_TEXT}</div>;
   }
   return (
     <div className="tm-list">
@@ -475,6 +490,7 @@ function TimelineList({ marks, total, spans, nowMs }: { marks: readonly Mark[]; 
 // ── Sessions screen (pure: everything from props) ────────────────────────
 
 function SessionRow({ x }: { x: Session }) {
+  useLanguage();
   const iso = isoUtc(x.ts);
   const band = bandText(x.band);
   const roam = roamText(x.params);
@@ -485,10 +501,10 @@ function SessionRow({ x }: { x: Session }) {
       <span className="tm-session__dur">{sessionDurationText(x)}</span>
       <span className="tm-session__client">
         <ClientLabel client={x.client} name={x.clientName} />
-        {x.derived && <span className="cfg-badge cfg-badge--info">abgeleitet</span>}
+        {x.derived && <span className="cfg-badge cfg-badge--info">{tr("m_daede5c39d50")}</span>}
       </span>
       <span className="tm-session__router" title={router}>{router}</span>
-      <span className="tm-session__band">{band ?? 'Band unbekannt'}</span>
+      <span className="tm-session__band">{band ?? tr("m_4caf48fbaf74")}</span>
       <span className="tm-session__roam">{roam ?? ''}</span>
     </li>
   );
@@ -508,6 +524,7 @@ export interface SessionsScreenProps {
 }
 
 export function SessionsScreen({ state, filters, routers, clients, nowMs, viewSwitch, onFilters, onRefresh, onMore, onDismiss }: SessionsScreenProps) {
+  useLanguage();
   const head = state.head;
   const options = clientOptions(clients);
   if (filters.client && !options.some(o => o.value === filters.client)) {
@@ -521,11 +538,11 @@ export function SessionsScreen({ state, filters, routers, clients, nowMs, viewSw
       return <Spinner text={SESSIONS_LOADING_TEXT} />;
     }
     const error = state.error !== null && <ErrorBox of="sessions" error={state.error} onRetry={onRefresh} />;
-    if (head.status === 'off') return <>{error}<OffBox /></>;
+    if (head.status === 'off') return <>{translateMessage(error)}<OffBox /></>;
     if (head.status === 'clients_off') {
       return (
         <>
-          {error}
+          {translateMessage(error)}
           <div className="cfg-notice cfg-notice--info tm-off tm-clients-off" role="status">
             <strong>{CLIENTS_OFF_TITLE}</strong>
             <span>{CLIENTS_OFF_HOW}</span>
@@ -537,25 +554,25 @@ export function SessionsScreen({ state, filters, routers, clients, nowMs, viewSw
     if (head.status !== 'ok') {
       return (
         <>
-          {error}
+          {translateMessage(error)}
           <div className="cfg-notice cfg-notice--warn tm-unavailable" role="status">{unavailableText(head.reason)}</div>
         </>
       );
     }
     return (
       <>
-        <div className="tm-filters" role="group" aria-label="Filter der Client-Sitzungen">
+        <div className="tm-filters" role="group" aria-label={tr("m_494314c0c924")}>
           <WindowChips value={filters.window} onChange={window => onFilters({ ...filters, window })} />
           <RouterSelect value={filters.routerId} routers={routers} onChange={routerId => onFilters({ ...filters, routerId })} />
           <label className="tm-filter tm-field">
-            <span className="tm-filter__name">Client</span>
+            <span className="tm-filter__name">{tr("m_0c77fe09ab33")}</span>
             <select value={filters.client ?? ''} onChange={e => onFilters({ ...filters, client: e.target.value || null })}>
-              <option value="">Alle Clients</option>
+              <option value="">{tr("m_6abbd2cb94d8")}</option>
               {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </label>
         </div>
-        {error}
+        {translateMessage(error)}
         {state.restarted && <RestartNotice onDismiss={onDismiss ?? (() => {})} />}
         <div className="cfg-hint tm-recording" role="note">{head.recording ? RECORDING_ON : RECORDING_OFF}</div>
         {state.loading && state.sessions.length > 0 && <Spinner text={SESSIONS_LOADING_TEXT} />}
@@ -576,8 +593,8 @@ export function SessionsScreen({ state, filters, routers, clients, nowMs, viewSw
         {state.moreError !== null && <ErrorBox of="sessions" error={state.moreError} onRetry={onMore} />}
         {!firstLoad && state.nextCursor !== null && !state.cursorRefused && (
           <div className="tm-more">
-            <button type="button" className="diag-btn cfg-btn" disabled={state.loadingMore} onClick={onMore}>Ältere laden</button>
-            {state.loadingMore && <span className="cfg-spinner"><span className="cfg-spinner__dot" />lädt …</span>}
+            <button type="button" className="diag-btn cfg-btn" disabled={state.loadingMore} onClick={onMore}>{tr("m_b477f11241b3")}</button>
+            {state.loadingMore && <span className="cfg-spinner"><span className="cfg-spinner__dot" />{tr("m_be8bdcd077a2")}</span>}
           </div>
         )}
         {state.nextCursor === null && state.truncated && <div className="cfg-hint tm-cut" role="note">{SESSIONS_CUT_TEXT}</div>}
@@ -608,6 +625,7 @@ export interface WindowRequest {
 export function TimelineContainer({ api, active, viewSwitch, isAdmin = false, request = null }: {
   api: TmApi; active: boolean; viewSwitch?: React.ReactNode; isAdmin?: boolean; request?: WindowRequest | null;
 }) {
+  useLanguage();
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [hidden, setHidden] = useState<string[]>([]);
   const [routers, setRouters] = useState<RouterNames>({});
@@ -757,6 +775,7 @@ export function TimelineContainer({ api, active, viewSwitch, isAdmin = false, re
 
 /** The client sessions: loads and polls only while `active`. */
 export function SessionsContainer({ api, active, viewSwitch }: { api: TmApi; active: boolean; viewSwitch?: React.ReactNode }) {
+  useLanguage();
   const [filters, setFilters] = useState<SessionFilters>(DEFAULT_SESSION_FILTERS);
   const [routers, setRouters] = useState<RouterNames>({});
   const [clients, setClients] = useState<ClientNames>({});
@@ -850,6 +869,7 @@ export function SessionsContainer({ api, active, viewSwitch }: { api: TmApi; act
  * opens another Enterprise tab (register.ts binds it to the registry).
  */
 export function TimeMachineView({ api, isAdmin = false, jump = null }: { api: TmApi; isAdmin?: boolean; jump?: JumpApi | null }) {
+  useLanguage();
   const [view, setView] = useState<TmView>('timeline');
   const [opened, setOpened] = useState<Record<TmView, boolean>>({ timeline: true, state: false, compare: false, sessions: false });
   const [request, setRequest] = useState<WindowRequest | null>(null);

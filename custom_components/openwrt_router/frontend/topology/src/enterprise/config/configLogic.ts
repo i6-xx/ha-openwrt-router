@@ -1,3 +1,4 @@
+import { getLocale, localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * configLogic.ts — pure logic of the Configuration Manager tab (plan 8).
  *
@@ -11,26 +12,26 @@
  */
 
 import type {
-  AclOffer,
-  Approval,
-  Artifact,
-  Capability,
-  Change,
-  ChangeOp,
-  Diff,
-  DriftAck,
-  DriftReport,
-  DriftState,
-  DriftSummary,
-  Overview,
-  RestoreFinding,
-  RestorePlan,
-  RestoreStep,
-  RiskLevel,
-  RouterDetail,
-  RouterRisk,
-  RouterSummary,
-  Version,
+	AclOffer,
+	Approval,
+	Artifact,
+	Capability,
+	Change,
+	ChangeOp,
+	Diff,
+	DriftAck,
+	DriftReport,
+	DriftState,
+	DriftSummary,
+	Overview,
+	RestoreFinding,
+	RestorePlan,
+	RestoreStep,
+	RiskLevel,
+	RouterDetail,
+	RouterRisk,
+	RouterSummary,
+	Version,
 } from './configTypes';
 
 // ── Small parse helpers ──────────────────────────────────────────────────
@@ -76,7 +77,7 @@ export class ConfigApiError extends Error {
     details: { state?: string; reason?: string },
     retryAfter: number | null,
   ) {
-    super(`config api ${status ?? '-'} ${code || 'unknown'}`);
+    super(tr("m_df144a7e8998", { p0: status ?? '-', p1: code || 'unknown' }));
     this.name = 'ConfigApiError';
     this.status = status;
     this.code = code;
@@ -88,7 +89,7 @@ export class ConfigApiError extends Error {
 
 // ── Labels ───────────────────────────────────────────────────────────────
 
-export const AREA_LABEL: Record<string, string> = {
+export const AREA_LABEL: Record<string, string> = localized({
   mgmt_ip: 'Management-IP',
   vlan: 'VLAN',
   interface: 'Schnittstellen / Uplink',
@@ -101,79 +102,79 @@ export const AREA_LABEL: Record<string, string> = {
   services: 'Dienste',
   system: 'System',
   other: 'Sonstiges',
-};
+});
 
 /** Areas whose changes can cut HA off the router; always marked (Management-IP, VLAN, Firewall, SSH, Uplink). */
 export const CRITICAL_AREAS: ReadonlySet<string> = new Set(['mgmt_ip', 'vlan', 'firewall', 'ssh', 'interface']);
 
-export const RISK_LABEL: Record<string, string> = {
+export const RISK_LABEL: Record<string, string> = localized({
   critical: 'Kritisch', high: 'Hoch', medium: 'Mittel', low: 'Niedrig', none: 'Aus',
-};
+});
 
-export const OP_LABEL: Record<ChangeOp, string> = {
+export const OP_LABEL: Record<ChangeOp, string> = localized({
   added: 'hinzugefügt', removed: 'entfernt', changed: 'geändert',
   reordered: 'umsortiert', not_comparable: 'nicht vergleichbar',
-};
+});
 
-export const REASON_LABEL: Record<string, string> = {
+export const REASON_LABEL: Record<string, string> = localized({
   manual: 'Manuell', scheduled: 'Geplant', pre_firmware_update: 'Vor Firmware-Update',
   release_change: 'Release-Wechsel', pre_restore: 'Vor Wiederherstellung', pre_change: 'Vor Änderung',
   drift: 'Drift', incident: 'Vorfall', migration: 'Migration', import: 'Import',
-};
+});
 
-export const TYPE_LABEL: Record<string, string> = {
+export const TYPE_LABEL: Record<string, string> = localized({
   full_archive: 'Vollarchiv', uci_snapshot: 'UCI-Snapshot', partial: 'Teilweise',
-};
+});
 
-export const VERSION_STATUS_LABEL: Record<string, string> = {
+export const VERSION_STATUS_LABEL: Record<string, string> = localized({
   ok: 'OK', partial: 'Unvollständig', failed: 'Fehlgeschlagen',
-};
+});
 
-export const VALIDATION_LABEL: Record<string, string> = {
+export const VALIDATION_LABEL: Record<string, string> = localized({
   ok: 'Geprüft', valid: 'Geprüft', unverified: 'Nicht geprüft', invalid: 'Ungültig',
   corrupt: 'Beschädigt', missing: 'Datei fehlt', failed: 'Fehlgeschlagen',
-};
+});
 
-export const ROUTER_STATE_LABEL: Record<RouterViewState, string> = {
+export const ROUTER_STATE_LABEL: Record<RouterViewState, string> = localized({
   disabled: 'Ausgeschaltet', running: 'Backup läuft', blocked: 'Zugriff fehlt', failed: 'Fehlgeschlagen',
   never: 'Noch kein Backup', drift: 'Drift offen', partial: 'Unvollständig', ok: 'OK',
-};
+});
 
-export const DRIFT_STATE_LABEL: Record<string, string> = {
+export const DRIFT_STATE_LABEL: Record<string, string> = localized({
   open: 'Offen', drifted: 'Offen', acknowledged: 'Bestätigt', known: 'Als bekannt markiert',
   clean: 'Keine Abweichung', none: 'Keine Abweichung', unknown: 'Unbekannt',
-};
+});
 
-export const COMPARISON_LABEL: Record<string, string> = {
+export const COMPARISON_LABEL: Record<string, string> = localized({
   complete: 'vollständig', partial: 'teilweise', unknown: 'nicht vertrauenswürdig',
-};
+});
 
-export const APPROVAL_ACTION_LABEL: Record<string, string> = {
+export const APPROVAL_ACTION_LABEL: Record<string, string> = localized({
   export: 'Export', acl_deploy: 'ACL verteilen', ssh_pin_confirm: 'SSH-Host-Key bestätigen',
   ssh_pin_reset: 'SSH-Host-Key vergessen',
-};
+});
 
-export const APPROVAL_STATUS_LABEL: Record<string, string> = {
+export const APPROVAL_STATUS_LABEL: Record<string, string> = localized({
   pending: 'Wartet auf Freigabe', approved: 'Freigegeben', rejected: 'Abgelehnt',
   expired: 'Abgelaufen', used: 'Eingelöst',
-};
+});
 
-export const SSH_PIN_LABEL: Record<string, string> = {
+export const SSH_PIN_LABEL: Record<string, string> = localized({
   pending: 'Ausstehend', confirmed: 'Bestätigt', pinned: 'Bestätigt', ok: 'Bestätigt',
   mismatch: 'Abweichend', none: 'Kein Key gespeichert', unknown: 'Unbekannt',
-};
+});
 
-export const ACTOR_LABEL: Record<string, string> = {
+export const ACTOR_LABEL: Record<string, string> = localized({
   user: 'Benutzer', automation: 'Automation', module: 'Modul', system: 'System',
-};
+});
 
-export const SCHEDULE_LABEL: Record<string, string> = { daily: 'Täglich', off: 'Aus' };
+export const SCHEDULE_LABEL: Record<string, string> = localized({ daily: 'Täglich', off: 'Aus' });
 
 export const INSECURE_TRANSPORT_TEXT =
-  'Kein Archiv über HTTP: Der Router ist ohne TLS eingebunden. Archiv-Backups laufen dann nur über SSH als root mit '
-  + 'bestätigtem Hostkey; ohne diesen Weg schlägt das Backup fehl. Empfohlen: Router-Eintrag auf HTTPS umstellen.';
+  tr("m_de7f6f80f0b1")
+  + tr("m_edccc92ac781");
 
-export const CAP_REASON_TEXT: Record<string, string> = {
+export const CAP_REASON_TEXT: Record<string, string> = localized({
   insecure_transport: INSECURE_TRANSPORT_TEXT,
   'provider:insecure_transport': INSECURE_TRANSPORT_TEXT,
   ok: 'verfügbar',
@@ -193,17 +194,17 @@ export const CAP_REASON_TEXT: Record<string, string> = {
   no_archive: 'Version enthält kein Archiv',
   ssh_pin_pending: 'SSH-Host-Key noch nicht bestätigt',
   ssh_pin_mismatch: 'SSH-Host-Key weicht ab',
-};
+});
 
-export const CAP_LABEL: Record<string, string> = {
+export const CAP_LABEL: Record<string, string> = localized({
   'config.capture': 'Erfassen', 'config.backup': 'Backup', 'config.validate': 'Prüfen',
   'config.diff': 'Vergleich', 'config.drift': 'Drift', 'config.restore_dry_run': 'Restore-Prüfung',
   'config.restore': 'Restore (automatisch)', 'config.export': 'Export',
   'config.cgi_backup': 'Archiv über cgi-io', 'config.ssh_root': 'Archiv über SSH',
   'config.uci_read': 'UCI lesen', 'config.packagelist': 'Paketliste',
-};
+});
 
-export const VERSION_WARNING_TEXT: Record<string, string> = {
+export const VERSION_WARNING_TEXT: Record<string, string> = localized({
   archive_unavailable: 'Kein Archiv möglich, nur UCI-Snapshot',
   archive_warning: 'Archiv mit Auffälligkeiten',
   uci_missing: 'Einzelne UCI-Dateien fehlen',
@@ -213,7 +214,7 @@ export const VERSION_WARNING_TEXT: Record<string, string> = {
   uci_too_large: 'UCI-Daten zu groß',
   uci_archive_mismatch: 'UCI und Archiv weichen ab',
   config_missing_in_archive: 'Konfiguration fehlt im Archiv',
-};
+});
 
 // ── Parsers ──────────────────────────────────────────────────────────────
 
@@ -602,7 +603,7 @@ export function groupChangesByArea(changes: readonly Change[]): ChangeGroup[] {
 
 /** Text of one side of a change; secrets never show a value. */
 export function changeValueText(c: Change, side: 'old' | 'new'): string {
-  if (c.secret) return 'geändert';
+  if (c.secret) return tr("m_1abf4a5e175e");
   const v = side === 'old' ? c.oldText : c.newText;
   return v ?? '–';
 }
@@ -610,10 +611,10 @@ export function changeValueText(c: Change, side: 'old' | 'new'): string {
 // ── Error texts ──────────────────────────────────────────────────────────
 
 export const OPTION_HINT =
-  'Das Konfigurations-Backup ist für diesen Router ausgeschaltet. Einschalten in den Optionen des Routers: '
-  + 'Einstellungen → Geräte & Dienste → OpenWrt Router → Konfigurieren → „Konfigurations-Backup“.';
+  tr("m_29460247081b")
+  + tr("m_8f540f89b98e");
 
-export const ERROR_TEXT: Record<string, string> = {
+export const ERROR_TEXT: Record<string, string> = localized({
   router_not_found: 'Router nicht gefunden. Bitte die Liste aktualisieren.',
   backup_not_found: 'Version nicht gefunden – vielleicht von der Aufbewahrung entfernt.',
   authorization_denied: 'Nur für Administratoren.',
@@ -645,9 +646,9 @@ export const ERROR_TEXT: Record<string, string> = {
   invalid_request: 'Die Anfrage war ungültig.',
   no_token: 'Für den Download fehlt das Zugangstoken. Bitte die Seite neu laden.',
   not_connected: 'Keine Verbindung zu Home Assistant.',
-};
+});
 
-const STATUS_TEXT: Record<number, string> = {
+const STATUS_TEXT: Record<number, string> = localized({
   400: 'Ungültige Anfrage.',
   401: 'Sitzung abgelaufen. Bitte die Seite neu laden.',
   403: 'Nur für Administratoren.',
@@ -662,7 +663,7 @@ const STATUS_TEXT: Record<number, string> = {
   503: 'Der Configuration Manager ist noch nicht bereit.',
   504: 'Zeitüberschreitung.',
   507: 'Der Speicher für Versionen ist voll.',
-};
+});
 
 export type ErrorKind =
   | 'forbidden' | 'gone' | 'unavailable' | 'conflict' | 'disabled' | 'capability'
@@ -695,17 +696,17 @@ export function errorInfo(err: unknown): ErrorInfo {
   if (!(err instanceof ConfigApiError)) {
     const name = (err as { name?: unknown } | null)?.name;
     if (err instanceof TypeError || name === 'AbortError' || name === 'NetworkError') {
-      return { kind: 'network', message: 'Keine Verbindung zu Home Assistant. Bitte erneut versuchen.', retry: true, retryAfter: null };
+      return { kind: 'network', message: tr("m_21e84894d9e6"), retry: true, retryAfter: null };
     }
-    return { kind: 'other', message: 'Unerwarteter Fehler im Panel.', retry: true, retryAfter: null };
+    return { kind: 'other', message: tr("m_0d6f76c655de"), retry: true, retryAfter: null };
   }
   const kind = errorKind(err);
   const retryAfter = err.retryAfter !== null && err.retryAfter > 0 ? Math.ceil(err.retryAfter) : null;
   let message = ERROR_TEXT[err.code] ?? (err.status !== null ? STATUS_TEXT[err.status] : undefined)
-    ?? 'Die Anfrage ist fehlgeschlagen.';
+    ?? tr("m_93ca2efd2192");
   if (kind === 'disabled') message = OPTION_HINT;
   else if (kind === 'rate_limited' && retryAfter !== null) {
-    message = `Zu früh nach dem letzten manuellen Lauf, bitte in ${retryAfter} Sekunden erneut versuchen.`;
+    message = tr("m_3c8346cedad4", { p0: retryAfter });
   } else if (kind === 'capability' && err.details.reason) {
     message = `${message} Grund: ${label(CAP_REASON_TEXT, err.details.reason)}.`;
   }
@@ -732,7 +733,7 @@ export function isAccessFailure(errorClass: string | null, reason: string | null
   return errorClass !== null && ACCESS_ERROR_CLASSES.has(errorClass) && !isTransportFailure(reason);
 }
 
-export const ERROR_CLASS_TEXT: Record<string, string> = {
+export const ERROR_CLASS_TEXT: Record<string, string> = localized({
   permission: 'Dem Router fehlt das Recht für das Backup (rpcd-ACL).',
   not_available: 'Die Backup-Funktion ist auf dem Router nicht verfügbar – meist fehlt das Recht dafür (rpcd-ACL).',
   unreachable: 'Der Router war nicht erreichbar.',
@@ -746,18 +747,18 @@ export const ERROR_CLASS_TEXT: Record<string, string> = {
   storage_error: 'Die Version konnte nicht gespeichert werden.',
   busy: 'Auf dem Router lief gerade ein anderer Vorgang.',
   internal: 'Interner Fehler im Backend.',
-};
+});
 
 /** German text for a failed backup's error class; access problems point to "Zugang". */
 export function failureText(errorClass: string | null, errorReason: string | null = null): string {
-  const base = 'Das letzte Backup ist fehlgeschlagen.';
+  const base = tr("m_d59126855785");
   if (isTransportFailure(errorReason)) {
-    return `${base} ${INSECURE_TRANSPORT_TEXT} Den SSH-Host-Key bestätigt man im Bereich „Zugang“ unten.`;
+    return tr("m_1442e9c81c8b", { p0: base, p1: INSECURE_TRANSPORT_TEXT });
   }
   if (!errorClass) return base;
   const reason = ERROR_CLASS_TEXT[errorClass] ?? `Fehlerart: ${errorClass}.`;
   const hint = isAccessFailure(errorClass, errorReason)
-    ? ' Im Bereich „Zugang“ unten kann das ACL-Angebot angefordert und nach Freigabe auf den Router geschrieben werden.'
+    ? tr("m_05eb2ff03d16")
     : '';
   return `${base} ${reason}${hint}`;
 }
@@ -765,7 +766,7 @@ export function failureText(errorClass: string | null, errorReason: string | nul
 // ── Incomplete runs: warning items in plain text (1.46.1) ────────────────
 
 /** Host-key reasons of the core (warning `ssh_host_key:<reason>`, item `ssh.<reason>`). */
-const HOST_KEY_TEXT: Record<string, string> = {
+const HOST_KEY_TEXT: Record<string, string> = localized({
   pin_pending: 'SSH-Host-Key noch nicht bestätigt',
   pin_refused: 'SSH-Host-Key abgelehnt',
   mismatch: 'SSH-Host-Key weicht vom gespeicherten ab',
@@ -776,10 +777,10 @@ const HOST_KEY_TEXT: Record<string, string> = {
   pin_unavailable: 'kein SSH-Weg (kein Speicher für Host-Keys)',
   no_host_key: 'der Router zeigt keinen SSH-Host-Key',
   refused: 'SSH-Zugriff abgelehnt',
-};
+});
 
 /** Probe causes of an archive path that was not tried (`archive_not_attempted:<path>.<cause>`). */
-const PATH_CAUSE_TEXT: Record<string, string> = {
+const PATH_CAUSE_TEXT: Record<string, string> = localized({
   ...HOST_KEY_TEXT,
   not_probed: 'noch nicht geprüft',
   permission: 'dem Router fehlt das Recht dafür',
@@ -787,12 +788,12 @@ const PATH_CAUSE_TEXT: Record<string, string> = {
   insecure_transport: 'Verbindung ohne TLS (HTTP)',
   unreachable: 'Router nicht erreichbar',
   timeout: 'Zeitüberschreitung beim Router',
-};
+});
 
-const PATH_TEXT: Record<string, string> = { cgi: 'Archiv über cgi-io', ssh: 'Archiv über SSH' };
+const PATH_TEXT: Record<string, string> = localized({ cgi: 'Archiv über cgi-io', ssh: 'Archiv über SSH' });
 
 /** Error classes of an archive path that was tried (`archive_unavailable:<path>.<class>`). */
-const PATH_FAILURE_TEXT: Record<string, string> = {
+const PATH_FAILURE_TEXT: Record<string, string> = localized({
   permission: 'dem Router fehlt das Recht dafür',
   not_available: 'auf dem Router nicht vorhanden',
   'cgi.not_available': 'Paket cgi-io nicht installiert',
@@ -807,18 +808,21 @@ const PATH_FAILURE_TEXT: Record<string, string> = {
   incomplete: 'Übertragung unvollständig',
   invalid: 'Archiv ungültig',
   checksum_mismatch: 'Prüfsumme stimmt nicht',
-};
+});
 
-const SSH_PORT_STEP =
-  'SSH (Port 22) ist von Home Assistant aus nicht erreichbar: auf dem Router freigeben oder das Paket cgi-io installieren.';
+let SSH_PORT_STEP =
+  tr("m_477019f68f98");
+onPanelLanguage(() => { SSH_PORT_STEP = tr("m_477019f68f98"); });
 /** 1.49.3: on a plain HTTP entry cgi-io is refused anyway (archive only over TLS). */
-const SSH_PORT_STEP_HTTP =
-  'SSH (Port 22) ist von Home Assistant aus nicht erreichbar: auf dem Router freigeben.';
+let SSH_PORT_STEP_HTTP =
+  tr("m_dc711c160eac");
+onPanelLanguage(() => { SSH_PORT_STEP_HTTP = tr("m_dc711c160eac"); });
 /** 1.49.3: ssh.timeout covers connection, archive build and transfer, not just the port. */
-const SSH_SLOW_STEP =
-  'SSH antwortet zu langsam oder das Archiv ist zu groß; später erneut versuchen.';
+let SSH_SLOW_STEP =
+  tr("m_0528b1455683");
+onPanelLanguage(() => { SSH_SLOW_STEP = tr("m_0528b1455683"); });
 
-const NEXT_STEP: Record<string, string> = {
+const NEXT_STEP: Record<string, string> = localized({
   'ssh.pin_pending': 'SSH-Host-Key bestätigen (Bereich „Zugang“ unten).',
   'ssh.mismatch': 'SSH-Host-Key prüfen; nur nach einer Neuinstallation den gespeicherten Key vergessen (Bereich „Zugang“).',
   'ssh.permission': 'Für ein Archiv über SSH den Router mit dem Benutzer root einbinden.',
@@ -831,13 +835,13 @@ const NEXT_STEP: Record<string, string> = {
   'cgi.timeout': 'Später erneut sichern.',
   'ssh.unreachable': SSH_PORT_STEP,
   'ssh.timeout': SSH_SLOW_STEP,
-};
+});
 
 /** Error class text when the class came from the SSH archive path, not from the router as a whole. */
-const SSH_PATH_CLASS_TEXT: Record<string, string> = {
+const SSH_PATH_CLASS_TEXT: Record<string, string> = localized({
   unreachable: 'Der Archivweg über SSH (Port 22) war nicht erreichbar; der Router selbst hat geantwortet.',
   timeout: 'Der Archivweg über SSH hat nicht rechtzeitig geantwortet (Verbindung, Archivbau oder Übertragung); der Router selbst hat geantwortet.',
-};
+});
 
 /** True when only the SSH archive path hit `cls` (UCI read fine, cgi not the same class). */
 function onlySshHit(cls: string, warnings: readonly string[]): boolean {
@@ -857,7 +861,7 @@ function nextStepOf(code: string, warnings: readonly string[]): string | undefin
   const key = pathKey(code);
   if (!key) return undefined;
   const [path, cls] = key.split('.', 2);
-  if (path === 'ssh' && cls in SSH_PATH_CLASS_TEXT && !onlySshHit(cls, warnings)) return 'Später erneut sichern.';
+  if (path === 'ssh' && cls in SSH_PATH_CLASS_TEXT && !onlySshHit(cls, warnings)) return tr("m_33430e5bf956");
   if (key === 'ssh.unreachable' && warnings.some(w => pathKey(w) === 'cgi.insecure_transport')) return SSH_PORT_STEP_HTTP;
   return NEXT_STEP[key];
 }
@@ -879,7 +883,7 @@ function pathKey(code: string): string | null {
 /** `archive_unavailable:<path>.<class>`: why a tried archive path gave no archive. */
 function pathFailureText(item: string): string {
   const [path, cls] = item.split('.', 2);
-  const way = PATH_TEXT[path] ?? 'Archiv';
+  const way = PATH_TEXT[path] ?? tr("m_272074399332");
   const why = PATH_FAILURE_TEXT[item] ?? (cls ? PATH_FAILURE_TEXT[cls] : undefined);
   return why ? `${way} fehlgeschlagen: ${why}` : `${way} fehlgeschlagen`;
 }
@@ -889,14 +893,14 @@ export function versionWarningText(code: string): string {
   const [name, item] = splitWarning(code);
   if (name === 'ssh_host_key') {
     const reason = item ? HOST_KEY_TEXT[item] : undefined;
-    return reason ? `SSH nicht genutzt: ${reason}` : 'SSH nicht genutzt (Host-Key)';
+    return reason ? tr("m_fe49813b9d9d", { p0: reason }) : tr("m_1bbb813d6394");
   }
   if (name === 'archive_not_attempted') {
-    if (item === 'requested') return 'Kein Archiv angefordert (nur UCI-Snapshot verlangt)';
+    if (item === 'requested') return tr("m_95ca63e6a5c4");
     const [path, cause] = (item ?? '').split('.', 2);
-    const way = PATH_TEXT[path] ?? 'Archiv';
+    const way = PATH_TEXT[path] ?? tr("m_272074399332");
     const why = cause ? PATH_CAUSE_TEXT[cause] : undefined;
-    return why ? `${way} nicht versucht: ${why}` : `${way} nicht versucht`;
+    return why ? tr("m_ff63afb23484", { p0: way, p1: why }) : tr("m_45aa589013a5", { p0: way });
   }
   if (name === 'archive_unavailable' && item && item.includes('.')) return pathFailureText(item);
   const base = VERSION_WARNING_TEXT[name];
@@ -912,7 +916,7 @@ export interface PartialInfo {
 
 /** Error class, reasons and next steps of an incomplete run (status "Unvollständig"). */
 export function partialInfo(errorClass: string | null, warnings: readonly string[]): PartialInfo {
-  const base = 'Das letzte Backup ist unvollständig.';
+  const base = tr("m_bd71bdb8bdca");
   const cls = errorClass ? ` ${partialClassText(errorClass, warnings)}` : '';
   const steps = warnings.map(w => nextStepOf(w, warnings))
     .filter((s): s is string => s !== undefined);
@@ -925,7 +929,7 @@ export function partialInfo(errorClass: string | null, warnings: readonly string
 
 // ── Restore texts ────────────────────────────────────────────────────────
 
-export const RESTORE_KEY_TEXT: Record<string, string> = {
+export const RESTORE_KEY_TEXT: Record<string, string> = localized({
   restore_blocked: 'Die Wiederherstellung ist blockiert. Erst die blockierenden Befunde klären.',
   restore_not_reversible: 'Eine Wiederherstellung ist nicht automatisch reversibel. Vorher eine aktuelle Sicherung anlegen.',
   restore_prepare_console_failsafe:
@@ -941,9 +945,9 @@ export const RESTORE_KEY_TEXT: Record<string, string> = {
     'Das Archiv setzt Passwörter, SSH-Schlüssel und Zertifikate zurück; Logins und Host-Key können sich ändern.',
   'config.restore.manual_upload':
     'Das Archiv von Hand einspielen: LuCI „System → Sichern/Aktualisieren → Sicherung wiederherstellen“ oder sysupgrade -r <datei>.',
-};
+});
 
-export const FINDING_TEXT: Record<string, string> = {
+export const FINDING_TEXT: Record<string, string> = localized({
   archive_invalid: 'Das Archiv ist ungültig.',
   checksum_mismatch: 'Die Prüfsumme des Archivs stimmt nicht.',
   checksum_unverified: 'Die Prüfsumme wurde noch nicht geprüft.',
@@ -960,25 +964,25 @@ export const FINDING_TEXT: Record<string, string> = {
   inventory_partial: 'Die Bestandsaufnahme des Routers ist unvollständig.',
   insufficient_space: 'Auf dem Router ist zu wenig Platz.',
   lockout_risk: 'Gefahr, sich auszusperren (Zugang, Management-IP oder Firewall-Eingang ändern sich).',
-};
+});
 
-export const WARNING_TEXT: Record<string, string> = {
+export const WARNING_TEXT: Record<string, string> = localized({
   snapshot_stale: 'Der Vergleich mit dem aktuellen Stand ist nicht mehr frisch.',
   snapshot_age_unknown: 'Das Alter des Vergleichsstands ist unbekannt.',
   config_not_comparable: 'Einzelne Konfigurationen ließen sich nicht vergleichen.',
   access_files_overwritten: 'Passwörter, SSH-Schlüssel oder TLS-Schlüssel werden überschrieben – der Login kann sich ändern.',
   restore_not_reversible: 'Nicht automatisch reversibel.',
-};
+});
 
-const STEP_ACTION_TEXT: Record<string, string> = {
+const STEP_ACTION_TEXT: Record<string, string> = localized({
   archive_restore: 'Archiv von Hand einspielen (LuCI oder sysupgrade -r)',
   reboot: 'Der Router startet neu',
   uci_set: 'UCI-Wert setzen',
   uci_delete: 'UCI-Wert löschen',
-};
+});
 
 export function restoreKeyText(key: string): string {
-  return RESTORE_KEY_TEXT[key] ?? `Weiterer Hinweis (${key}).`;
+  return RESTORE_KEY_TEXT[key] ?? tr("m_20454c2a56fa", { p0: key });
 }
 
 export function stepText(s: RestoreStep): string {
@@ -1018,7 +1022,7 @@ export function restoreImpact(plan: RestorePlan): RestoreImpact {
 }
 
 /** Checklist after a manual restore (plan 7.7 step 5). */
-export const VERIFY_CHECKLIST: readonly string[] = [
+export const VERIFY_CHECKLIST: readonly string[] = localized([
   'Router antwortet wieder (Ping oder LuCI-Anmeldung).',
   'Management-IP und Zugang (SSH/LuCI) sind wie erwartet.',
   'WAN bzw. Uplink ist verbunden, Internet erreichbar.',
@@ -1026,7 +1030,7 @@ export const VERIFY_CHECKLIST: readonly string[] = [
   'VLANs und Firewall-Zonen verhalten sich wie vorher.',
   'Die Integration in Home Assistant ist wieder verbunden.',
   'In dieser Ansicht „Drift jetzt prüfen“ auslösen und das Ergebnis ansehen.',
-];
+]);
 
 // ── Export flow (R13 → R15 → R17) ────────────────────────────────────────
 
@@ -1175,7 +1179,7 @@ export function formatTime(iso: string | null): string {
   if (!iso) return '–';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '–';
-  return d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+  return d.toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' });
 }
 
 export function formatRelative(iso: string | null, now: number): string {
@@ -1196,7 +1200,7 @@ export function formatBytes(n: number | null): string {
   if (n === null) return '–';
   const steps: [number, string][] = [[1024 ** 4, 'TB'], [1024 ** 3, 'GB'], [1024 ** 2, 'MB'], [1024, 'KB']];
   for (const [size, unit] of steps) {
-    if (n >= size) return `${(n / size).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ${unit}`;
+    if (n >= size) return `${(n / size).toLocaleString(getLocale(), { maximumFractionDigits: 1 })} ${unit}`;
   }
   return `${n} B`;
 }
@@ -1271,8 +1275,8 @@ export function latestVersion(versions: readonly Version[]): Version | null {
 /** "Letztes Backup" fact: the last usable backup, else the last incomplete attempt. */
 export function lastBackupText(r: RouterSummary, now: number): string {
   if (r.lastBackupAt) return `${formatTime(r.lastBackupAt)} (${formatRelative(r.lastBackupAt, now)})`;
-  if (r.status === 'partial' && r.lastAttemptAt) return `letzter Versuch: unvollständig, ${formatTime(r.lastAttemptAt)}`;
-  return 'noch keins';
+  if (r.status === 'partial' && r.lastAttemptAt) return tr("m_efd6a5b93b54", { p0: formatTime(r.lastAttemptAt) });
+  return tr("m_6c6114c093da");
 }
 
 /**

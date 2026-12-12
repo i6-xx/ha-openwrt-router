@@ -101,7 +101,7 @@ class TestStateMapping:
         assert status.reason == CapabilityReason.NOT_CHECKED
 
     def test_scan_not_assessed_stays_unsupported(self):
-        # Until a scan is proven on a radio it is "nicht unterstützt".
+        # Until a scan is proven on a radio it is “not supported”.
         status = _one({}, METRIC_SCAN)
         assert status.state is CoreState.UNAVAILABLE
         assert status.reason == CapabilityReason.NOT_DETECTED

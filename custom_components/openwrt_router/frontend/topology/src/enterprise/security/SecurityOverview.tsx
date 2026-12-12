@@ -1,3 +1,5 @@
+import { t as tr, translateMessage } from "../../i18n/index.ts";
+import { useLanguage } from "../../i18n/react.ts";
 /**
  * SecurityOverview — health score, active / critical findings, unknown
  * devices, coverage of the data sources and the current findings.
@@ -10,48 +12,50 @@
  */
 
 import React from 'react';
-import type { Coverage, Overview } from './securityTypes';
 import {
-  ASSESSMENT_LABEL,
-  CATEGORY_LABEL,
-  FACTOR_LABEL,
-  LOG_PATH_LABEL,
-  SEVERITY_LABEL,
-  SEVERITY_TONE,
-  STATUS_LABEL,
-  STATUS_TONE,
-  coverageFleetText,
-  devicesObserved,
-  factorText,
-  flaggedDeviceCount,
-  formatRelativeTs,
-  incidentCounts,
-  isActiveIncident,
-  label,
-  limitLines,
-  rateLimitedText,
-  reasonText,
-  scoreReasonText,
-  scoreView,
-  shortId,
-  sourceName,
-  unknownDeviceCount,
+	ASSESSMENT_LABEL,
+	CATEGORY_LABEL,
+	FACTOR_LABEL,
+	LOG_PATH_LABEL,
+	SEVERITY_LABEL,
+	SEVERITY_TONE,
+	STATUS_LABEL,
+	STATUS_TONE,
+	coverageFleetText,
+	devicesObserved,
+	factorText,
+	flaggedDeviceCount,
+	formatRelativeTs,
+	incidentCounts,
+	isActiveIncident,
+	label,
+	limitLines,
+	rateLimitedText,
+	reasonText,
+	scoreReasonText,
+	scoreView,
+	shortId,
+	sourceName,
+	unknownDeviceCount,
 } from './securityLogic.ts';
+import type { Coverage, Overview } from './securityTypes';
 import { Fact, SectionBox, ToneBadge, Unknown } from './securityUi';
 
 const MAX_LISTED = 20;
 
 function Kpi({ name, value, sub, tone }: { name: string; value: React.ReactNode; sub?: React.ReactNode; tone?: string }) {
+  useLanguage();
   return (
     <div className="sec-kpi">
-      <div className="sec-kpi__name">{name}</div>
+      <div className="sec-kpi__name">{translateMessage(name)}</div>
       <div className={`sec-kpi__value${tone ? ` sec-tone-${tone}` : ''}`}>{value}</div>
-      {sub && <div className="sec-kpi__sub">{sub}</div>}
+      {sub && <div className="sec-kpi__sub">{translateMessage(sub)}</div>}
     </div>
   );
 }
 
 function ScoreCard({ overview }: { overview: Overview }) {
+  useLanguage();
   const view = scoreView(overview.score, overview.ready);
   const reason = scoreReasonText(overview.score.reason);
   return (
@@ -65,41 +69,41 @@ function ScoreCard({ overview }: { overview: Overview }) {
           {view.note && <div>{view.note}</div>}
           {reason && <div className="cfg-hint">{reason}</div>}
           <div className="cfg-hint">
-            Die Bewertung fasst Hinweise zusammen. Sie ist eine Orientierung, kein Nachweis über den Zustand des Netzes.
-          </div>
+            {tr("m_fa2ac79da15f")}</div>
         </div>
       </div>
-      {overview.score.factors.length > 0 && (
+      {translateMessage(overview.score.factors.length > 0 && (
         <details className="sec-details">
-          <summary>Wie die Bewertung entsteht</summary>
+          <summary>{tr("m_5ae4da3e3e17")}</summary>
           <ul className="sec-factors">
-            {overview.score.factors.map(f => {
+            {translateMessage(overview.score.factors.map(f => {
               const t = factorText(f);
               return (
                 <li key={f.id} className="sec-factor">
                   <span className="sec-factor__name">{label(FACTOR_LABEL, f.id)}</span>
-                  <span className={`sec-tone-${t.tone}`}>{t.text}</span>
+                  <span className={`sec-tone-${t.tone}`}>{translateMessage(t.text)}</span>
                   {f.limitations.length > 0 && (
-                    <span className="cfg-hint sec-factor__note">Einschränkung: {reasonText(f.limitations)}</span>
+                    <span className="cfg-hint sec-factor__note">{tr("m_89bc13dd69fa")}{reasonText(f.limitations)}</span>
                   )}
                   {!f.assessable && f.missing.length > 0 && (
-                    <span className="cfg-hint sec-factor__note">Fehlende Quelle: {f.missing.map(sourceName).join(', ')}</span>
+                    <span className="cfg-hint sec-factor__note">{tr("m_440133c1abfe")}{f.missing.map(sourceName).join(', ')}</span>
                   )}
                 </li>
               );
-            })}
+            }))}
           </ul>
         </details>
-      )}
+      ))}
     </SectionBox>
   );
 }
 
 function CoverageCard({ overview }: { overview: Overview }) {
+  useLanguage();
   const { coverage } = overview;
   const value = coverage.value;
   return (
-    <SectionBox title="Abdeckung der Datenquellen" hint="Ohne Datenquelle kann eine Erkennung nichts melden. Fehlende Meldungen sind dann kein Zeichen für Unbedenklichkeit.">
+    <SectionBox title={tr("m_a318c0a6b6ce")} hint={tr("m_ed834fa51150")}>
       <div className="sec-coverage">
         {value === null ? (
           <Unknown text="Abdeckung unbekannt" />
@@ -113,9 +117,9 @@ function CoverageCard({ overview }: { overview: Overview }) {
         )}
       </div>
       <div className="sec-sources">
-        <SourceGroup title="Liefern Daten" tone="ok" sources={coverage.available} coverage={coverage} empty="keine" />
-        <SourceGroup title="Veraltet" tone="warn" sources={coverage.stale} coverage={coverage} empty="keine" />
-        <SourceGroup title="Nicht verfügbar" tone="muted" sources={coverage.missing} coverage={coverage} empty="keine" />
+        <SourceGroup title={tr("m_e5b90a71f680")} tone="ok" sources={coverage.available} coverage={coverage} empty="keine" />
+        <SourceGroup title={tr("m_d9075b29ee27")} tone="warn" sources={coverage.stale} coverage={coverage} empty="keine" />
+        <SourceGroup title={tr("m_5db96a2a9332")} tone="muted" sources={coverage.missing} coverage={coverage} empty="keine" />
       </div>
       {overview.logPath.setting !== null && (
         <Fact name="Log-Pfad">{label(LOG_PATH_LABEL, overview.logPath.setting)}</Fact>
@@ -128,12 +132,13 @@ function CoverageCard({ overview }: { overview: Overview }) {
 }
 
 function LimitsCard({ overview }: { overview: Overview }) {
+  useLanguage();
   const lines = limitLines(overview.limits);
   if (lines.length === 0) return null;
   return (
     <SectionBox
-      title="Speichergrenzen der Hinweise"
-      hint="Hinweise aus Logzeilen (Firewall, DNS) und Hinweise aus allen anderen Quellen (WLAN, Konfiguration, Geräte) haben je eine feste Zahl von Plätzen, weil sich beide von außen auslösen lassen. Ist eine Quote voll, wird nur der neue Hinweis dieser Quelle nicht gespeichert und gezählt; die andere bleibt unberührt."
+      title={tr("m_cbc83e03ba56")}
+      hint={tr("m_45a58f7d3a12")}
     >
       {lines.map(l => (
         <Fact key={l.name} name={l.name}><span className={`sec-tone-${l.tone}`}>{l.value}</span></Fact>
@@ -145,6 +150,7 @@ function LimitsCard({ overview }: { overview: Overview }) {
 function SourceGroup({ title, tone, sources, coverage, empty }: {
   title: string; tone: string; sources: string[]; coverage: Coverage; empty: string;
 }) {
+  useLanguage();
   return (
     <div className="sec-sources__group">
       <div className="cfg-subtitle">{title}</div>
@@ -172,6 +178,7 @@ export function SecurityOverview({ overview, now, onOpenIncident }: {
   now: number;
   onOpenIncident: (id: string) => void;
 }) {
+  useLanguage();
   const counts = incidentCounts(overview.incidents);
   // Not ready: nothing is recorded, so counts of hints say nothing (never 0 / "keine").
   const notReady = !overview.ready;
@@ -194,7 +201,7 @@ export function SecurityOverview({ overview, now, onOpenIncident }: {
         <Kpi
           name="Aktive Hinweise"
           value={notReady ? <Unknown text="nicht bereit" /> : counts.active === 0 && noData ? <Unknown text="keine Daten" /> : counts.active}
-          sub={!notReady && incomplete ? 'bei unvollständiger Überwachung' : undefined}
+          sub={!notReady && incomplete ? tr("m_70fd4cf61734") : undefined}
         />
         <Kpi
           name="Davon kritisch"
@@ -204,48 +211,46 @@ export function SecurityOverview({ overview, now, onOpenIncident }: {
         <Kpi
           name="Unbekannte Geräte"
           value={unknownDevices === null ? <Unknown /> : unknownDevices}
-          sub={flagged === null ? 'Geräteliste nicht beobachtet' : `davon ${flagged} mit mehreren Indikatoren`}
+          sub={flagged === null ? tr("m_72338f6d95ee") : tr("m_7af361f41bcd", { p0: flagged })}
           tone={flagged !== null && flagged > 0 ? 'critical' : undefined}
         />
       </div>
       {!notReady && incomplete && counts.active === 0 && (
         <div className="cfg-notice cfg-notice--info">
-          Es liegen keine aktiven Hinweise vor, die Überwachung ist aber nicht vollständig. Das ist kein Beleg dafür, dass nichts passiert.
-        </div>
+          {tr("m_05bd33d363ee")}</div>
       )}
 
       <CoverageCard overview={overview} />
 
-      <SectionBox title="Aktuelle Hinweise">
-        {notReady && active.length === 0 ? (
-          <div className="cfg-hint">Nicht bereit: zurzeit werden keine Befunde aufgezeichnet. Das ist keine Entwarnung.</div>
+      <SectionBox title={tr("m_725972665260")}>
+        {translateMessage(notReady && active.length === 0 ? (
+          <div className="cfg-hint">{tr("m_91cb0dbd65a8")}</div>
         ) : active.length === 0 ? (
-          <div className="cfg-hint">Keine aktiven Hinweise{resolved > 0 ? ` (${resolved} erledigt)` : ''}.</div>
+          <div className="cfg-hint">{tr("m_59f74b79c7d8")}{resolved > 0 ? ` (${resolved} erledigt)` : ''}.</div>
         ) : (
           <ul className="sec-rows">
-            {active.slice(0, MAX_LISTED).map(i => (
+            {translateMessage(active.slice(0, MAX_LISTED).map(i => (
               <li key={i.id} className="sec-row">
                 <div className="sec-row__main">
                   <ToneBadge tone={SEVERITY_TONE[i.severity ?? ''] ?? 'muted'}>{label(SEVERITY_LABEL, i.severity)}</ToneBadge>
-                  <span className="sec-row__title">{i.title ?? i.detector ?? i.id}</span>
+                  <span className="sec-row__title">{translateMessage(i.title ?? i.detector ?? i.id)}</span>
                 </div>
                 <div className="sec-row__meta">
                   <ToneBadge tone={STATUS_TONE[i.status ?? ''] ?? 'muted'}>{label(STATUS_LABEL, i.status)}</ToneBadge>
-                  {i.fromLogs && <ToneBadge tone="muted">aus Logzeilen</ToneBadge>}
+                  {i.fromLogs && <ToneBadge tone="muted">{tr("m_a32dc8b09dc4")}</ToneBadge>}
                   <span>{label(CATEGORY_LABEL, i.category)}</span>
                   {i.assessment && <span>{label(ASSESSMENT_LABEL, i.assessment)}</span>}
                   {i.routerId && <span className="diag-mono">{shortId(i.routerId)}</span>}
-                  <span>zuletzt {formatRelativeTs(i.lastSeen, now)}</span>
+                  <span>{tr("m_0e692f6c60d3")}{formatRelativeTs(i.lastSeen, now)}</span>
                 </div>
                 <button type="button" className="diag-btn cfg-btn sec-row__action" onClick={() => onOpenIncident(i.id)}>
-                  Details
-                </button>
+                  {tr("m_45989de49fb7")}</button>
               </li>
-            ))}
+            )))}
           </ul>
-        )}
+        ))}
         {active.length > MAX_LISTED && (
-          <div className="cfg-hint">{active.length - MAX_LISTED} weitere Hinweise: siehe Zeitleiste.</div>
+          <div className="cfg-hint">{active.length - MAX_LISTED}{tr("m_1cef73a77a92")}</div>
         )}
       </SectionBox>
 

@@ -1,3 +1,4 @@
+import { getLocale, localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 /**
  * trafficLogic.ts — pure logic of the Traffic Analytics tab.
  *
@@ -19,49 +20,49 @@
 import { formatBitRate, formatBytes } from '../../utils/format.ts';
 import { DASH, POLL_MIN_MS, fmtNum, formatTs, linePath, pollDelay, routerLabel, scrub as scrubWords, shouldFetch } from '../wifi/wifiLogic.ts';
 import type {
-  AnomalyFamily,
-  AnomalyList,
-  AnomalyRow,
-  AnomalySummary,
-  Base,
-  CapacityDirection,
-  CapacityList,
-  CapacityRow,
-  ClientList,
-  ClientRow,
-  CoverageLevel,
-  CollectorUser,
-  CollectorUsers,
-  CoverageSummary,
-  Finding,
-  FlowRow,
-  FlowsView,
-  HistoryInfo,
-  InterfaceRow,
-  Observation,
-  Overview,
-  PointList,
-  PointRow,
-  RateRow,
-  Recommendations,
-  RouterRow,
-  Series,
-  SeriesBucket,
-  SeriesQuery,
-  SettingsDraft,
-  SettingsUpdate,
-  SettingsView,
-  SourceState,
-  TalkerList,
-  TalkerQuery,
-  TalkerRow,
-  Tone,
-  TrafficStatus,
-  Trend,
-  VlanList,
-  VlanRow,
-  WanTotal,
-  WindowSummary,
+	AnomalyFamily,
+	AnomalyList,
+	AnomalyRow,
+	AnomalySummary,
+	Base,
+	CapacityDirection,
+	CapacityList,
+	CapacityRow,
+	ClientList,
+	ClientRow,
+	CollectorUser,
+	CollectorUsers,
+	CoverageLevel,
+	CoverageSummary,
+	Finding,
+	FlowRow,
+	FlowsView,
+	HistoryInfo,
+	InterfaceRow,
+	Observation,
+	Overview,
+	PointList,
+	PointRow,
+	RateRow,
+	Recommendations,
+	RouterRow,
+	Series,
+	SeriesBucket,
+	SeriesQuery,
+	SettingsDraft,
+	SettingsUpdate,
+	SettingsView,
+	SourceState,
+	TalkerList,
+	TalkerQuery,
+	TalkerRow,
+	Tone,
+	TrafficStatus,
+	Trend,
+	VlanList,
+	VlanRow,
+	WanTotal,
+	WindowSummary,
 } from './trafficTypes';
 
 export { DASH, POLL_MIN_MS, fmtNum, formatTs, linePath, pollDelay, routerLabel, shouldFetch };
@@ -69,12 +70,13 @@ export { DASH, POLL_MIN_MS, fmtNum, formatTs, linePath, pollDelay, routerLabel, 
 // ── Constants ────────────────────────────────────────────────────────────
 
 export const TAB_ID = 'traffic';
-export const TAB_TITLE = 'Traffic Analytics';
+export let TAB_TITLE = tr("m_4bfa799fae21");
+onPanelLanguage(() => { TAB_TITLE = tr("m_4bfa799fae21"); });
 /** After Konfiguration (10), Security (20), Diagnose (30) and WiFi (40). */
 export const TAB_ORDER = 50;
 
 export type SectionId = 'overview' | 'history' | 'talkers' | 'clients' | 'anomalies' | 'capacity' | 'flows' | 'settings';
-export const SECTIONS: readonly { id: SectionId; title: string; adminOnly?: boolean }[] = [
+export const SECTIONS: readonly { id: SectionId; title: string; adminOnly?: boolean }[] = localized([
   { id: 'overview', title: 'Übersicht' },
   { id: 'history', title: 'Verlauf' },
   { id: 'talkers', title: 'Top Talkers' },
@@ -83,7 +85,7 @@ export const SECTIONS: readonly { id: SectionId; title: string; adminOnly?: bool
   { id: 'capacity', title: 'Kapazität' },
   { id: 'flows', title: 'Flows', adminOnly: true },
   { id: 'settings', title: 'Einstellungen', adminOnly: true },
-];
+]);
 
 export function sectionsFor(admin: boolean): { id: SectionId; title: string }[] {
   return SECTIONS.filter(s => admin || !s.adminOnly);
@@ -92,33 +94,35 @@ export function sectionsFor(admin: boolean): { id: SectionId; title: string }[] 
 /** Windows of /series (5 min has no series; 90 d needs the standard profile). */
 export const SERIES_WINDOWS: readonly string[] = ['1h', '24h', '7d', '30d', '90d'];
 export const TALKER_WINDOWS: readonly string[] = ['5m', '1h', '24h', '7d', '30d'];
-export const WINDOW_LABEL: Record<string, string> = {
+export const WINDOW_LABEL: Record<string, string> = localized({
   '5m': '5 Minuten', '1h': '1 Stunde', '24h': '24 Stunden', '7d': '7 Tage', '30d': '30 Tage', '90d': '90 Tage',
-};
+});
 export const TALKER_KINDS: readonly string[] = ['window', 'current', 'peaks'];
-export const TALKER_KIND_LABEL: Record<string, string> = {
+export const TALKER_KIND_LABEL: Record<string, string> = localized({
   window: 'Datenmenge im Zeitraum', current: 'Aktuelle Rate', peaks: 'Wiederkehrende Spitzen',
-};
+});
 export const TALKER_SCOPES: readonly string[] = ['client', 'wan', 'port', 'interface', 'vlan'];
 export const DIRECTIONS: readonly string[] = ['download', 'upload'];
-export const DIRECTION_LABEL: Record<string, string> = {
+export const DIRECTION_LABEL: Record<string, string> = localized({
   download: 'Download', upload: 'Upload', rx: 'Empfangen (rx)', tx: 'Gesendet (tx)',
-};
+});
 export const TALKER_LIMIT = 20;
 
-export const SCOPE_LABEL: Record<string, string> = {
+export const SCOPE_LABEL: Record<string, string> = localized({
   client: 'Client', wan: 'WAN', port: 'Port', interface: 'Schnittstelle', vlan: 'VLAN', station: 'WLAN-Station', flow: 'Flow',
-};
+});
 
 export const OFF_HINT =
-  'Traffic Analytics ist aus. Das Modul ist standardmäßig ausgeschaltet und fragt dann keinen Router ab und liest '
-  + 'keinen Verlauf. Einschalten je Router unter Einstellungen → Geräte & Dienste → OpenWrt Router → Router '
-  + '→ Konfigurieren → „Traffic-Analyse (traffic_enabled)“. Ausschalten entfernt die Traffic-Sensoren, der Verlauf bleibt.';
+  tr("m_63276bed9588")
+  + tr("m_8581e3909144")
+  + tr("m_7a695e14431d");
 
-export const UNKNOWN_RULE = 'Was nicht gemessen wurde, steht als „—“ mit Grund da, nie als 0. Empfangen (rx) und Gesendet (tx) werden nie addiert.';
+export let UNKNOWN_RULE = tr("m_a8f775a83680");
+onPanelLanguage(() => { UNKNOWN_RULE = tr("m_a8f775a83680"); });
 
-export const FLOWS_NOTE =
-  'Eine leere Liste heißt nicht „kein Verkehr“: Ohne Flow-Quelle sind Verbindungen unbekannt, nicht abwesend.';
+export let FLOWS_NOTE =
+  tr("m_f0db10affecf");
+onPanelLanguage(() => { FLOWS_NOTE = tr("m_f0db10affecf"); });
 
 // ── Small parse helpers ──────────────────────────────────────────────────
 
@@ -685,28 +689,28 @@ export function buildSettingsUpdate(
   const storedRef = users?.users.find(u => u.selected)?.userRef ?? '';
   const collector: { enabled?: boolean; user_ref?: string } = {};
   if (draft.userRef !== '' && draft.userRef !== storedRef) {
-    if (!isUserRef(draft.userRef)) return { update: {}, error: 'Der gewählte Benutzer ist ungültig.' };
+    if (!isUserRef(draft.userRef)) return { update: {}, error: tr("m_3bb7e8935199") };
     collector.user_ref = draft.userRef;
   }
   if (draft.collectorEnabled !== view.collector.enabled) collector.enabled = draft.collectorEnabled;
   if (Object.keys(collector).length) {
     const hasUser = draft.userRef !== '' || view.collector.userConfigured;
     if (draft.collectorEnabled && !hasUser) {
-      return { update: {}, error: 'Bitte zuerst einen Benutzer für den Collector wählen.' };
+      return { update: {}, error: tr("m_bbe448327c8f") };
     }
     update.collector = collector;
   }
   const want = [...new Set(draft.clientSensors)].sort();
   if (want.length > view.clientSensorsMax) {
-    return { update: {}, error: `Höchstens ${view.clientSensorsMax} Clients können Sensoren bekommen.` };
+    return { update: {}, error: tr("m_8e446555a075", { p0: view.clientSensorsMax }) };
   }
-  if (!want.every(isClientRef)) return { update: {}, error: 'Die Client-Auswahl ist ungültig.' };
+  if (!want.every(isClientRef)) return { update: {}, error: tr("m_565b37733e74") };
   const stored = [...view.clientSensors].sort();
   if (want.length !== stored.length || want.some((r, i) => r !== stored[i])) update.client_sensors = want;
   return { update, error: null };
 }
 
-const SETTINGS_REASON_TEXT: Record<string, string> = {
+const SETTINGS_REASON_TEXT: Record<string, string> = localized({
   user_unknown: 'Dieser Benutzer ist nicht (mehr) wählbar. Bitte die Liste neu laden und erneut wählen.',
   user_is_admin: 'Ein Administrator kann nicht der Collector sein. Bitte einen eigenen Benutzer ohne Admin-Rechte anlegen.',
   user_inactive: 'Dieser Benutzer ist deaktiviert.',
@@ -719,28 +723,28 @@ const SETTINGS_REASON_TEXT: Record<string, string> = {
   client_sensors: 'Die Client-Auswahl ist ungültig.',
   client_ref: 'Die Client-Auswahl ist ungültig.',
   empty: 'Es gibt keine Änderung zum Speichern.',
-};
+});
 
 /** Why a save failed, in words; nothing counts as saved. */
 export function settingsErrorText(err: unknown): string {
   if (err instanceof TrafficApiError) {
     if (err.status === 409) {
-      return 'Nicht gespeichert: Traffic Analytics ist aus. Die Einstellungen lassen sich erst speichern, wenn das Modul an mindestens einem Router eingeschaltet ist.';
+      return tr("m_91043a66d82e");
     }
-    if (err.status === 413) return 'Nicht gespeichert: die Anfrage ist zu groß.';
-    if (err.status === 403) return 'Nicht gespeichert: nur ein Administrator darf diese Einstellungen ändern.';
+    if (err.status === 413) return tr("m_966f54757f16");
+    if (err.status === 403) return tr("m_a1cc6c2d75a3");
     if (err.status === 400) {
       const known = err.details.reason ? SETTINGS_REASON_TEXT[err.details.reason] : undefined;
-      return `Nicht gespeichert: ${known ?? 'der Server hat die Eingabe nicht angenommen.'}`;
+      return tr("m_1c40409b8f20", { p0: known ?? tr("m_5df2ac1344e3") });
     }
   }
-  return `Nicht gespeichert: ${errorInfo(err).message}`;
+  return tr("m_1c40409b8f20", { p0: errorInfo(err).message });
 }
 
 /** Endpoint of a flow as shown: a pseudonym (ipa_…) and a port, never an address. */
 export function flowEndpoint(pseudo: string | null, port: number | null): string {
   const m = pseudo ? /^ipa_([0-9a-f]{8})[0-9a-f]{8}$/.exec(pseudo) : null;
-  const where = m ? `Adresse ${m[1]}` : 'Adresse unbekannt';
+  const where = m ? `Adresse ${m[1]}` : tr("m_98de918a1746");
   return port === null ? where : `${where}:${port}`;
 }
 
@@ -764,17 +768,17 @@ export function safeText(text: string | null | undefined): string | null {
 }
 
 export function clientLabel(ref: string | null | undefined): string {
-  if (!ref) return 'Client';
+  if (!ref) return tr("m_0c77fe09ab33");
   const m = /^cli_([0-9a-f]{6})/.exec(ref);
-  return m ? `Client ${m[1]}` : 'Client';
+  return m ? `Client ${m[1]}` : tr("m_0c77fe09ab33");
 }
 
 export function routerName(id: string | null | undefined): string {
-  return id ? routerLabel(id) : 'Router unbekannt';
+  return id ? routerLabel(id) : tr("m_a19ab088e321");
 }
 
 export function scopeLabel(scope: string | null | undefined): string {
-  return scope ? SCOPE_LABEL[scope] ?? scrub(scope) : 'Messpunkt';
+  return scope ? SCOPE_LABEL[scope] ?? scrub(scope) : tr("m_d5e6dfc0bbce");
 }
 
 /** "WAN wan", "Port lan1 · VLAN 20", "Client 1a2b3c". */
@@ -792,7 +796,7 @@ export function pointLabel(p: { scope: string | null; device: string | null; vla
 /** Netdevs measured per router (backend MAX_DEVICES_PER_ROUTER). */
 export const DEVICES_PER_ROUTER_MAX = 64;
 
-export const REASON_TEXT: Record<string, string> = {
+export const REASON_TEXT: Record<string, string> = localized({
   disabled: 'Modul ausgeschaltet',
   core_missing: 'Enterprise Core läuft nicht',
   module_key_missing: 'Schlüssel des Moduls fehlt',
@@ -902,17 +906,17 @@ export const REASON_TEXT: Record<string, string> = {
   store_trimmed_infra: 'Infrastruktur-Verlauf beim Speichern gekürzt',
   store_trimmed_client: 'Client-Verlauf beim Speichern gekürzt',
   store_trimmed_rest: 'übriger Verlauf beim Speichern gekürzt',
-};
+});
 
 /** "Mehr als 64 Netzwerkgeräte: N nicht gemessen", or null when none was left out. */
 export function devicesOmittedText(count: number | null | undefined): string | null {
   if (count == null || !Number.isFinite(count) || count <= 0) return null;
-  return `Mehr als ${DEVICES_PER_ROUTER_MAX} Netzwerkgeräte: ${fmtCount(count)} nicht gemessen`;
+  return tr("m_8cf8df65a0e8", { p0: DEVICES_PER_ROUTER_MAX, p1: fmtCount(count) });
 }
 
 /** German text of a reason code; an unknown code is shown as a code, scrubbed. */
 export function reasonText(code: string | null | undefined): string {
-  if (!code) return 'ohne Angabe';
+  if (!code) return tr("m_ca79474cda83");
   const known = REASON_TEXT[code];
   if (known) return known;
   const prefix = code.split(':')[0];
@@ -933,26 +937,26 @@ export interface Shown {
 
 export function statusView(s: TrafficStatus | null, reasons: readonly string[]): Shown & { hint: string | null } {
   switch (s) {
-    case 'ready': return { label: 'Bereit', tone: 'ok', hint: null };
-    case 'not_ready': return { label: 'Eingeschränkt', tone: 'warn', hint: reasonsText(reasons) || null };
-    case 'off': return { label: 'Aus', tone: 'muted', hint: null };
-    default: return { label: 'Unbekannt', tone: 'muted', hint: null };
+    case 'ready': return { label: tr("m_8d4d4830b4da"), tone: 'ok', hint: null };
+    case 'not_ready': return { label: tr("m_55b60500c772"), tone: 'warn', hint: reasonsText(reasons) || null };
+    case 'off': return { label: tr("m_f0ce94502ed9"), tone: 'muted', hint: null };
+    default: return { label: tr("m_276ffa1fb4f9"), tone: 'muted', hint: null };
   }
 }
 
-export const COVERAGE_VIEW: Record<CoverageLevel, Shown> = {
+export const COVERAGE_VIEW: Record<CoverageLevel, Shown> = localized({
   full: { label: 'vollständig', tone: 'ok' },
   partial: { label: 'teilweise', tone: 'info' },
   estimated: { label: 'geschätzt', tone: 'warn' },
   unavailable: { label: 'nicht verfügbar', tone: 'muted' },
   unknown: { label: 'unbekannt', tone: 'muted' },
-};
+});
 
 export function coverageView(c: CoverageLevel | null | undefined): Shown {
   return c ? COVERAGE_VIEW[c] : COVERAGE_VIEW.unknown;
 }
 
-const SOURCE_STATE: Record<string, Shown> = {
+const SOURCE_STATE: Record<string, Shown> = localized({
   ready: { label: 'bereit', tone: 'ok' },
   active: { label: 'aktiv', tone: 'ok' },
   available: { label: 'verfügbar', tone: 'ok' },
@@ -968,13 +972,13 @@ const SOURCE_STATE: Record<string, Shown> = {
   not_connected: { label: 'nicht angebunden', tone: 'muted' },
   unavailable: { label: 'nicht verfügbar', tone: 'muted' },
   disabled: { label: 'ausgeschaltet', tone: 'muted' },
-};
+});
 
 export function sourceStateView(state: string | null | undefined): Shown {
-  return (state && SOURCE_STATE[state]) || { label: state ? reasonText(state) : 'unbekannt', tone: 'muted' };
+  return (state && SOURCE_STATE[state]) || { label: state ? reasonText(state) : tr("m_a418e69e9fbe"), tone: 'muted' };
 }
 
-export const SOURCE_NAME: Record<string, string> = {
+export const SOURCE_NAME: Record<string, string> = localized({
   traffic_analytics: 'Traffic Analytics',
   net_diagnostics: 'Netzwerkdiagnose',
   wifi_rf: 'WiFi Intelligence',
@@ -984,7 +988,7 @@ export const SOURCE_NAME: Record<string, string> = {
   collector: 'Flow-Collector',
   conntrack_snapshot: 'Conntrack-Momentaufnahme',
   conntrack_count: 'Conntrack-Anzahl',
-};
+});
 
 export function sourceName(name: string): string {
   return SOURCE_NAME[name] ?? scrub(name);
@@ -1018,8 +1022,8 @@ export function unknownText(reason: string | null | undefined): string {
 export function rateParts(r: RateRow): { name: string; text: string; known: boolean }[] {
   if (r.downBps !== null || r.upBps !== null || r.directionReason === null) {
     return [
-      { name: 'Download', text: fmtRate(r.downBps), known: r.downBps !== null },
-      { name: 'Upload', text: fmtRate(r.upBps), known: r.upBps !== null },
+      { name: tr("m_d6eafe823591"), text: fmtRate(r.downBps), known: r.downBps !== null },
+      { name: tr("m_865e89de78d9"), text: fmtRate(r.upBps), known: r.upBps !== null },
     ];
   }
   return [
@@ -1041,21 +1045,21 @@ export function bucketLabel(ts: number, utcDays: boolean): string {
   if (!Number.isFinite(ts) || ts <= 0) return DASH;
   if (!utcDays) return formatTs(ts);
   const d = new Date(ts * 1000);
-  const day = d.toLocaleDateString('de-DE', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
-  return `${day} (UTC-Tag, ab ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Ortszeit)`;
+  const day = d.toLocaleDateString(getLocale(), { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `${day} (UTC-Tag, ab ${d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' })} Ortszeit)`;
 }
 
 /** The fixed note under every view with daily values. */
 export function utcDayNote(sampleTs?: number | null): string {
   const ts = sampleTs != null && Number.isFinite(sampleTs) && sampleTs > 0 ? sampleTs : 86400 * 20000;
   const midnight = Math.floor(ts / 86400) * 86400;
-  const local = new Date(midnight * 1000).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  return `Tageswerte sind UTC-Tage (00:00–24:00 UTC). In Ortszeit beginnt ein solcher Tag um ${local} Uhr; Zeiten stehen in Ortszeit.`;
+  const local = new Date(midnight * 1000).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
+  return tr("m_5904bbd38923", { p0: local });
 }
 
 export function durationText(s: number | null | undefined): string {
   if (s == null || !Number.isFinite(s) || s < 0) return DASH;
-  if (s >= 86400) return `${fmtNum(s / 86400, s % 86400 ? 1 : 0)} Tage`;
+  if (s >= 86400) return tr("m_e228684e367e", { p0: fmtNum(s / 86400, s % 86400 ? 1 : 0) });
   if (s >= 3600) return `${fmtNum(s / 3600, s % 3600 ? 1 : 0)} Std.`;
   if (s >= 60) return `${fmtNum(s / 60, 0)} Min.`;
   return `${fmtNum(s, 0)} s`;
@@ -1076,7 +1080,7 @@ export function seriesCharts(s: Series): SeriesChart[] {
   const dl = s.summary?.download ?? null;
   const ul = s.summary?.upload ?? null;
   const lines: { label: string; counter: 'rx' | 'tx' }[] = dl && ul
-    ? [{ label: 'Download', counter: dl }, { label: 'Upload', counter: ul }]
+    ? [{ label: tr("m_d6eafe823591"), counter: dl }, { label: tr("m_865e89de78d9"), counter: ul }]
     : [{ label: 'Empfangen (rx)', counter: 'rx' }, { label: 'Gesendet (tx)', counter: 'tx' }];
   return lines.map(({ label, counter }) => {
     const points = s.buckets.map(b => ({ ts: b.ts, mean: counter === 'rx' ? b.rxBytes : b.txBytes }));
@@ -1091,12 +1095,12 @@ export function windowFacts(w: WindowSummary): { name: string; text: string; kno
   const named = w.download !== null && w.upload !== null;
   const rows = named
     ? [
-      ['Download gesamt', fmtBytes(pick(w.download, w.rxBytes, w.txBytes))],
-      ['Upload gesamt', fmtBytes(pick(w.upload, w.rxBytes, w.txBytes))],
+      [tr("m_dbfa73e2065e"), fmtBytes(pick(w.download, w.rxBytes, w.txBytes))],
+      [tr("m_009111a4de6b"), fmtBytes(pick(w.upload, w.rxBytes, w.txBytes))],
       ['Download Ø', fmtRate(pick(w.download, w.avgRxBps, w.avgTxBps))],
       ['Upload Ø', fmtRate(pick(w.upload, w.avgRxBps, w.avgTxBps))],
-      ['Download Spitze', fmtRate(pick(w.download, w.peakRxBps, w.peakTxBps))],
-      ['Upload Spitze', fmtRate(pick(w.upload, w.peakRxBps, w.peakTxBps))],
+      [tr("m_81201e90c67b"), fmtRate(pick(w.download, w.peakRxBps, w.peakTxBps))],
+      [tr("m_b88acd3f34eb"), fmtRate(pick(w.upload, w.peakRxBps, w.peakTxBps))],
     ]
     : [
       ['Empfangen (rx) gesamt', fmtBytes(w.rxBytes)],
@@ -1109,14 +1113,14 @@ export function windowFacts(w: WindowSummary): { name: string; text: string; kno
 
 // ── Anomalies, findings, capacity ────────────────────────────────────────
 
-const KIND_SUFFIX: [string, string][] = [
+const KIND_SUFFIX: [string, string][] = localized([
   ['_night_activity', 'Nachtaktivität'],
   ['_sustained_high', 'dauerhaft hoch'],
   ['_spike', 'Spitze'],
   ['_drop', 'plötzlicher Abfall'],
   ['_bursts', 'wiederholte Spitzen'],
   ['_volume', 'ungewöhnliche Datenmenge'],
-];
+]);
 
 export function anomalyKindText(kind: string): string {
   for (const [suffix, text] of KIND_SUFFIX) {
@@ -1145,43 +1149,43 @@ export function unitSuffix(unit: string | null): string {
   return unit ? ` ${unit === 'pct' ? '%' : unit}` : '';
 }
 
-export const FAMILY_LABEL: Record<string, string> = {
+export const FAMILY_LABEL: Record<string, string> = localized({
   spikes: 'Spitzen', sustained_high: 'Dauerlast', sudden_drop: 'Plötzlicher Abfall', night_activity: 'Nachtaktivität',
   repeated_bursts: 'Wiederholte Spitzen', client_volume: 'Datenmenge je Client', connection_rate: 'Verbindungsrate',
   communication_pattern: 'Kommunikationsmuster', inter_vlan: 'Verkehr zwischen VLANs', port_load: 'Portlast',
   port_errors: 'Portfehler', incident_engine: 'Incident Engine',
-};
+});
 
-export const ANOMALY_STATE: Record<string, Shown> = {
+export const ANOMALY_STATE: Record<string, Shown> = localized({
   open: { label: 'offen', tone: 'warn' },
   ended: { label: 'beendet', tone: 'info' },
   suppressed: { label: 'unterdrückt', tone: 'muted' },
-};
+});
 
 export function anomalyStateView(s: string | null): Shown {
-  return (s && ANOMALY_STATE[s]) || { label: 'unbekannt', tone: 'muted' };
+  return (s && ANOMALY_STATE[s]) || { label: tr("m_a418e69e9fbe"), tone: 'muted' };
 }
 
-export const ASSESSMENT_TEXT: Record<string, Shown> = {
+export const ASSESSMENT_TEXT: Record<string, Shown> = localized({
   high_utilization_observed: { label: 'Hohe Auslastung beobachtet', tone: 'info' },
   possible_bottleneck: { label: 'Möglicher Engpass', tone: 'warn' },
   possible_uplink_bottleneck: { label: 'Möglicher Engpass am Uplink', tone: 'warn' },
   possible_link_quality_issue: { label: 'Mögliches Problem der Leitungsqualität', tone: 'warn' },
   possible_wifi_congestion: { label: 'Mögliche WLAN-Überlastung', tone: 'warn' },
   wifi_rf_indicator_observed: { label: 'WLAN-Hinweis beobachtet', tone: 'info' },
-};
+});
 
 export function assessmentView(a: string): Shown {
   return ASSESSMENT_TEXT[a] ?? { label: `Code ${scrub(a)}`, tone: 'info' };
 }
 
-export const VERDICT_TEXT: Record<string, Shown> = {
+export const VERDICT_TEXT: Record<string, Shown> = localized({
   findings_present: { label: 'Mögliche Engpässe gefunden', tone: 'warn' },
   nothing_detected_in_covered_data: { label: 'In den erfassten Daten nichts gefunden', tone: 'ok' },
   insufficient_data: { label: 'Zu wenige Daten für eine Aussage', tone: 'muted' },
-};
+});
 
-export const CAUSE_TEXT: Record<string, string> = {
+export const CAUSE_TEXT: Record<string, string> = localized({
   upstream_congestion: 'Überlastung vor dem Router (Anbieter / Gegenstelle)',
   upstream_or_isp_issue: 'Störung beim Anbieter oder der Leitung',
   unstable_link_or_upstream: 'instabile Verbindung oder Gegenstelle',
@@ -1191,9 +1195,9 @@ export const CAUSE_TEXT: Record<string, string> = {
   interface_errors: 'Fehler an der Schnittstelle',
   airtime_saturation: 'Funkzeit ausgeschöpft',
   interference_or_weak_clients: 'Störungen oder schwache Clients',
-};
+});
 
-export const RECOMMENDATION_TEXT: Record<string, string> = {
+export const RECOMMENDATION_TEXT: Record<string, string> = localized({
   check_wan_capacity: 'WAN-Bandbreite prüfen (Tarif, Leitung)',
   check_link_capacity: 'Kapazität der Verbindung prüfen',
   check_sqm_configuration: 'SQM / Warteschlangen-Einstellungen prüfen',
@@ -1201,9 +1205,9 @@ export const RECOMMENDATION_TEXT: Record<string, string> = {
   check_cabling_and_port: 'Kabel und Port prüfen',
   check_channel_plan_and_airtime: 'Kanalplan und Funkzeit prüfen (WiFi Intelligence)',
   add_measuring_points: 'Weitere Messpunkte einschalten',
-};
+});
 
-export const INDICATOR_TEXT: Record<string, string> = {
+export const INDICATOR_TEXT: Record<string, string> = localized({
   utilization_high: 'Auslastung hoch',
   link_down_observed: 'Link-Ausfall beobachtet',
   router_restart: 'Neustart des Routers',
@@ -1212,13 +1216,13 @@ export const INDICATOR_TEXT: Record<string, string> = {
   packet_loss: 'Paketverlust',
   airtime_high: 'Funkzeit hoch',
   retransmissions_high: 'Wiederholungen hoch',
-};
+});
 
 export function codeText(map: Record<string, string>, code: string): string {
   return map[code] ?? `Code ${scrub(code)}`;
 }
 
-export const CAPACITY_STATE: Record<string, Shown> = {
+export const CAPACITY_STATE: Record<string, Shown> = localized({
   ok: { label: 'ausreichend', tone: 'ok' },
   headroom: { label: 'Reserve vorhanden', tone: 'ok' },
   approaching_capacity: { label: 'nähert sich der Kapazität', tone: 'warn' },
@@ -1226,19 +1230,19 @@ export const CAPACITY_STATE: Record<string, Shown> = {
   possible_uplink_bottleneck: { label: 'möglicher Engpass am Uplink', tone: 'warn' },
   insufficient_data: { label: 'zu wenige Daten', tone: 'muted' },
   no_link_speed: { label: 'Link-Geschwindigkeit unbekannt', tone: 'muted' },
-};
+});
 
 export function capacityStateView(s: string | null): Shown {
-  return (s && CAPACITY_STATE[s]) || { label: s ? reasonText(s) : 'unbekannt', tone: 'muted' };
+  return (s && CAPACITY_STATE[s]) || { label: s ? reasonText(s) : tr("m_a418e69e9fbe"), tone: 'muted' };
 }
 
 export function trendText(t: Trend | null): string {
   if (!t) return DASH;
   if (t.state !== 'estimated') return unknownText(t.reason ?? t.state);
-  const slope = t.slopePctPerWeek === null ? DASH : `${t.slopePctPerWeek > 0 ? '+' : ''}${fmtNum(t.slopePctPerWeek, 1)} %-Punkte je Woche`;
+  const slope = t.slopePctPerWeek === null ? DASH : tr("m_07b90a3542c7", { p0: t.slopePctPerWeek > 0 ? '+' : '', p1: fmtNum(t.slopePctPerWeek, 1) });
   const days = t.daysToNearCapacity === null
     ? (t.daysReason ? ` · ${reasonText(t.daysReason)}` : '')
-    : ` · Kapazitätsnähe in etwa ${fmtNum(t.daysToNearCapacity, 0)} Tagen (Schätzung)`;
+    : tr("m_82fad5aa68a7", { p0: fmtNum(t.daysToNearCapacity, 0) });
   return `${slope}${days}`;
 }
 
@@ -1251,7 +1255,7 @@ export class TrafficApiError extends Error {
   readonly details: { field?: string; reason?: string };
 
   constructor(status: number | null, code: string, details: { field?: string; reason?: string } = {}) {
-    super(`traffic api ${status ?? '-'} ${code || 'unknown'}`);
+    super(tr("m_04c4388f4f75", { p0: status ?? '-', p1: code || 'unknown' }));
     this.name = 'TrafficApiError';
     this.status = status;
     this.code = code;
@@ -1267,7 +1271,8 @@ export interface ErrorInfo {
   retry: boolean;
 }
 
-const NETWORK = 'Traffic Analytics ist nicht erreichbar: keine Verbindung zu Home Assistant. Bitte erneut versuchen.';
+let NETWORK = tr("m_83b7048168ce");
+onPanelLanguage(() => { NETWORK = tr("m_83b7048168ce"); });
 
 export function errorInfo(err: unknown): ErrorInfo {
   if (!(err instanceof TrafficApiError)) {
@@ -1275,25 +1280,25 @@ export function errorInfo(err: unknown): ErrorInfo {
     if (err instanceof TypeError || name === 'AbortError' || name === 'NetworkError') {
       return { kind: 'network', message: NETWORK, retry: true };
     }
-    return { kind: 'other', message: 'Unerwarteter Fehler im Panel.', retry: true };
+    return { kind: 'other', message: tr("m_0d6f76c655de"), retry: true };
   }
   switch (err.status) {
     case null:
       return { kind: 'network', message: NETWORK, retry: true };
     case 400:
-      return { kind: 'invalid', message: 'Die Anfrage wurde vom Server nicht akzeptiert.', retry: false };
+      return { kind: 'invalid', message: tr("m_1c6a96287541"), retry: false };
     case 401:
-      return { kind: 'session', message: 'Die Sitzung ist abgelaufen. Bitte die Seite neu laden.', retry: false };
+      return { kind: 'session', message: tr("m_a669037a22ff"), retry: false };
     case 403:
-      return { kind: 'forbidden', message: 'Admin nötig: Diese Ansicht ist Administratoren vorbehalten.', retry: false };
+      return { kind: 'forbidden', message: tr("m_33e5cfc11585"), retry: false };
     case 404:
-      return { kind: 'not_found', message: 'Nicht gefunden.', retry: false };
+      return { kind: 'not_found', message: tr("m_0e30e6d289da"), retry: false };
     case 410:
-      return { kind: 'unavailable', message: 'Traffic Analytics ist nicht verfügbar: die Integration ist nicht geladen.', retry: true };
+      return { kind: 'unavailable', message: tr("m_e37823211f5e"), retry: true };
     case 503:
-      return { kind: 'unavailable', message: 'Traffic Analytics ist nicht verfügbar: das Modul läuft gerade nicht.', retry: true };
+      return { kind: 'unavailable', message: tr("m_325674ac51b2"), retry: true };
     default:
-      return { kind: 'other', message: 'Die Anfrage ist fehlgeschlagen.', retry: err.status >= 500 };
+      return { kind: 'other', message: tr("m_93ca2efd2192"), retry: err.status >= 500 };
   }
 }
 
@@ -1345,20 +1350,20 @@ export function overviewTiles(o: Overview): { name: string; text: string; known:
   const up = usable ? sumNamed(o.wan, 'up') : null;
   return [
     {
-      name: 'WAN Download jetzt', text: fmtRate(down), known: down !== null,
-      sub: t ? `Abdeckung ${coverageView(t.coverage).label} · ${fmtCount(t.contributing)} von ${fmtCount((t.contributing ?? 0) + (t.omitted ?? 0))} WAN-Messpunkten` : 'kein WAN-Messpunkt',
+      name: tr("m_32f441bb0c93"), text: fmtRate(down), known: down !== null,
+      sub: t ? `Abdeckung ${coverageView(t.coverage).label} · ${fmtCount(t.contributing)} von ${fmtCount((t.contributing ?? 0) + (t.omitted ?? 0))} WAN-Messpunkten` : tr("m_4d33644a4576"),
     },
     {
-      name: 'WAN Upload jetzt', text: fmtRate(up), known: up !== null,
-      sub: t && t.reasons.length ? reasonsText(t.reasons) : (t ? '' : 'kein WAN-Messpunkt'),
+      name: tr("m_cd449bd793d1"), text: fmtRate(up), known: up !== null,
+      sub: t && t.reasons.length ? reasonsText(t.reasons) : (t ? '' : tr("m_4d33644a4576")),
     },
     {
-      name: 'Messpunkte vollständig', text: cov ? `${fmtCount(cov.full)} von ${fmtCount(cov.points)}` : DASH, known: cov !== null && cov.points !== null,
+      name: tr("m_69240aea9d16"), text: cov ? `${fmtCount(cov.full)} von ${fmtCount(cov.points)}` : DASH, known: cov !== null && cov.points !== null,
       sub: cov && cov.reasons.length ? cov.reasons.map(r => `${reasonText(r.code)} (${r.count})`).join(' · ') : '',
     },
     {
-      name: 'Offene Anomalien', text: fmtCount(o.anomalies?.open), known: o.anomalies?.open != null,
-      sub: o.anomalies ? `${fmtCount(o.anomalies.ended)} beendet · ${fmtCount(o.anomalies.suppressed)} unterdrückt` : '',
+      name: tr("m_fe0e0002a51b"), text: fmtCount(o.anomalies?.open), known: o.anomalies?.open != null,
+      sub: o.anomalies ? tr("m_10d6da6469a1", { p0: fmtCount(o.anomalies.ended), p1: fmtCount(o.anomalies.suppressed) }) : '',
     },
   ];
 }

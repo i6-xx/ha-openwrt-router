@@ -52,7 +52,7 @@ class LoadThresholds:
 
     # Same raise level as the NI rule wifi_channel_busy (70 %).
     high_utilization_pct: float = 70.0
-    # Startwerte, nicht kalibriert:
+    # Starting values, not calibrated:
     elevated_utilization_pct: float = 50.0
     high_retry_rate: float = 0.25  # retries per packet, as rf_clients
     many_clients: int = 25  # per radio

@@ -1,3 +1,5 @@
+[Deutsch](time-machine.md) · [English](time-machine.en.md)
+
 # Network Time Machine (Phase A ab 1.50.0; Phasen B und C ab 1.51.0: eigener Verlauf und Client-Sessions; Phasen D bis F im Backend: Zustand, Vergleich, Export, Sprungziele)
 
 <!-- Entwicklerdoku zu Phase A (1.50.0) und den Phasen B/C (1.51.0,
