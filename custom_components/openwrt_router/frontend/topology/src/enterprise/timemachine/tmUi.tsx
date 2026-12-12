@@ -144,11 +144,11 @@ export function ClientLabel({ client, name }: { client: string | null; name: str
     return (
       <button type="button" className="tm-client tm-client--filter" title={title}
         aria-label={tr("m_9aaadba79315", { p0: label })} onClick={() => filter(client)}>
-        {translateMessage(label)}
+        {label}
       </button>
     );
   }
-  return <span className="tm-client" title={title}>{translateMessage(label)}</span>;
+  return <span className="tm-client" title={title}>{label}</span>;
 }
 
 /** One mark of the timeline (also the intervals of "Zustand"); its jump button below the title. */

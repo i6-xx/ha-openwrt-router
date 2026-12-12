@@ -170,9 +170,14 @@ export const ACTOR_LABEL: Record<string, string> = localized({
 
 export const SCHEDULE_LABEL: Record<string, string> = localized({ daily: 'Täglich', off: 'Aus' });
 
-export const INSECURE_TRANSPORT_TEXT =
+export let INSECURE_TRANSPORT_TEXT =
   tr("m_de7f6f80f0b1")
   + tr("m_edccc92ac781");
+onPanelLanguage(() => {
+  INSECURE_TRANSPORT_TEXT =
+    tr("m_de7f6f80f0b1")
+    + tr("m_edccc92ac781");
+});
 
 export const CAP_REASON_TEXT: Record<string, string> = localized({
   insecure_transport: INSECURE_TRANSPORT_TEXT,
@@ -610,9 +615,14 @@ export function changeValueText(c: Change, side: 'old' | 'new'): string {
 
 // ── Error texts ──────────────────────────────────────────────────────────
 
-export const OPTION_HINT =
+export let OPTION_HINT =
   tr("m_29460247081b")
   + tr("m_8f540f89b98e");
+onPanelLanguage(() => {
+  OPTION_HINT =
+    tr("m_29460247081b")
+    + tr("m_8f540f89b98e");
+});
 
 export const ERROR_TEXT: Record<string, string> = localized({
   router_not_found: 'Router nicht gefunden. Bitte die Liste aktualisieren.',

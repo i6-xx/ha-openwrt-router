@@ -49,15 +49,26 @@ onPanelLanguage(() => { UNKNOWN = tr("m_a418e69e9fbe"); });
  */
 export let OBSERVE_TITLE = tr("m_7fd60df80378");
 onPanelLanguage(() => { OBSERVE_TITLE = tr("m_7fd60df80378"); });
-export const OBSERVE_TEXT =
+export let OBSERVE_TEXT =
   tr("m_e88bf574661b")
   + tr("m_386a69f65ace")
   + tr("m_71bd8f642832");
+onPanelLanguage(() => {
+  OBSERVE_TEXT =
+    tr("m_e88bf574661b")
+    + tr("m_386a69f65ace")
+    + tr("m_71bd8f642832");
+});
 export let RELEASED_TITLE = tr("m_8e6aa6bf92a7");
 onPanelLanguage(() => { RELEASED_TITLE = tr("m_8e6aa6bf92a7"); });
-export const RELEASED_TEXT =
+export let RELEASED_TEXT =
   tr("m_6ae78a052563")
   + tr("m_ad35d3a1b60c");
+onPanelLanguage(() => {
+  RELEASED_TEXT =
+    tr("m_6ae78a052563")
+    + tr("m_ad35d3a1b60c");
+});
 /** Administrators with an open latch but without a login session (a long-lived token): they read, they do not change. */
 export let NO_SESSION_TEXT =
   tr("m_5adf63a4e3df");
@@ -114,10 +125,16 @@ export const REQUEST_TIMEOUT_MS = 30_000;
  * one, and points at the Security Center, not at a new diagnosis.
  */
 export const SECURITY_FACT = 'open_security_findings';
-export const SECURITY_UNKNOWN_TEXT =
+export let SECURITY_UNKNOWN_TEXT =
   tr("m_58ba3e3290e3")
   + tr("m_c53458d10cc1")
   + tr("m_6c011b15b64d");
+onPanelLanguage(() => {
+  SECURITY_UNKNOWN_TEXT =
+    tr("m_58ba3e3290e3")
+    + tr("m_c53458d10cc1")
+    + tr("m_6c011b15b64d");
+});
 export let BLOCKED_RISKY_UNKNOWN = tr("m_3a349c396283");
 onPanelLanguage(() => { BLOCKED_RISKY_UNKNOWN = tr("m_3a349c396283"); });
 

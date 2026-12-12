@@ -1,4 +1,4 @@
-import { getLocale, localized, t as tr } from "./i18n/index.ts";
+import { getLocale, t as tr } from "./i18n/index.ts";
 /**
  * api.ts — Fetch topology snapshot from HA API and adapt to TopologyData.
  *
@@ -178,7 +178,7 @@ export function formatLeaseExpiry(unixTs: number): string {
 // ── OUI manufacturer lookup ───────────────────────────────────────────────
 // First 6 hex chars (3 octets) of MAC → manufacturer name.
 // Covers the most common consumer device vendors.
-const OUI_TABLE: Record<string, string> = localized({
+const OUI_TABLE: Record<string, string> = {
   // Apple
   '000393': 'Apple', '000502': 'Apple', '000a27': 'Apple', '000a95': 'Apple',
   '000d93': 'Apple', '001124': 'Apple', '001451': 'Apple', '0016cb': 'Apple',
@@ -382,7 +382,7 @@ const OUI_TABLE: Record<string, string> = localized({
   'c80cc8': 'Netgear',
   // Cudy (your routers!)
   '34298f': 'Cudy', '681d21': 'Cudy', '9c9d7e': 'Cudy',
-});
+};
 
 /** Look up manufacturer from MAC address OUI (first 3 octets). */
 function lookupManufacturer(mac: string): string | undefined {

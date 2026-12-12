@@ -1,4 +1,4 @@
-import { localized, t as tr } from "../../i18n/index.ts";
+import { localized, subscribeLanguage as onPanelLanguage, t as tr } from "../../i18n/index.ts";
 import { useLanguage } from "../../i18n/react.ts";
 /**
  * ConfigApprovalDialog — export of a stored version in explicit steps
@@ -32,9 +32,14 @@ const ARTIFACT_LABEL: Record<ExportArtifact, string> = localized({
   inventory: 'Bestandsaufnahme (JSON, Pakete und Hardware)',
 });
 
-export const PLAINTEXT_WARNING =
+export let PLAINTEXT_WARNING =
   tr("m_11ffb2bf1171")
   + tr("m_f3240d2a5722");
+onPanelLanguage(() => {
+  PLAINTEXT_WARNING =
+    tr("m_11ffb2bf1171")
+    + tr("m_f3240d2a5722");
+});
 
 export function ConfigExportFlow({ api, version, resume, readOnly, onFinished }: {
   api: ConfigApi;

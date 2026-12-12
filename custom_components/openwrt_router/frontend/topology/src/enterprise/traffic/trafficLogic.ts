@@ -112,10 +112,16 @@ export const SCOPE_LABEL: Record<string, string> = localized({
   client: 'Client', wan: 'WAN', port: 'Port', interface: 'Schnittstelle', vlan: 'VLAN', station: 'WLAN-Station', flow: 'Flow',
 });
 
-export const OFF_HINT =
+export let OFF_HINT =
   tr("m_63276bed9588")
   + tr("m_8581e3909144")
   + tr("m_7a695e14431d");
+onPanelLanguage(() => {
+  OFF_HINT =
+    tr("m_63276bed9588")
+    + tr("m_8581e3909144")
+    + tr("m_7a695e14431d");
+});
 
 export let UNKNOWN_RULE = tr("m_a8f775a83680");
 onPanelLanguage(() => { UNKNOWN_RULE = tr("m_a8f775a83680"); });

@@ -88,15 +88,27 @@ export const SECTIONS: readonly { id: SectionId; title: string }[] = localized([
   { id: 'recommendations', title: 'Empfehlungen' },
 ]);
 
-export const OFF_HINT =
+export let OFF_HINT =
   tr("m_6d841ef0c075")
   + tr("m_867a6d0fa21a")
   + tr("m_718c45a0fe6a");
+onPanelLanguage(() => {
+  OFF_HINT =
+    tr("m_6d841ef0c075")
+    + tr("m_867a6d0fa21a")
+    + tr("m_718c45a0fe6a");
+});
 
-export const SCAN_WARNING =
+export let SCAN_WARNING =
   tr("m_45f61b62155b")
   + tr("m_a97781a025b3")
   + tr("m_3c296a98d630");
+onPanelLanguage(() => {
+  SCAN_WARNING =
+    tr("m_45f61b62155b")
+    + tr("m_a97781a025b3")
+    + tr("m_3c296a98d630");
+});
 
 export let NOT_A_SPECTRUM_ANALYZER = tr("m_6b1c825e6915");
 onPanelLanguage(() => { NOT_A_SPECTRUM_ANALYZER = tr("m_6b1c825e6915"); });
